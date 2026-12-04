@@ -1078,7 +1078,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Text(
-                                text = "v1.8.0 Current",
+                                text = "v1.9.0 Current",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -1086,7 +1086,7 @@ fun SettingsScreen(
                             )
                         }
                         Text(
-                            text = "KMP/CMP, Logic & Security",
+                            text = "Emergency Edit & Performance",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -1222,7 +1222,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.tertiaryContainer
                         ) {
                             Text(
-                                text = "v1.8.0 Active",
+                                text = "v1.9.0 Active",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer,

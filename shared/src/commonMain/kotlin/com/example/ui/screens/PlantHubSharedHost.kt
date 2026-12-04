@@ -184,7 +184,7 @@ fun PlantHubSharedHost(
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
-                                            text = "Compose Multiplatform & Room KMP Engine • v1.8.0",
+                                            text = "Compose Multiplatform & Room KMP Engine • v1.9.0",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )

@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.GridOn
@@ -83,8 +84,48 @@ data class FriendlyRelease(
 
 val AppReleases = listOf(
     FriendlyRelease(
-        version = "v1.8.0",
+        version = "v1.9.0",
         status = "CURRENT",
+        releaseTitle = "Emergency Plant Edit, Full-Stack Engine Performance & Stability Polish",
+        date = "November 2026",
+        heroIcon = Icons.Filled.Speed,
+        highlights = listOf(
+            FriendlyHighlight(
+                title = "Emergency Plant Edit in Tracker",
+                description = "Replaced the Tracker Share button with a compact Material 3 Expressive two-step confirmation flow so you can override Plant Identifier, Strain, and Day counter during restarts without wiping existing care logs or photos.",
+                icon = Icons.Filled.Edit
+            ),
+            FriendlyHighlight(
+                title = "SQLite WAL & Batched Restoration",
+                description = "Enabled SQLite Write-Ahead Logging and memory temp store for Room, batched JSON/CSV/ZIP restore inserts inside atomic transactions, and moved auto-backups to .tmp-staged files.",
+                icon = Icons.Filled.Storage
+            ),
+            FriendlyHighlight(
+                title = "Zero-Waste Photoperiod Ticker & Isolated UI",
+                description = "Demand-gated the 1-second timer ticker so idle gardens wake zero coroutines, evaluated photoperiod states cleanly in memory, fixed background service preference sync, and isolated LivePhotoperiodSection recompositions.",
+                icon = Icons.Filled.Timer
+            ),
+            FriendlyHighlight(
+                title = "Off-Main-Thread I/O & Downsampled Photo Vault",
+                description = "Moved photo imports, file availability checks, debounced backups, and export/import streams onto background dispatchers while bounding Photo Vault and analytics thumbnail decoding sizes.",
+                icon = Icons.Filled.PhotoLibrary
+            ),
+            FriendlyHighlight(
+                title = "Cached Formatters, Bounded Heatmaps & Chart Buffers",
+                description = "Introduced ThreadLocal date/calendar formatters (cached NSDateFormatter on iOS), window-bounded heatmap calculations with keyed cells, and reused Canvas Path/PathEffect buffers in gauges and charts.",
+                icon = Icons.Filled.AutoAwesome
+            ),
+            FriendlyHighlight(
+                title = "Crash Fixes & Quiet Under-the-Hood Polish",
+                description = "Fixed a Settings FlowRow NoSuchMethodError crash, refined layout polish, and quietly tucked an unadvertised little OS-aware visual secret under the hood for curious eyes.",
+                icon = Icons.Filled.Build
+            )
+        ),
+        architecturalSummary = "Emergency Tracker Edit • SQLite WAL & Batched Room TX • Demand-Gated Ticker • Downsampled Coil Decode • Cached Formatters & Canvas Buffers • App Version 1.9.0"
+    ),
+    FriendlyRelease(
+        version = "v1.8.0",
+        status = "STABLE",
         releaseTitle = "Technical Logic Architecture, Security Audit Certification, Open-Source Licensing & Engine Polish",
         date = "October 2026",
         heroIcon = Icons.Filled.Code,

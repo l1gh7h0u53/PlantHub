@@ -23,6 +23,12 @@ PlantHub is a vibe coded zero-trust, local-first Android application designed fo
 
 ---
 
+## 🤖 AI Collaboration Disclosure
+
+In creating this Kotlin Application, I collaborated with Gemini to assist with Coding, UI/UX, Bug Fixing, Feature Implementation and Planing. I affirm that all AI-generated and co-created content underwent thorough review and evaluation. The final output accurately reflects my understanding, expertise, and intended meaning. While AI assistance was instrumental in the process, I maintain full responsibility for the content, its accuracy, and its presentation. This disclosure is made in the spirit of transparency and to acknowledge the role of AI in the creation process.
+
+---
+
 ## ✨ Features Overview
 
 ### 🌿 1. Cultivar Profile & Fleet Management

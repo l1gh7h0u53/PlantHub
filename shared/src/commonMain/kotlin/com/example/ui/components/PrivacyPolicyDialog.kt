@@ -102,7 +102,7 @@ fun PrivacyPolicyDialog(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "v1.8.0 Solo Vibecoder Disclosure & Terms",
+                                text = "v1.9.0 Solo Vibecoder Disclosure & Terms",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 2,
