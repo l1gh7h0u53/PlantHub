@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.i18n.LocalAppStrings
 
 /**
  * Multiplatform Privacy & Philosophy disclosure modal dialog with protected header alignment.
@@ -50,6 +52,18 @@ import androidx.compose.ui.window.DialogProperties
 fun PrivacyPolicyDialog(
     onDismiss: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
+    val privacy = strings.privacy
+    val cardIcons = remember {
+        listOf(
+            Icons.Filled.Code,
+            Icons.Filled.CloudOff,
+            Icons.Filled.Storage,
+            Icons.Filled.Lock,
+            Icons.Filled.Eco
+        )
+    }
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -95,14 +109,14 @@ fun PrivacyPolicyDialog(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Privacy & Philosophy",
+                                text = privacy.title,
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "v1.9.0 Solo Vibecoder Disclosure & Terms",
+                                text = privacy.subtitle,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 2,
@@ -117,7 +131,7 @@ fun PrivacyPolicyDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Close,
-                            contentDescription = "Close",
+                            contentDescription = strings.common.close,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -132,59 +146,24 @@ fun PrivacyPolicyDialog(
                         .fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    item {
-                        DisclosureCard(
-                            icon = Icons.Filled.Code,
-                            badge = "SOLO VIBECODER DEV",
-                            badgeColor = MaterialTheme.colorScheme.primaryContainer,
-                            badgeTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            title = "Solo Vibecoder Development Disclosure",
-                            description = "This is a vibecoded product crafted with passion and rapid iteration by a solo vibecoder \"dev\". Because of the experimental and vibecoded nature of development, there could be bugs or edge cases that haven't been caught yet. Starter cultivar data can be cleanly reloaded anytime from Settings."
-                        )
-                    }
-
-                    item {
-                        DisclosureCard(
-                            icon = Icons.Filled.CloudOff,
-                            badge = "ZERO-CLOUD GUARANTEE",
-                            badgeColor = MaterialTheme.colorScheme.tertiaryContainer,
-                            badgeTextColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                            title = "100% On-Device Privacy Boundary",
-                            description = "PlantHub strictly does not collect, transmit, share, sell, or store any personal data, photographs, cultivation schedules, telemetry, or analytics. There are zero remote tracking SDKs, zero user accounts, zero password logins, and zero cloud databases. Everything you input lives solely inside your local sandboxed device."
-                        )
-                    }
-
-                    item {
-                        DisclosureCard(
-                            icon = Icons.Filled.Storage,
-                            badge = "RESILIENT PERSISTENCE",
-                            badgeColor = MaterialTheme.colorScheme.secondaryContainer,
-                            badgeTextColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                            title = "Automatic Plant Lifecycle Memory",
-                            description = "Your active growing cultivars, custom photoperiod timers, feeding logs, and milestone photos are preserved in local SQLite Room KMP tables and redundant on-device backups so updating PlantHub never erases your garden."
-                        )
-                    }
-
-                    item {
-                        DisclosureCard(
-                            icon = Icons.Filled.Lock,
-                            badge = "PHOTO VAULT SANDBOX",
-                            badgeColor = MaterialTheme.colorScheme.primaryContainer,
-                            badgeTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            title = "Zero-Permission & Private Camera Sandbox",
-                            description = "PlantHub utilizes the system Photo Picker and private in-app camera capture for progress and milestone photos. Pictures remain strictly isolated inside your device's protected app sandbox storage and never clutter your public gallery."
-                        )
-                    }
-
-                    item {
-                        DisclosureCard(
-                            icon = Icons.Filled.Eco,
-                            badge = "COMMUNITY PHILOSOPHY",
-                            badgeColor = MaterialTheme.colorScheme.surfaceVariant,
-                            badgeTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            title = "Mindful Cultivation & Craft",
-                            description = "PlantHub was designed to honor home growers and botanical caretakers. We stand for clean code, ad-free utilities, data sovereignty, and intuitive Material 3 Expressive design."
-                        )
+                    privacy.cards.forEachIndexed { index, card ->
+                        item(key = "privacy_card_$index") {
+                            val badgeColors = when (index % 5) {
+                                0 -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+                                1 -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+                                2 -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+                                3 -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+                                else -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                            DisclosureCard(
+                                icon = cardIcons.getOrElse(index) { Icons.Filled.Shield },
+                                badge = card.badge,
+                                badgeColor = badgeColors.first,
+                                badgeTextColor = badgeColors.second,
+                                title = card.title,
+                                description = card.description
+                            )
+                        }
                     }
                 }
 
@@ -200,7 +179,7 @@ fun PrivacyPolicyDialog(
                         .fillMaxWidth()
                         .testTag("btn_close_privacy_dialog")
                 ) {
-                    Text("I Understand & Agree", fontWeight = FontWeight.Bold)
+                    Text(privacy.agreeButton, fontWeight = FontWeight.Bold)
                 }
             }
         }

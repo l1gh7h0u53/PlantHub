@@ -26,10 +26,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.NightsStay
@@ -75,6 +75,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.model.GrowthStage
 import com.example.data.model.Plant
+import com.example.i18n.LocalAppLanguage
+import com.example.i18n.LocalAppStrings
+import com.example.i18n.fmt
+import com.example.i18n.formatNativeInt
 import com.example.ui.components.AddCareLogDialog
 import com.example.ui.components.AddPlantDialog
 import com.example.ui.components.GithubHeatmapGrid
@@ -94,6 +98,8 @@ fun HomeScreen(
 ) {
     val fleetHeatmap by viewModel.fleetHeatmapData.collectAsStateWithLifecycle()
     val viewMode by viewModel.heatmapViewMode.collectAsStateWithLifecycle()
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
 
     var showAddDialog by remember { mutableStateOf(false) }
     var bottomSheetPlant by remember { mutableStateOf<Plant?>(null) }
@@ -155,14 +161,14 @@ fun HomeScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = activeCultivarIcon,
-                                    contentDescription = "Active Cultivar Icon",
+                                    contentDescription = strings.home.activeCultivarIconDesc,
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
                         }
                         Text(
-                            text = "PlantHub",
+                            text = strings.common.appName,
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground
@@ -170,7 +176,7 @@ fun HomeScreen(
                     }
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Cultivation Fleet & Commits Ledger",
+                        text = strings.home.subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -184,7 +190,7 @@ fun HomeScreen(
                 gridData = fleetHeatmap,
                 currentViewMode = viewMode,
                 onViewModeChange = { viewModel.setHeatmapViewMode(it) },
-                title = "Fleet Care Activity",
+                title = strings.home.fleetCareActivityTitle,
                 isCollapsible = true,
                 initiallyExpanded = false
             )
@@ -193,7 +199,7 @@ fun HomeScreen(
         // Section Title: Active Plants
         item(key = "active_plants_title", contentType = "section_title") {
             Text(
-                text = "Active Plants (${plants.size})",
+                text = fmt(strings.home.activePlantsTitleFormat, formatNativeInt(plants.size.toLong(), activeLanguage)),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -230,14 +236,14 @@ fun HomeScreen(
                         }
                         Spacer(modifier = Modifier.height(14.dp))
                         Text(
-                            text = "Your Garden is Ready",
+                            text = strings.home.emptyTitle,
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "No cultivars added yet. Begin tracking your botanical canopy with custom photoperiod timers, care ledgers, and milestone photos.",
+                            text = strings.home.emptyBody,
                             style = MaterialTheme.typography.bodySmall,
                             textAlign = TextAlign.Center,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
@@ -255,7 +261,7 @@ fun HomeScreen(
                         ) {
                             Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Add First Plant", fontWeight = FontWeight.Bold)
+                            Text(strings.home.addFirstPlant, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -318,13 +324,13 @@ fun HomeScreen(
             icon = {
                 Icon(
                     imageVector = Icons.Filled.Eco,
-                    contentDescription = "Add Cultivar",
+                    contentDescription = strings.home.addCultivarDesc,
                     modifier = Modifier.size(24.dp)
                 )
             },
             text = {
                 Text(
-                    text = "Add Plant",
+                    text = strings.home.addPlantFab,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp
                 )
@@ -373,7 +379,11 @@ private fun SpaciousPlantCard(
     onStageChange: (GrowthStage) -> Unit,
     onResumeMaintenance: () -> Unit
 ) {
-    val lightStatus = remember(plant) { LightCycleEngine.calculateStatus(plant) }
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
+    val lightStatus = remember(plant, strings, activeLanguage) {
+        LightCycleEngine.calculateStatus(plant, strings = strings, language = activeLanguage)
+    }
     val daysInGrow = remember(plant.id, plant.plantedDate) {
         ((System.currentTimeMillis() - plant.plantedDate) / (1000 * 60 * 60 * 24)).coerceAtLeast(0) + 1
     }
@@ -436,7 +446,11 @@ private fun SpaciousPlantCard(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "${plant.strain} • Day $daysInGrow",
+                            text = fmt(
+                                strings.home.strainDayFormat,
+                                plant.strain,
+                                formatNativeInt(daysInGrow, activeLanguage)
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -446,6 +460,7 @@ private fun SpaciousPlantCard(
                 }
 
                 // Stage Badge - Tap to open detailed Stage Selection Dialog
+                val activeStageLabel = strings.stageLabel(plant.stage)
                 Surface(
                     shape = CircleShape,
                     color = a11y.stageBadgeBg,
@@ -457,7 +472,7 @@ private fun SpaciousPlantCard(
                     } else null,
                     modifier = Modifier
                         .semantics(mergeDescendants = true) {
-                            contentDescription = "Growth stage: ${plant.stage.label}. Tap to change stage."
+                            contentDescription = fmt(strings.home.stageBadgeDescFormat, activeStageLabel)
                         }
                         .clickable { showStageDialog = true }
                         .testTag("btn_stage_badge_${plant.id}")
@@ -468,7 +483,7 @@ private fun SpaciousPlantCard(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            text = plant.stage.label,
+                            text = activeStageLabel,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = a11y.stageBadgeContent
@@ -507,13 +522,20 @@ private fun SpaciousPlantCard(
                 lightStatus.isLightOn -> a11y.lightsOnAccent.copy(alpha = if (a11y.state.highContrastText) 0.9f else 0.55f)
                 else -> a11y.lightsOffAccent.copy(alpha = if (a11y.state.highContrastText) 0.9f else 0.5f)
             }
-            val phaseText = if (isMaintenancePaused) "PAUSED (MAINTENANCE)" else lightStatus.currentPhaseName
+            val phaseText = if (isMaintenancePaused) strings.domain.phasePausedMaintenance else lightStatus.currentPhaseName
             val timeRemainingText = if (isMaintenancePaused) {
-                "Cycle complete • maintenance ready"
+                strings.home.cycleCompleteReady
             } else if (isWaiting) {
-                "${lightStatus.hoursRemainingInPhase}h ready"
+                fmt(
+                    strings.home.hoursReadyFormat,
+                    formatNativeInt(lightStatus.hoursRemainingInPhase, activeLanguage)
+                )
             } else {
-                "${lightStatus.hoursRemainingInPhase}h ${lightStatus.minutesRemainingInPhase}m left"
+                fmt(
+                    strings.home.hoursMinsLeftFormat,
+                    formatNativeInt(lightStatus.hoursRemainingInPhase, activeLanguage),
+                    formatNativeInt(lightStatus.minutesRemainingInPhase, activeLanguage)
+                )
             }
             val phaseIcon = when {
                 isMaintenancePaused || !isRunning -> Icons.Filled.PauseCircle
@@ -529,7 +551,7 @@ private fun SpaciousPlantCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics(mergeDescendants = true) {
-                        contentDescription = "Light cycle status for ${plant.name}: $phaseText, $timeRemainingText"
+                        contentDescription = fmt(strings.home.hudDescFormat, plant.name, phaseText, timeRemainingText)
                     }
             ) {
                 FlowRow(
@@ -597,7 +619,7 @@ private fun SpaciousPlantCard(
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = "Off-Time Complete • Maintenance Window",
+                                text = strings.home.maintenanceBannerTitle,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = a11y.maintenanceAccent
@@ -605,7 +627,7 @@ private fun SpaciousPlantCard(
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Inspect plants, train branches, and check runoff. Resume cycle when maintenance is done.",
+                            text = strings.home.maintenanceBannerBody,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -623,7 +645,7 @@ private fun SpaciousPlantCard(
                         ) {
                             Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Resume Light Cycle", fontWeight = FontWeight.Bold)
+                            Text(strings.home.resumeLightCycle, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -650,7 +672,11 @@ private fun SpaciousPlantCard(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Start Light Cycle (${plant.lightOnHours}h/${plant.lightOffHours}h)",
+                        text = fmt(
+                            strings.home.startLightCycleFormat,
+                            formatNativeInt(plant.lightOnHours.toLong(), activeLanguage),
+                            formatNativeInt(plant.lightOffHours.toLong(), activeLanguage)
+                        ),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -678,7 +704,7 @@ private fun SpaciousPlantCard(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Care Options", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(strings.home.careOptions, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
 
                 Button(
@@ -691,10 +717,10 @@ private fun SpaciousPlantCard(
                         .weight(1f)
                         .testTag("btn_open_tracker_${plant.id}")
                 ) {
-                    Text("Open Tracker", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(strings.home.openTracker, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     Spacer(modifier = Modifier.width(4.dp))
                     Icon(
-                        imageVector = Icons.Filled.ChevronRight,
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )
@@ -709,15 +735,18 @@ private fun SpaciousPlantCard(
             onDismissRequest = { showResumeConfirm = false },
             title = {
                 Text(
-                    text = "Resume Light Cycle?",
+                    text = strings.home.resumeConfirmTitle,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = "Starting the light cycle for \"${plant.name}\" will initiate today's ${plant.lightOnHours}h photoperiod ON phase.\n\n" +
-                            "Confirm that maintenance, watering, or pruning is completed."
+                    text = fmt(
+                        strings.home.resumeConfirmBodyFormat,
+                        plant.name,
+                        formatNativeInt(plant.lightOnHours.toLong(), activeLanguage)
+                    )
                 )
             },
             confirmButton = {
@@ -729,12 +758,12 @@ private fun SpaciousPlantCard(
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
-                    Text("Start Next Cycle", fontWeight = FontWeight.Bold)
+                    Text(strings.home.startNextCycle, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showResumeConfirm = false }) {
-                    Text("Cancel")
+                    Text(strings.common.cancel)
                 }
             }
         )
@@ -746,7 +775,7 @@ private fun SpaciousPlantCard(
             onDismissRequest = { showStageDialog = false },
             title = {
                 Text(
-                    text = "Change Growth Stage",
+                    text = strings.home.changeStageTitle,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -757,13 +786,16 @@ private fun SpaciousPlantCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Select the current lifecycle phase for ${plant.name}:",
+                        text = fmt(strings.home.changeStagePromptFormat, plant.name),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     GrowthStage.entries.forEach { stage ->
                         val isSelected = plant.stage == stage
+                        val stageLabel = strings.stageLabel(stage)
+                        val onStr = formatNativeInt(stage.defaultOnHours.toLong(), activeLanguage)
+                        val offStr = formatNativeInt(stage.defaultOffHours.toLong(), activeLanguage)
                         Surface(
                             shape = CircleShape,
                             color = if (isSelected) a11y.stageBadgeBg else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
@@ -775,7 +807,7 @@ private fun SpaciousPlantCard(
                                 .fillMaxWidth()
                                 .semantics(mergeDescendants = true) {
                                     selected = isSelected
-                                    contentDescription = "${stage.label}, ${stage.defaultOnHours}h on / ${stage.defaultOffHours}h off"
+                                    contentDescription = fmt(strings.home.stageOptionDescFormat, stageLabel, onStr, offStr)
                                 }
                                 .clickable {
                                     onStageChange(stage)
@@ -806,7 +838,7 @@ private fun SpaciousPlantCard(
                                         ) {}
                                     }
                                     Text(
-                                        text = stage.label,
+                                        text = stageLabel,
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                         color = if (isSelected) a11y.stageBadgeContent else MaterialTheme.colorScheme.onSurface
@@ -821,7 +853,7 @@ private fun SpaciousPlantCard(
                                     )
                                 ) {
                                     Text(
-                                        text = "${stage.defaultOnHours}h / ${stage.defaultOffHours}h",
+                                        text = fmt(strings.home.hoursOnOffFormat, onStr, offStr),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = if (isSelected) a11y.stageBadgeBg else MaterialTheme.colorScheme.onSurface,
@@ -836,7 +868,7 @@ private fun SpaciousPlantCard(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { showStageDialog = false }) {
-                    Text("Close")
+                    Text(strings.common.close)
                 }
             }
         )

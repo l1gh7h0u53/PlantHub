@@ -2,6 +2,12 @@ package com.example.util
 
 import com.example.data.model.CareActionType
 import com.example.data.model.CareLog
+import com.example.i18n.AppLanguage
+import com.example.i18n.AppStrings
+import com.example.i18n.formatNativeDecimal
+import com.example.i18n.formatNativeInt
+import com.example.i18n.formatNativeShortDate
+import com.example.i18n.locales.EnglishStrings
 
 data class HeatmapDay(
     val dateKey: String, // "yyyy-MM-dd"
@@ -36,18 +42,30 @@ object HeatmapCalculator {
     /**
      * Builds a standard 16-week matrix ending today.
      */
-    fun calculate16Weeks(logs: List<CareLog>): HeatmapGridData {
-        return calculateWeeksMatrix(logs, weeksCount = 16)
+    fun calculate16Weeks(
+        logs: List<CareLog>,
+        strings: AppStrings = EnglishStrings,
+        language: AppLanguage = strings.language
+    ): HeatmapGridData {
+        return calculateWeeksMatrix(logs, weeksCount = 16, language = language)
     }
 
     /**
      * Builds an expanded full-year (52-week) matrix ending today for comprehensive season review.
      */
-    fun calculateYearly(logs: List<CareLog>): HeatmapGridData {
-        return calculateWeeksMatrix(logs, weeksCount = 52)
+    fun calculateYearly(
+        logs: List<CareLog>,
+        strings: AppStrings = EnglishStrings,
+        language: AppLanguage = strings.language
+    ): HeatmapGridData {
+        return calculateWeeksMatrix(logs, weeksCount = 52, language = language)
     }
 
-    private fun calculateWeeksMatrix(logs: List<CareLog>, weeksCount: Int): HeatmapGridData {
+    private fun calculateWeeksMatrix(
+        logs: List<CareLog>,
+        weeksCount: Int,
+        language: AppLanguage
+    ): HeatmapGridData {
         val bounds = calculateHeatmapGridBounds(weeksCount)
         val gridStartMillis = bounds.gridStartMillis
         val todayEndMillis = bounds.todayEndMillis
@@ -96,7 +114,7 @@ object HeatmapCalculator {
                     HeatmapDay(
                         dateKey = key,
                         dateMillis = runnerMillis,
-                        displayDate = formatDisplayDate(runnerMillis),
+                        displayDate = formatNativeShortDate(runnerMillis, language),
                         dayOfWeek = d,
                         logCount = count,
                         level = finalLevel,
@@ -144,13 +162,17 @@ object HeatmapCalculator {
         )
     }
 
-    fun describeAction(log: CareLog): String {
+    fun describeAction(
+        log: CareLog,
+        strings: AppStrings = EnglishStrings,
+        language: AppLanguage = strings.language
+    ): String {
         return buildString {
-            append(log.actionType.displayName)
+            append(strings.careActionDisplayName(log.actionType))
             when (log.actionType) {
                 CareActionType.WATER -> {
-                    log.waterAmountMl?.let { append(" ($it mL)") }
-                    log.phLevel?.let { append(" [pH: $it]") }
+                    log.waterAmountMl?.let { append(" (${formatNativeInt(it.toLong(), language)} ${strings.common.mlUnit})") }
+                    log.phLevel?.let { append(" [pH: ${formatNativeDecimal(it, 1, language)}]") }
                 }
                 CareActionType.FERTILIZE -> {
                     log.fertilizerName?.let { append(" - $it") }

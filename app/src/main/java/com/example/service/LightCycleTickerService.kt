@@ -10,6 +10,7 @@ import android.util.Log
 import androidx.core.app.ServiceCompat
 import com.example.data.local.AppDatabase
 import com.example.data.local.getDatabase
+import com.example.util.AndroidLocaleStore
 import com.example.util.LightCycleEngine
 import com.example.util.NotificationHelper
 import kotlinx.coroutines.CoroutineScope
@@ -103,7 +104,12 @@ class LightCycleTickerService : Service() {
                             break
                         }
 
-                        val status = LightCycleEngine.calculateStatus(activePlant)
+                        val (activeLang, activeStrings) = AndroidLocaleStore.resolve(applicationContext)
+                        val status = LightCycleEngine.calculateStatus(
+                            plant = activePlant,
+                            strings = activeStrings,
+                            language = activeLang
+                        )
 
                         // Automatic phase auto-pause check
                         if (status.isPausedForMaintenance && !activePlant.isPausedForMaintenance) {

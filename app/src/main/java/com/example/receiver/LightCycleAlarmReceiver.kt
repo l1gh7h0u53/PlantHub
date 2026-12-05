@@ -6,6 +6,7 @@ import android.content.Intent
 import android.util.Log
 import com.example.data.local.AppDatabase
 import com.example.data.local.getDatabase
+import com.example.util.AndroidLocaleStore
 import com.example.util.LightCycleEngine
 import com.example.util.NotificationHelper
 import kotlinx.coroutines.CoroutineScope
@@ -39,7 +40,12 @@ class LightCycleAlarmReceiver : BroadcastReceiver() {
                 }
 
                 if (plant != null) {
-                    val status = LightCycleEngine.calculateStatus(plant)
+                    val (activeLang, activeStrings) = AndroidLocaleStore.resolve(context)
+                    val status = LightCycleEngine.calculateStatus(
+                        plant = plant,
+                        strings = activeStrings,
+                        language = activeLang
+                    )
                     when (action) {
                         ACTION_PHASE_TRANSITION -> {
                             Log.d(TAG, "Executing exact phase transition alarm for plant ${plant.name}")

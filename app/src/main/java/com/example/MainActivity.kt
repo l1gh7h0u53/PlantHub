@@ -20,14 +20,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.i18n.ProvideAppLocalization
 import com.example.ui.components.FloatingBottomBar
 import com.example.ui.screens.ChangelogScreen
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.LanguageSelectorScreen
 import com.example.ui.screens.OnboardingScreen
 import com.example.ui.screens.PlantDetailScreen
 import com.example.ui.screens.PhotoVaultScreen
@@ -72,6 +77,7 @@ class MainActivity : ComponentActivity() {
             val viewModel: PlantViewModel = viewModel()
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
             val dynamicColor by viewModel.dynamicColor.collectAsStateWithLifecycle()
+            val selectedLanguage by viewModel.selectedLanguage.collectAsStateWithLifecycle()
 
             // Navigate directly to the detailed Tracker screen if launched from the light status notification
             LaunchedEffect(openGauge) {
@@ -87,12 +93,14 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.LIGHT -> false
             }
 
-            // Apply centralized M3 theme with sanitized high-contrast Monet dynamic color support
+            // Apply centralized M3 theme and full Compose localization + RTL/LTR layout direction
             PlantHubTheme(
                 darkTheme = isDark,
                 dynamicColor = dynamicColor
             ) {
-                PlantHubApp(viewModel = viewModel)
+                ProvideAppLocalization(language = selectedLanguage) {
+                    PlantHubApp(viewModel = viewModel)
+                }
             }
         }
     }
@@ -120,6 +128,7 @@ class MainActivity : ComponentActivity() {
 fun PlantHubApp(viewModel: PlantViewModel) {
     // Check if the user has completed or skipped the first-launch tutorial carousel
     val hasSeenOnboarding by viewModel.hasSeenOnboarding.collectAsStateWithLifecycle()
+    var showLanguageSelector by rememberSaveable { mutableStateOf(false) }
 
     if (!hasSeenOnboarding) {
         // Display full-screen interactive onboarding carousel
@@ -222,9 +231,21 @@ fun PlantHubApp(viewModel: PlantViewModel) {
                     )
                 }
                 NavTab.SETTINGS -> {
-                    SettingsScreen(viewModel = viewModel)
+                    SettingsScreen(
+                        viewModel = viewModel,
+                        onOpenLanguageSelector = { showLanguageSelector = true }
+                    )
                 }
             }
         }
+    }
+
+    if (showLanguageSelector) {
+        LanguageSelectorScreen(
+            onSelectLanguage = { language ->
+                viewModel.setAppLanguage(language)
+            },
+            onClose = { showLanguageSelector = false }
+        )
     }
 }

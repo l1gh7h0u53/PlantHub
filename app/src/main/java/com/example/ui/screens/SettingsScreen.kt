@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.filled.Tune
 import com.example.ui.components.ConnectedButtonItem
 import com.example.ui.components.M3ConnectedButtonGroup
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Build
@@ -45,12 +47,14 @@ import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -60,6 +64,7 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ErrorOutline
@@ -69,6 +74,11 @@ import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material.icons.filled.WbSunny
+import com.example.i18n.LocalAppLanguage
+import com.example.i18n.LocalAppStrings
+import com.example.i18n.fmt
+import com.example.i18n.formatNativeDateTime
+import com.example.i18n.formatNativeInt
 import com.example.ui.components.PrivacyPolicyDialog
 import com.example.util.PlantBackupManager
 import java.text.SimpleDateFormat
@@ -76,11 +86,8 @@ import java.util.Date
 import java.util.Locale
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -110,9 +117,12 @@ import com.example.ui.viewmodel.ThemeMode
 @Composable
 fun SettingsScreen(
     viewModel: PlantViewModel,
+    onOpenLanguageSelector: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val activeLanguage = LocalAppLanguage.current
+    val strings = LocalAppStrings.current
     val currentTheme by viewModel.themeMode.collectAsStateWithLifecycle()
     val dynamicColor by viewModel.dynamicColor.collectAsStateWithLifecycle()
     val plants by viewModel.allPlants.collectAsStateWithLifecycle()
@@ -164,7 +174,11 @@ fun SettingsScreen(
             } catch (_: Exception) {}
             val displayName = PlantBackupManager.getFolderDisplayName(context, uri)
             viewModel.setBackupFolderUri(uri, displayName)
-            Toast.makeText(context, "Selected backup folder: $displayName", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                context,
+                fmt(strings.settings.folderSelectedToastFormat, displayName),
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
@@ -174,9 +188,9 @@ fun SettingsScreen(
         if (uri != null) {
             viewModel.exportCompleteZipBackup(uri) { success ->
                 if (success) {
-                    Toast.makeText(context, "Full Cultivation Backup (.zip with photos) exported successfully!", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, strings.settings.zipExportSuccessToast, Toast.LENGTH_LONG).show()
                 } else {
-                    Toast.makeText(context, "ZIP export failed. Please check folder permissions.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, strings.settings.zipExportFailToast, Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -188,9 +202,9 @@ fun SettingsScreen(
         if (uri != null) {
             viewModel.exportDatabaseToUri(uri, isJson = true) { success ->
                 if (success) {
-                    Toast.makeText(context, "Full Room Database (JSON) exported successfully!", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, strings.settings.jsonExportSuccessToast, Toast.LENGTH_LONG).show()
                 } else {
-                    Toast.makeText(context, "Export failed. Please check folder permissions.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, strings.settings.exportFailToast, Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -202,9 +216,9 @@ fun SettingsScreen(
         if (uri != null) {
             viewModel.exportDatabaseToUri(uri, isJson = false) { success ->
                 if (success) {
-                    Toast.makeText(context, "Full Room Database (CSV) exported successfully!", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, strings.settings.csvExportSuccessToast, Toast.LENGTH_LONG).show()
                 } else {
-                    Toast.makeText(context, "Export failed. Please check folder permissions.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, strings.settings.exportFailToast, Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -225,7 +239,7 @@ fun SettingsScreen(
                 if (data != null) {
                     pendingImportData = data
                 } else {
-                    importErrorMessage = error ?: "Could not parse backup file."
+                    importErrorMessage = error ?: strings.settings.parseBackupFail
                 }
             }
         }
@@ -241,7 +255,7 @@ fun SettingsScreen(
                 if (data != null) {
                     pendingImportData = data
                 } else {
-                    importErrorMessage = error ?: "Could not parse CSV backup."
+                    importErrorMessage = error ?: strings.settings.parseCsvFail
                 }
             }
         }
@@ -285,13 +299,13 @@ fun SettingsScreen(
 
                     Column {
                         Text(
-                            text = "Settings & Vault",
+                            text = strings.settings.title,
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Cultivation preferences, alerts, and offline storage",
+                            text = strings.settings.subtitle,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -304,15 +318,15 @@ fun SettingsScreen(
         item(key = "settings_appearance", contentType = "settings_group") {
             ExpressiveSettingsGroup(
                 icon = Icons.Filled.Palette,
-                title = "Appearance & Theme",
-                subtitle = "Select system contrast mode and dynamic Monet colors"
+                title = strings.settings.appearanceTitle,
+                subtitle = strings.settings.appearanceSubtitle
             ) {
                 // Theme Mode Connected Button Group (M3 Expressive: compact pill shape, shape morphing on selection & press)
-                val themeItems = remember {
+                val themeItems = remember(strings) {
                     listOf(
-                        ConnectedButtonItem(ThemeMode.DARK, "Dark", Icons.Filled.DarkMode, "theme_dark"),
-                        ConnectedButtonItem(ThemeMode.LIGHT, "Light", Icons.Filled.LightMode, "theme_light"),
-                        ConnectedButtonItem(ThemeMode.SYSTEM, "System", Icons.Filled.SettingsBrightness, "theme_system")
+                        ConnectedButtonItem(ThemeMode.DARK, strings.settings.themeDark, Icons.Filled.DarkMode, "theme_dark"),
+                        ConnectedButtonItem(ThemeMode.LIGHT, strings.settings.themeLight, Icons.Filled.LightMode, "theme_light"),
+                        ConnectedButtonItem(ThemeMode.SYSTEM, strings.settings.themeSystem, Icons.Filled.SettingsBrightness, "theme_system")
                     )
                 }
                 M3ConnectedButtonGroup(
@@ -324,17 +338,17 @@ fun SettingsScreen(
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     Spacer(modifier = Modifier.height(14.dp))
                     Text(
-                        text = "Monet Dynamic Colors",
+                        text = strings.settings.monetTitle,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 2.dp, bottom = 6.dp)
                     )
                     // Monet Connected Button Group: Monet vs Standard with M3 Expressive shape morphing
-                    val monetItems = remember {
+                    val monetItems = remember(strings) {
                         listOf(
-                            ConnectedButtonItem(true, "Monet", Icons.Filled.Palette, "monet_dynamic"),
-                            ConnectedButtonItem(false, "Standard", Icons.Filled.Tune, "monet_standard")
+                            ConnectedButtonItem(true, strings.settings.monetOption, Icons.Filled.Palette, "monet_dynamic"),
+                            ConnectedButtonItem(false, strings.settings.standardOption, Icons.Filled.Tune, "monet_standard")
                         )
                     }
                     M3ConnectedButtonGroup(
@@ -346,12 +360,99 @@ fun SettingsScreen(
             }
         }
 
+        // Pill-Shaped Language Selector directly above Alerts & Alarms
+        item(key = "settings_language", contentType = "settings_pill") {
+            Surface(
+                onClick = onOpenLanguageSelector,
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 64.dp)
+                    .testTag("btn_open_language_selector")
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Filled.Language,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = strings.settings.languageTitle,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = strings.settings.languageSubtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.secondaryContainer
+                        ) {
+                            Text(
+                                text = strings.languageName(activeLanguage),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+
         // Group 2: Notifications & Local Alerts (M3 Expressive Grouped Card)
         item(key = "settings_notifications", contentType = "settings_group") {
             ExpressiveSettingsGroup(
                 icon = Icons.Filled.Notifications,
-                title = "Local Care Alerts & Photoperiod Alarms",
-                subtitle = "Precise device notifications for feeding & light cycles"
+                title = strings.settings.alertsTitle,
+                subtitle = strings.settings.alertsSubtitle
             ) {
                 // 2-Day Watering Reminder Schedule Connected Button Group (M3 Expressive)
                 Surface(
@@ -384,23 +485,23 @@ fun SettingsScreen(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "2-Day Care & Watering Alerts",
+                                    text = strings.settings.wateringAlertsTitle,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "Notify when 48h have passed since last hydration",
+                                    text = strings.settings.wateringAlertsSubtitle,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
 
-                        val careAlertItems = remember {
+                        val careAlertItems = remember(strings) {
                             listOf(
-                                ConnectedButtonItem(true, "Alerts", Icons.Filled.NotificationsActive, "btn_alerts_enabled"),
-                                ConnectedButtonItem(false, "No Alerts", Icons.Filled.NotificationsOff, "btn_alerts_disabled")
+                                ConnectedButtonItem(true, strings.settings.alertsEnabledBtn, Icons.Filled.NotificationsActive, "btn_alerts_enabled"),
+                                ConnectedButtonItem(false, strings.settings.alertsDisabledBtn, Icons.Filled.NotificationsOff, "btn_alerts_disabled")
                             )
                         }
                         M3ConnectedButtonGroup(
@@ -425,6 +526,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Row(
+                            modifier = Modifier.weight(1f).padding(end = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -434,7 +536,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(8.dp)
                             ) {}
                             Text(
-                                text = "Maintenance & Alarm System Active",
+                                text = strings.settings.maintenanceSystemActive,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -445,7 +547,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
                         ) {
                             Text(
-                                text = "100% On-Device",
+                                text = strings.settings.onDeviceBadge,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -490,16 +592,16 @@ fun SettingsScreen(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Live Timer Status Chip",
+                                    text = strings.settings.liveChipTitle,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = if (liveTimerChipEnabled) {
-                                        "Status bar chip and lock screen countdown are enabled for active light cycles."
+                                        strings.settings.liveChipEnabledDesc
                                     } else {
-                                        "Turned off. Photoperiod timers will run in-app without status bar chips."
+                                        strings.settings.liveChipDisabledDesc
                                     },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -507,10 +609,10 @@ fun SettingsScreen(
                             }
                         }
 
-                        val liveChipItems = remember {
+                        val liveChipItems = remember(strings) {
                             listOf(
-                                ConnectedButtonItem(true, "Live Chip", Icons.Filled.WbSunny, "btn_live_chip_on"),
-                                ConnectedButtonItem(false, "No Chip", Icons.Filled.Close, "btn_live_chip_off")
+                                ConnectedButtonItem(true, strings.settings.liveChipOnBtn, Icons.Filled.WbSunny, "btn_live_chip_on"),
+                                ConnectedButtonItem(false, strings.settings.liveChipOffBtn, Icons.Filled.Close, "btn_live_chip_off")
                             )
                         }
                         M3ConnectedButtonGroup(
@@ -541,7 +643,7 @@ fun SettingsScreen(
                             Icon(Icons.Filled.WaterDrop, contentDescription = null, modifier = Modifier.size(16.dp))
                         },
                         label = {
-                            Text("Watering Alert", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text(strings.settings.wateringAlertChip, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         },
                         shape = CircleShape,
                         modifier = Modifier.testTag("btn_test_watering_due")
@@ -559,7 +661,7 @@ fun SettingsScreen(
                             Icon(Icons.Filled.Build, contentDescription = null, modifier = Modifier.size(16.dp))
                         },
                         label = {
-                            Text("Light Off Alert", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text(strings.settings.lightOffAlertChip, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         },
                         shape = CircleShape,
                         modifier = Modifier.testTag("btn_test_maintenance_alert")
@@ -578,7 +680,7 @@ fun SettingsScreen(
                         },
                         label = {
                             Text(
-                                text = if (!hasNotificationPermission) "Grant Permission" else "General Alert",
+                                text = if (!hasNotificationPermission) strings.settings.grantPermissionChip else strings.settings.generalAlertChip,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp
                             )
@@ -599,7 +701,7 @@ fun SettingsScreen(
                             Icon(Icons.Filled.WbSunny, contentDescription = null, modifier = Modifier.size(16.dp))
                         },
                         label = {
-                            Text("Live Timer Chip", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text(strings.settings.liveTimerChip, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         },
                         shape = CircleShape,
                         modifier = Modifier.testTag("btn_test_live_update")
@@ -612,8 +714,8 @@ fun SettingsScreen(
         item(key = "settings_storage", contentType = "settings_group") {
             ExpressiveSettingsGroup(
                 icon = Icons.Filled.Storage,
-                title = "Offline SQLite & Room Safekeeping",
-                subtitle = "Export or preserve your entire cultivation ledger on internal storage"
+                title = strings.settings.storageTitle,
+                subtitle = strings.settings.storageSubtitle
             ) {
                 // Metric Pills
                 FlowRow(
@@ -621,10 +723,22 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    MetricPill(label = "Active Cultivars", count = plants.size.toString())
-                    MetricPill(label = "Care Commits", count = logs.size.toString())
-                    MetricPill(label = "Vault Photos", count = photos.size.toString())
-                    MetricPill(label = "Cloud Calls", count = "0 (Offline)")
+                    MetricPill(
+                        label = strings.settings.metricActiveCultivars,
+                        count = formatNativeInt(plants.size.toLong(), activeLanguage)
+                    )
+                    MetricPill(
+                        label = strings.settings.metricCareCommits,
+                        count = formatNativeInt(logs.size.toLong(), activeLanguage)
+                    )
+                    MetricPill(
+                        label = strings.settings.metricVaultPhotos,
+                        count = formatNativeInt(photos.size.toLong(), activeLanguage)
+                    )
+                    MetricPill(
+                        label = strings.settings.metricCloudCalls,
+                        count = strings.settings.metricOfflineValue
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -657,13 +771,13 @@ fun SettingsScreen(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Database Safekeeping & Backup",
+                                    text = strings.settings.databaseBackupTitle,
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "Export all plants, logs, photos & settings to files",
+                                    text = strings.settings.databaseBackupSubtitle,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -687,13 +801,13 @@ fun SettingsScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Automated Weekly Backups",
+                                            text = strings.settings.weeklyBackupTitle,
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "Auto-saves a complete timestamped JSON snapshot every 7 days to your chosen folder.",
+                                            text = strings.settings.weeklyBackupSubtitle,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -736,12 +850,12 @@ fun SettingsScreen(
                                             )
                                             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                                                 Text(
-                                                    text = "Destination Folder",
+                                                    text = strings.settings.destinationFolder,
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                                 Text(
-                                                    text = backupFolderName ?: "No folder selected",
+                                                    text = backupFolderName ?: strings.settings.noFolderSelected,
                                                     style = MaterialTheme.typography.bodySmall,
                                                     fontWeight = FontWeight.SemiBold,
                                                     color = if (backupFolderName != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
@@ -758,7 +872,7 @@ fun SettingsScreen(
                                             modifier = Modifier.testTag("btn_select_backup_folder")
                                         ) {
                                             Text(
-                                                text = if (backupFolderUri == null) "Select Folder" else "Change",
+                                                text = if (backupFolderUri == null) strings.settings.selectFolder else strings.settings.changeFolder,
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold
                                             )
@@ -768,11 +882,11 @@ fun SettingsScreen(
 
                                 if (lastBackupTimestamp > 0L) {
                                     Spacer(modifier = Modifier.height(6.dp))
-                                    val lastDate = remember(lastBackupTimestamp) {
-                                        formatLastBackupDate(lastBackupTimestamp)
+                                    val lastDate = remember(lastBackupTimestamp, activeLanguage) {
+                                        formatNativeDateTime(lastBackupTimestamp, activeLanguage)
                                     }
                                     Text(
-                                        text = "Last automated backup: $lastDate",
+                                        text = fmt(strings.settings.lastBackupFormat, lastDate),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                         fontWeight = FontWeight.Medium
@@ -788,9 +902,13 @@ fun SettingsScreen(
                                         } else {
                                             viewModel.triggerBackupNow { success, fileName ->
                                                 if (success) {
-                                                    Toast.makeText(context, "Saved backup $fileName to chosen folder", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(
+                                                        context,
+                                                        fmt(strings.settings.backupSavedToastFormat, fileName.orEmpty()),
+                                                        Toast.LENGTH_SHORT
+                                                    ).show()
                                                 } else {
-                                                    Toast.makeText(context, "Backup failed. Please check folder permissions.", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, strings.settings.backupFailedToast, Toast.LENGTH_SHORT).show()
                                                 }
                                             }
                                         }
@@ -805,7 +923,7 @@ fun SettingsScreen(
                                 ) {
                                     Icon(Icons.Filled.Backup, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Backup Now to Folder", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text(strings.settings.backupNowBtn, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 }
                             }
                         }
@@ -852,13 +970,13 @@ fun SettingsScreen(
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Export/Import",
+                                            text = strings.settings.exportImportTitle,
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "Manual file transfers, JSON/CSV ledgers & full ZIP bundles",
+                                            text = strings.settings.exportImportSubtitle,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
                                         )
@@ -866,7 +984,7 @@ fun SettingsScreen(
                                 }
                                 Icon(
                                     imageVector = if (isExportImportExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                                    contentDescription = if (isExportImportExpanded) "Collapse" else "Expand",
+                                    contentDescription = if (isExportImportExpanded) strings.common.collapse else strings.common.expand,
                                     tint = MaterialTheme.colorScheme.onSurface
                                 )
                             }
@@ -884,7 +1002,7 @@ fun SettingsScreen(
                             ) {
                                 // Manual File Export Section
                                 Text(
-                                    text = "Manual Export / Transfer",
+                                    text = strings.settings.manualExportHeader,
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -894,8 +1012,8 @@ fun SettingsScreen(
                                 // Hero Full ZIP Backup Button (Photos + Ledger)
                                 Button(
                                     onClick = {
-                                        val fmt = zipExportDateFormat.get() ?: SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
-                                        val timeStamp = fmt.format(Date())
+                                        val fmtStamp = zipExportDateFormat.get() ?: SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
+                                        val timeStamp = fmtStamp.format(Date())
                                         val fileName = "planthub_complete_backup_$timeStamp.zip"
                                         zipExportLauncher.launch(fileName)
                                     },
@@ -911,8 +1029,8 @@ fun SettingsScreen(
                                     Icon(Icons.Filled.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text("Export Full ZIP Bundle (Database + Photos)", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                        Text("Includes original resolution milestone pictures & full ledger", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f))
+                                        Text(strings.settings.exportZipTitle, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        Text(strings.settings.exportZipSubtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f))
                                     }
                                 }
 
@@ -934,7 +1052,7 @@ fun SettingsScreen(
                                     ) {
                                         Icon(Icons.Filled.Description, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Export JSON", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Text(strings.settings.exportJsonBtn, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     }
 
                                     OutlinedButton(
@@ -949,7 +1067,7 @@ fun SettingsScreen(
                                     ) {
                                         Icon(Icons.Filled.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Export CSV", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Text(strings.settings.exportCsvBtn, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     }
                                 }
 
@@ -957,7 +1075,7 @@ fun SettingsScreen(
 
                                 // Manual File Import Section
                                 Text(
-                                    text = "Manual Import / Restore",
+                                    text = strings.settings.manualImportHeader,
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -980,8 +1098,8 @@ fun SettingsScreen(
                                     Icon(Icons.Filled.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text("Import Backup (ZIP Bundle or JSON)", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                        Text("Restores full-resolution photos, cultivars, care logs & schedules", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f))
+                                        Text(strings.settings.importZipJsonTitle, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        Text(strings.settings.importZipJsonSubtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f))
                                     }
                                 }
 
@@ -998,7 +1116,7 @@ fun SettingsScreen(
                                 ) {
                                     Icon(Icons.Filled.TableChart, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Import CSV (Spreadsheet / Tables)", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text(strings.settings.importCsvBtn, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 }
                             }
                         }
@@ -1025,7 +1143,7 @@ fun SettingsScreen(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "Hardware Sandboxed • Room SQLite Engine",
+                            text = strings.settings.hardwareSandboxedLabel,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.Medium
@@ -1048,17 +1166,18 @@ fun SettingsScreen(
                 ) {
                     Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Reload Starter Cultivars & 60-Day Care Ledger", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(strings.settings.reloadStarterBtn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
             }
         }
 
         // Group: Release Notes & Architectural Changelog (M3 Expressive Grouped Card)
         item(key = "settings_changelog", contentType = "settings_group") {
+            val latestRelease = strings.changelog.releases.firstOrNull()
             ExpressiveSettingsGroup(
                 icon = Icons.Filled.AutoAwesome,
-                title = "Release Notes & Changelog",
-                subtitle = "Version notes, UI evolutions & engine upgrades"
+                title = strings.settings.changelogSectionTitle,
+                subtitle = strings.settings.changelogSectionSubtitle
             ) {
                 // Header with version badge and accordion toggle
                 Row(
@@ -1078,7 +1197,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Text(
-                                text = "v1.9.0 Current",
+                                text = strings.settings.changelogPreviewVersion,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -1086,7 +1205,7 @@ fun SettingsScreen(
                             )
                         }
                         Text(
-                            text = "Emergency Edit & Performance",
+                            text = strings.settings.changelogPreviewBadge,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -1102,7 +1221,7 @@ fun SettingsScreen(
                     ) {
                         Icon(
                             imageVector = if (isChangelogExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                            contentDescription = if (isChangelogExpanded) "Collapse" else "Expand",
+                            contentDescription = if (isChangelogExpanded) strings.common.collapse else strings.common.expand,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -1116,7 +1235,17 @@ fun SettingsScreen(
                             .padding(top = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        AppReleases.firstOrNull()?.highlights?.forEach { h ->
+                        val highlightIcons = remember {
+                            listOf(
+                                Icons.Filled.Edit,
+                                Icons.Filled.Storage,
+                                Icons.Filled.Timer,
+                                Icons.Filled.PhotoLibrary,
+                                Icons.Filled.AutoAwesome,
+                                Icons.Filled.Build
+                            )
+                        }
+                        latestRelease?.highlights?.forEachIndexed { index, h ->
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
@@ -1128,7 +1257,7 @@ fun SettingsScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Icon(
-                                        imageVector = h.icon,
+                                        imageVector = highlightIcons.getOrElse(index) { Icons.Filled.AutoAwesome },
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(16.dp).padding(top = 2.dp)
@@ -1161,13 +1290,13 @@ fun SettingsScreen(
                         .testTag("btn_open_full_changelog")
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.MenuBook,
+                        imageVector = Icons.AutoMirrored.Filled.MenuBook,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "View Full Release Notes & Architecture History",
+                        text = strings.settings.viewFullReleaseNotesBtn,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
@@ -1189,7 +1318,7 @@ fun SettingsScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Replay Feature & Function Tour",
+                        text = strings.settings.replayTourBtn,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
@@ -1201,10 +1330,10 @@ fun SettingsScreen(
         item(key = "settings_privacy", contentType = "settings_group") {
             ExpressiveSettingsGroup(
                 icon = Icons.Filled.Shield,
-                title = "Privacy & Philosophy",
-                subtitle = "Vibecoded manifesto, on-device policy & architecture"
+                title = strings.settings.privacySectionTitle,
+                subtitle = strings.settings.privacySectionSubtitle
             ) {
-                // Header with v1.6 version badge and accordion toggle
+                // Header with version badge and accordion toggle
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -1222,7 +1351,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.tertiaryContainer
                         ) {
                             Text(
-                                text = "v1.9.0 Active",
+                                text = strings.settings.privacyBadgeActive,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -1230,7 +1359,7 @@ fun SettingsScreen(
                             )
                         }
                         Text(
-                            text = "Zero-Cloud Guarantee",
+                            text = strings.settings.privacyHighlightBadge,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -1246,7 +1375,7 @@ fun SettingsScreen(
                     ) {
                         Icon(
                             imageVector = if (isPrivacyExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                            contentDescription = if (isPrivacyExpanded) "Collapse Privacy" else "Expand Privacy",
+                            contentDescription = if (isPrivacyExpanded) strings.common.collapse else strings.common.expand,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -1265,7 +1394,7 @@ fun SettingsScreen(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = "100% on-device SQLite storage. Zero tracking or accounts.",
+                        text = strings.settings.privacySummary,
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
@@ -1280,26 +1409,21 @@ fun SettingsScreen(
                             .padding(top = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        PrivacyHighlightRow(
-                            icon = Icons.Filled.Code,
-                            title = "Solo Vibecoder Development",
-                            description = "Vibecoded product created by a solo vibecoder \"dev\". Rapid iterations could have edge-case bugs that haven't been caught yet."
-                        )
-                        PrivacyHighlightRow(
-                            icon = Icons.Filled.CloudOff,
-                            title = "100% On-Device Boundary",
-                            description = "Zero telemetry, analytics, cloud databases, accounts, or background pings. All cultivation metrics live in local SQLite."
-                        )
-                        PrivacyHighlightRow(
-                            icon = Icons.Filled.Storage,
-                            title = "Active Plant State Memory",
-                            description = "Cultivars, timers, and ledgers mirror to persistent device backup so app updates never reset your ongoing cycle."
-                        )
-                        PrivacyHighlightRow(
-                            icon = Icons.Filled.PhotoLibrary,
-                            title = "Sandboxed Photo Vault",
-                            description = "Attached milestone pictures remain protected inside local app sandbox using zero-permission Android Photo Picker."
-                        )
+                        val privacyIcons = remember {
+                            listOf(
+                                Icons.Filled.Code,
+                                Icons.Filled.CloudOff,
+                                Icons.Filled.Storage,
+                                Icons.Filled.PhotoLibrary
+                            )
+                        }
+                        strings.settings.privacyHighlights.forEachIndexed { index, item ->
+                            PrivacyHighlightRow(
+                                icon = privacyIcons.getOrElse(index) { Icons.Filled.Shield },
+                                title = item.title,
+                                description = item.description
+                            )
+                        }
                     }
                 }
 
@@ -1319,7 +1443,7 @@ fun SettingsScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "View Full Disclosure & Privacy Policy Manifesto",
+                        text = strings.settings.viewFullPrivacyBtn,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
@@ -1331,8 +1455,8 @@ fun SettingsScreen(
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
-            title = { Text("Reload Starter Cultivars?") },
-            text = { Text("This will reset the local database with pre-configured starter cultivars (Gorilla Glue, OG Kush, Northern Lights) and 60 days of care commit history.") },
+            title = { Text(strings.settings.reloadDialogTitle) },
+            text = { Text(strings.settings.reloadDialogBody) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -1342,12 +1466,12 @@ fun SettingsScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Reload Starter Data")
+                    Text(strings.settings.reloadConfirmBtn)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showResetDialog = false }) {
-                    Text("Cancel")
+                    Text(strings.common.cancel)
                 }
             }
         )
@@ -1366,6 +1490,11 @@ fun SettingsScreen(
     }
 
     pendingImportData?.let { importData ->
+        val localizedFormat = when (importData.sourceFormat) {
+            "ZIP Bundle" -> strings.settings.formatZipBundle
+            "JSON" -> strings.settings.formatJson
+            else -> strings.settings.formatCsv
+        }
         AlertDialog(
             onDismissRequest = { pendingImportData = null },
             shape = RoundedCornerShape(24.dp),
@@ -1379,7 +1508,7 @@ fun SettingsScreen(
             },
             title = {
                 Text(
-                    text = "Restore Cultivation Ledger?",
+                    text = strings.settings.restoreDialogTitle,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -1387,7 +1516,7 @@ fun SettingsScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "Importing \"${importData.fileName}\" (${importData.sourceFormat}) will replace all current database records with the imported ledger.",
+                        text = fmt(strings.settings.restoreDialogIntroFormat, importData.fileName, localizedFormat),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1401,35 +1530,39 @@ fun SettingsScreen(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                text = "Detected Records:",
+                                text = strings.settings.detectedRecords,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = "• Cultivars: ${importData.plants.size}",
+                                text = fmt(strings.settings.recordCultivarsFormat, formatNativeInt(importData.plants.size.toLong(), activeLanguage)),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             Text(
-                                text = "• Care Log Entries: ${importData.logs.size}",
+                                text = fmt(strings.settings.recordLogsFormat, formatNativeInt(importData.logs.size.toLong(), activeLanguage)),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             if (importData.bundledImagesCount > 0) {
                                 Text(
-                                    text = "• Progress Photos: ${importData.photos.size} (${importData.bundledImagesCount} Full-Resolution Image Files Bundled)",
+                                    text = fmt(
+                                        strings.settings.recordPhotosBundledFormat,
+                                        formatNativeInt(importData.photos.size.toLong(), activeLanguage),
+                                        formatNativeInt(importData.bundledImagesCount.toLong(), activeLanguage)
+                                    ),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.primary
                                 )
                             } else {
                                 Text(
-                                    text = "• Progress Photos: ${importData.photos.size}",
+                                    text = fmt(strings.settings.recordPhotosSimpleFormat, formatNativeInt(importData.photos.size.toLong(), activeLanguage)),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                             }
                             if (importData.reminders.isNotEmpty()) {
                                 Text(
-                                    text = "• Reminder Schedules: ${importData.reminders.size}",
+                                    text = fmt(strings.settings.recordRemindersFormat, formatNativeInt(importData.reminders.size.toLong(), activeLanguage)),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                             }
@@ -1454,13 +1587,13 @@ fun SettingsScreen(
                                 )
                                 Column {
                                     Text(
-                                        text = "Full-Resolution Photo Backup Detected",
+                                        text = strings.settings.fullResBannerTitle,
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                     Text(
-                                        text = "${importData.bundledImagesCount} original-quality images will be restored directly to your Photo Vault storage.",
+                                        text = fmt(strings.settings.fullResBannerBodyFormat, formatNativeInt(importData.bundledImagesCount.toLong(), activeLanguage)),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                                     )
@@ -1469,7 +1602,7 @@ fun SettingsScreen(
                         }
                     }
                     Text(
-                        text = "Warning: Any current cultivars, timers, and logs not in this file will be permanently overwritten.",
+                        text = strings.settings.restoreWarning,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                         fontWeight = FontWeight.SemiBold
@@ -1481,7 +1614,7 @@ fun SettingsScreen(
                     onClick = {
                         val toRestore = importData
                         pendingImportData = null
-                        viewModel.restoreDatabaseFromImport(toRestore) { success, message ->
+                        viewModel.restoreDatabaseFromImport(toRestore) { _, message ->
                             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                         }
                     },
@@ -1492,7 +1625,7 @@ fun SettingsScreen(
                     ),
                     modifier = Modifier.testTag("btn_confirm_restore_database")
                 ) {
-                    Text("Replace & Restore", fontWeight = FontWeight.Bold)
+                    Text(strings.settings.replaceAndRestoreBtn, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -1501,7 +1634,7 @@ fun SettingsScreen(
                     shape = CircleShape,
                     modifier = Modifier.testTag("btn_cancel_restore_database")
                 ) {
-                    Text("Cancel")
+                    Text(strings.common.cancel)
                 }
             }
         )
@@ -1521,7 +1654,7 @@ fun SettingsScreen(
             },
             title = {
                 Text(
-                    text = "Import Failed",
+                    text = strings.settings.importFailedTitle,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -1538,7 +1671,7 @@ fun SettingsScreen(
                     shape = CircleShape,
                     modifier = Modifier.testTag("btn_dismiss_import_error")
                 ) {
-                    Text("OK")
+                    Text(strings.common.ok)
                 }
             }
         )
@@ -1665,26 +1798,6 @@ private fun MetricPill(label: String, count: String) {
     }
 }
 
-private val lastBackupDateFormatThreadLocal = object : ThreadLocal<Pair<Locale, SimpleDateFormat>>() {
-    override fun initialValue(): Pair<Locale, SimpleDateFormat> {
-        val locale = Locale.getDefault()
-        return locale to SimpleDateFormat("MMM d, yyyy • HH:mm", locale)
-    }
-}
-
 private val zipExportDateFormat = object : ThreadLocal<SimpleDateFormat>() {
     override fun initialValue(): SimpleDateFormat = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
-}
-
-private fun formatLastBackupDate(timestamp: Long): String {
-    val currentLocale = Locale.getDefault()
-    val cached = lastBackupDateFormatThreadLocal.get()
-    val fmt = if (cached != null && cached.first == currentLocale) {
-        cached.second
-    } else {
-        SimpleDateFormat("MMM d, yyyy • HH:mm", currentLocale).also {
-            lastBackupDateFormatThreadLocal.set(currentLocale to it)
-        }
-    }
-    return fmt.format(Date(timestamp))
 }

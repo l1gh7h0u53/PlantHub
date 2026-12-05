@@ -54,6 +54,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.i18n.LocalAppLanguage
+import com.example.i18n.LocalAppStrings
+import com.example.i18n.fmt
+import com.example.i18n.formatNativeInt
 import com.example.ui.theme.LocalAccessibilitySuite
 import com.example.ui.viewmodel.HeatmapViewMode
 import com.example.util.HeatmapCalculator
@@ -74,12 +78,15 @@ fun GithubHeatmapGrid(
     gridData: HeatmapGridData,
     currentViewMode: HeatmapViewMode,
     onViewModeChange: (HeatmapViewMode) -> Unit,
-    title: String = "Cultivation Activity",
+    title: String? = null,
     isCollapsible: Boolean = false,
     initiallyExpanded: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val a11y = LocalAccessibilitySuite.current
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
+    val resolvedTitle = title ?: strings.tracker.cultivationActivityDefault
     val isDark = a11y.isDark
     val scrollState = rememberScrollState()
 
@@ -116,17 +123,18 @@ fun GithubHeatmapGrid(
                         .padding(end = 8.dp)
                 ) {
                     Text(
-                        text = title,
+                        text = resolvedTitle,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.semantics { heading() }
                     )
+                    val totalFormatted = formatNativeInt(gridData.totalContributions.toLong(), activeLanguage)
                     Text(
                         text = if (!isExpanded && isCollapsible) {
-                            "${gridData.totalContributions} care commits logged"
+                            fmt(strings.tracker.commitsLoggedFormat, totalFormatted)
                         } else {
-                            "${gridData.totalContributions} care commits in past period"
+                            fmt(strings.tracker.commitsPastPeriodFormat, totalFormatted)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -137,12 +145,13 @@ fun GithubHeatmapGrid(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    val streakFormatted = formatNativeInt(gridData.currentStreak.toLong(), activeLanguage)
                     Surface(
                         shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.tertiaryContainer,
                         border = BorderStroke(a11y.borderStrokeWidthDp, MaterialTheme.colorScheme.tertiary),
                         modifier = Modifier.semantics(mergeDescendants = true) {
-                            contentDescription = "${gridData.currentStreak} day cultivation care streak"
+                            contentDescription = fmt(strings.tracker.streakTalkBackFormat, streakFormatted)
                         }
                     ) {
                         Row(
@@ -152,12 +161,12 @@ fun GithubHeatmapGrid(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.LocalFireDepartment,
-                                contentDescription = "Streak",
+                                contentDescription = strings.tracker.streakIconDesc,
                                 tint = MaterialTheme.colorScheme.onTertiaryContainer,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = "${gridData.currentStreak}d streak",
+                                text = fmt(strings.tracker.streakBadgeFormat, streakFormatted),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
@@ -174,7 +183,7 @@ fun GithubHeatmapGrid(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = if (isExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                                    contentDescription = if (isExpanded) "Collapse" else "Expand",
+                                    contentDescription = if (isExpanded) strings.common.collapse else strings.common.expand,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -195,7 +204,7 @@ fun GithubHeatmapGrid(
                         FilterChip(
                             selected = currentViewMode == HeatmapViewMode.WEEKS_16,
                             onClick = { onViewModeChange(HeatmapViewMode.WEEKS_16) },
-                            label = { Text("16 Weeks", fontSize = 12.sp) },
+                            label = { Text(strings.tracker.view16Weeks, fontSize = 12.sp) },
                             shape = CircleShape,
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -205,7 +214,7 @@ fun GithubHeatmapGrid(
                         FilterChip(
                             selected = currentViewMode == HeatmapViewMode.YEARLY,
                             onClick = { onViewModeChange(HeatmapViewMode.YEARLY) },
-                            label = { Text("Yearly", fontSize = 12.sp) },
+                            label = { Text(strings.tracker.viewYearly, fontSize = 12.sp) },
                             shape = CircleShape,
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -215,7 +224,7 @@ fun GithubHeatmapGrid(
                         FilterChip(
                             selected = currentViewMode == HeatmapViewMode.MONTHLY,
                             onClick = { onViewModeChange(HeatmapViewMode.MONTHLY) },
-                            label = { Text("Month Focus", fontSize = 12.sp) },
+                            label = { Text(strings.tracker.viewMonthFocus, fontSize = 12.sp) },
                             shape = CircleShape,
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -231,7 +240,7 @@ fun GithubHeatmapGrid(
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                             modifier = Modifier.padding(end = 6.dp)
                         ) {
-                            HeatmapDayAxisLabels.forEachIndexed { index, name ->
+                            strings.tracker.dayAxisLabels.forEachIndexed { index, name ->
                                 Box(
                                     modifier = Modifier.size(14.dp),
                                     contentAlignment = Alignment.Center
@@ -276,11 +285,16 @@ fun GithubHeatmapGrid(
                                                 } else {
                                                     MaterialTheme.colorScheme.onSurface
                                                 }
+                                                val cellDescription = fmt(
+                                                    strings.tracker.heatmapCellTalkBackFormat,
+                                                    day.displayDate,
+                                                    formatNativeInt(day.careLogs.size.toLong(), activeLanguage),
+                                                    formatNativeInt(day.level.toLong(), activeLanguage)
+                                                )
                                                 HeatmapDayCell(
                                                     dateKey = day.dateKey,
-                                                    displayDate = day.displayDate,
-                                                    logCount = day.careLogs.size,
                                                     level = day.level,
+                                                    cellDescription = cellDescription,
                                                     cellColor = cellColor,
                                                     borderColor = if (isSelected) selectedBorderColor else defaultBorderColor,
                                                     borderWidth = if (isSelected) 1.5.dp else defaultBorderWidth,
@@ -304,7 +318,7 @@ fun GithubHeatmapGrid(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Less",
+                            text = strings.tracker.legendLess,
                             style = MaterialTheme.typography.bodySmall,
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -331,7 +345,7 @@ fun GithubHeatmapGrid(
                         }
                         Spacer(modifier = Modifier.width(3.dp))
                         Text(
-                            text = "More",
+                            text = strings.tracker.legendMore,
                             style = MaterialTheme.typography.bodySmall,
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -376,7 +390,7 @@ fun GithubHeatmapGrid(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Filled.Close,
-                                                contentDescription = "Close",
+                                                contentDescription = strings.common.close,
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(16.dp)
                                             )
@@ -386,7 +400,7 @@ fun GithubHeatmapGrid(
                                     Spacer(modifier = Modifier.height(4.dp))
                                     if (day.careLogs.isEmpty()) {
                                         Text(
-                                            text = "No cultivation care commits on this date.",
+                                            text = strings.tracker.noCareOnDate,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                                         )
@@ -394,7 +408,7 @@ fun GithubHeatmapGrid(
                                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                             day.careLogs.forEach { log ->
                                                 Text(
-                                                    text = "• ${HeatmapCalculator.describeAction(log)}",
+                                                    text = "• ${HeatmapCalculator.describeAction(log, strings = strings, language = activeLanguage)}",
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     fontWeight = FontWeight.Medium
@@ -412,16 +426,14 @@ fun GithubHeatmapGrid(
     }
 }
 
-private val HeatmapDayAxisLabels = listOf("S", "M", "T", "W", "T", "F", "S")
 private val HeatmapCellShape = RoundedCornerShape(3.dp)
 private val HeatmapLegendCellShape = RoundedCornerShape(2.5.dp)
 
 @Composable
 private fun HeatmapDayCell(
     dateKey: String,
-    displayDate: String,
-    logCount: Int,
     level: Int,
+    cellDescription: String,
     cellColor: Color,
     borderColor: Color,
     borderWidth: androidx.compose.ui.unit.Dp,
@@ -436,7 +448,7 @@ private fun HeatmapDayCell(
             .border(width = borderWidth, color = borderColor, shape = HeatmapCellShape)
             .clickable(onClick = onClick)
             .semantics {
-                contentDescription = "$displayDate: $logCount care actions, activity level $level of 4"
+                contentDescription = cellDescription
             }
             .testTag("day_cell_$dateKey"),
         contentAlignment = Alignment.Center

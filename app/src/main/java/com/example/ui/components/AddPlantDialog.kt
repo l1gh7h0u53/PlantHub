@@ -58,21 +58,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.GrowthStage
+import com.example.i18n.LocalAppLanguage
+import com.example.i18n.LocalAppStrings
+import com.example.i18n.fmt
+import com.example.i18n.formatNativeClockHourMinute
+import com.example.i18n.formatNativeDecimal
+import com.example.i18n.formatNativeInt
 import com.example.ui.theme.LocalAccessibilitySuite
-import java.util.Locale
 
 /**
  * AddPlantDialog displays a Material 3 dialog form for onboarding a new cultivar.
- *
- * Features:
- * - Cultivar name and strain genetics inputs.
- * - Alphabetized botanical icon selector with preview badge.
- * - Compact growth stage selector chips (Seedling, Vegetative, Flowering, Late Bloom, Flush, Curing).
- * - Synchronized Photoperiod presets (18/6 Vegetative, 12/12 Flowering, 24/0 Continuous, 20/4 Autoflower, Custom).
- * - Native Material 3 TimePicker modal dialog for exact light turn-on scheduling.
- * - M3 segmented group substrate selection menu (Organic Soil, Coco Coir, DWC Hydroponics, Rockwool, Aeroponics).
- * - Container volume in liters and agronomic cultivation notes.
- * - Distinctive red pill-shaped Cancel button and primary Save CTA.
  */
 @Composable
 fun AddPlantDialog(
@@ -91,11 +86,15 @@ fun AddPlantDialog(
         iconKey: String
     ) -> Unit
 ) {
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
+    val a11y = LocalAccessibilitySuite.current
+
     var name by remember { mutableStateOf("") }
     var strain by remember { mutableStateOf("") }
     var selectedIconKey by remember { mutableStateOf("cannabis") }
     var stage by remember { mutableStateOf(GrowthStage.VEGETATIVE) }
-    var preset by remember { mutableStateOf("18/6 Vegetative") }
+    var preset by remember(strings) { mutableStateOf(strings.domain.preset18_6Full) }
     var onHours by remember { mutableIntStateOf(18) }
     var offHours by remember { mutableIntStateOf(6) }
 
@@ -104,28 +103,15 @@ fun AddPlantDialog(
     var selectedMinute by remember { mutableIntStateOf(0) }
     var showTimePickerModal by remember { mutableStateOf(false) }
 
-    // Substrate hybrid (editable text + popup menu)
-    data class SubstrateGroupItem(
-        val name: String,
-        val category: String,
-        val description: String
-    )
-
-    var medium by remember { mutableStateOf("Living Organic Soil") }
-    var isSubstrateExpanded by remember { mutableStateOf(false) }
-    val commonSubstrates = remember {
-        listOf(
-            SubstrateGroupItem("Living Organic Soil", "Living Soil & Compost", "Active biological buffer with beneficial mycorrhizae"),
-            SubstrateGroupItem("Coco Coir / Perlite (70/30)", "Inert Hydro Medium", "High aeration, fast drainage, and vigorous root expansion"),
-            SubstrateGroupItem("Hydroponics / DWC (Deep Water Culture)", "Aqueous Culture", "Direct root immersion in bubbled oxygenated nutrient bath"),
-            SubstrateGroupItem("Peat Moss / Vermiculite Mix", "Soilless Peat Blend", "High moisture holding capacity with steady buffer"),
-            SubstrateGroupItem("Rockwool Cubes", "Inert Mineral Matrix", "Sterile spun basalt plugs for clones and vegetative drip"),
-            SubstrateGroupItem("Super Soil (SubCool Recipe)", "Rich Organic Compost", "Fully amended water-only soil for dense cannabinoid profiles"),
-            SubstrateGroupItem("Aeroponics", "Misted Root Chamber", "Suspended root architecture fed with pressurized aerosol mist")
-        )
+    val commonSubstrates = strings.domain.substrates
+    var medium by remember(strings) {
+        mutableStateOf(commonSubstrates.firstOrNull()?.name ?: "Living Organic Soil")
     }
+    var isSubstrateExpanded by remember { mutableStateOf(false) }
 
-    var potLitersInput by remember { mutableStateOf("15.0") }
+    var potLitersInput by remember(activeLanguage) {
+        mutableStateOf(formatNativeDecimal(15.0, 1, activeLanguage))
+    }
     var notes by remember { mutableStateOf("") }
 
     AlertDialog(
@@ -133,7 +119,7 @@ fun AddPlantDialog(
         shape = RoundedCornerShape(28.dp),
         title = {
             Text(
-                text = "New Cultivar Profile",
+                text = strings.tracker.newCultivarTitle,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -148,7 +134,7 @@ fun AddPlantDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Plant Identifier (e.g. Gorilla Glue #4)") },
+                    label = { Text(strings.tracker.plantIdentifierHint) },
                     shape = RoundedCornerShape(16.dp),
                     minLines = 1,
                     maxLines = 2,
@@ -160,7 +146,7 @@ fun AddPlantDialog(
                 OutlinedTextField(
                     value = strain,
                     onValueChange = { strain = it },
-                    label = { Text("Strain / Cultivar Lineage") },
+                    label = { Text(strings.tracker.strainLineageLabel) },
                     shape = RoundedCornerShape(16.dp),
                     minLines = 1,
                     maxLines = 2,
@@ -170,7 +156,7 @@ fun AddPlantDialog(
                 )
 
                 Text(
-                    text = "BOTANICAL ICON",
+                    text = strings.tracker.botanicalIconHeader,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -183,6 +169,7 @@ fun AddPlantDialog(
                 ) {
                     PlantIconHelper.options.forEach { option ->
                         val isSelected = selectedIconKey == option.key
+                        val iconLabel = strings.botanicalIconLabel(option.key)
                         Surface(
                             shape = CircleShape,
                             color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
@@ -201,12 +188,12 @@ fun AddPlantDialog(
                             ) {
                                 Icon(
                                     imageVector = option.icon,
-                                    contentDescription = option.label,
+                                    contentDescription = iconLabel,
                                     tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = option.label,
+                                    text = iconLabel,
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
@@ -218,7 +205,7 @@ fun AddPlantDialog(
 
                 // Growth Stage: Compact, snug pills with no redundant empty whitespace
                 Text(
-                    text = "CURRENT GROWTH STAGE",
+                    text = strings.tracker.currentGrowthStageHeader,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -242,17 +229,17 @@ fun AddPlantDialog(
                                     stage = s
                                     when (s) {
                                         GrowthStage.SEEDLING, GrowthStage.VEGETATIVE -> {
-                                            preset = "18/6 Vegetative"
+                                            preset = strings.domain.preset18_6Full
                                             onHours = 18
                                             offHours = 6
                                         }
                                         GrowthStage.FLOWERING -> {
-                                            preset = "12/12 Flowering"
+                                            preset = strings.domain.preset12_12Full
                                             onHours = 12
                                             offHours = 12
                                         }
                                         GrowthStage.AUTOFLOWER -> {
-                                            preset = "20/4 Autoflower"
+                                            preset = strings.domain.preset20_4Full
                                             onHours = 20
                                             offHours = 4
                                         }
@@ -261,7 +248,7 @@ fun AddPlantDialog(
                                 }
                         ) {
                             Text(
-                                text = s.label,
+                                text = strings.stageLabel(s),
                                 fontSize = 10.5.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                 color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
@@ -272,7 +259,7 @@ fun AddPlantDialog(
                 }
 
                 Text(
-                    text = "LIGHT CYCLE PHOTOPERIOD",
+                    text = strings.tracker.lightCyclePhotoperiodHeader,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -281,33 +268,34 @@ fun AddPlantDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    listOf("18/6 Veg", "12/12 Flower", "20/4 Auto").forEach { p ->
+                    val presets = listOf(
+                        Triple(18, 6, strings.domain.preset18_6Chip to strings.domain.preset18_6Full),
+                        Triple(12, 12, strings.domain.preset12_12Chip to strings.domain.preset12_12Full),
+                        Triple(20, 4, strings.domain.preset20_4Chip to strings.domain.preset20_4Full)
+                    )
+                    presets.forEach { (onH, offH, labels) ->
                         FilterChip(
-                            selected = preset.startsWith(p.take(4)),
+                            selected = onHours == onH && offHours == offH,
                             onClick = {
-                                if (p.startsWith("18/6")) {
-                                    preset = "18/6 Vegetative"; onHours = 18; offHours = 6
-                                } else if (p.startsWith("12/12")) {
-                                    preset = "12/12 Flowering"; onHours = 12; offHours = 12
-                                } else {
-                                    preset = "20/4 Autoflower"; onHours = 20; offHours = 4
-                                }
+                                preset = labels.second
+                                onHours = onH
+                                offHours = offH
                             },
                             shape = CircleShape,
-                            label = { Text(p, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
+                            label = { Text(labels.first, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
                         )
                     }
                 }
 
                 // Adaptive Material 3 Light Turn-On Time Picker
                 Text(
-                    text = "LIGHT TURN-ON TIME",
+                    text = strings.tracker.lightTurnOnTimeHeader,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                val formattedTime = formatTime12h(selectedHour, selectedMinute)
+                val formattedTime = formatNativeClockHourMinute(selectedHour, selectedMinute, activeLanguage)
                 Surface(
                     shape = RoundedCornerShape(18.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
@@ -334,7 +322,7 @@ fun AddPlantDialog(
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Filled.AccessTime,
-                                        contentDescription = "Turn-on time",
+                                        contentDescription = strings.tracker.turnOnTimeDesc,
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -342,7 +330,7 @@ fun AddPlantDialog(
                             }
                             Column {
                                 Text(
-                                    text = "Turn-On Schedule",
+                                    text = strings.tracker.turnOnScheduleLabel,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -360,7 +348,7 @@ fun AddPlantDialog(
                             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                         ) {
                             Text(
-                                text = "Select Time",
+                                text = strings.tracker.selectTime,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -372,7 +360,7 @@ fun AddPlantDialog(
 
                 // Hybrid Substrate Input: Text field + popup dropdown menu
                 Text(
-                    text = "GROW MEDIUM / SUBSTRATE",
+                    text = strings.tracker.growMediumHeader,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -385,7 +373,7 @@ fun AddPlantDialog(
                     OutlinedTextField(
                         value = medium,
                         onValueChange = { medium = it },
-                        label = { Text("Substrate (Select or type custom)") },
+                        label = { Text(strings.tracker.substrateLabel) },
                         trailingIcon = {
                             ExposedDropdownMenuDefaults.TrailingIcon(expanded = isSubstrateExpanded)
                         },
@@ -418,13 +406,16 @@ fun AddPlantDialog(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "SELECT SUBSTRATE MEDIUM",
+                                    text = strings.tracker.selectSubstrateHeader,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    text = "${commonSubstrates.size} Standard Mixes",
+                                    text = fmt(
+                                        strings.tracker.standardMixesCountFormat,
+                                        formatNativeInt(commonSubstrates.size.toLong(), activeLanguage)
+                                    ),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                                 )
@@ -477,7 +468,7 @@ fun AddPlantDialog(
                                                 Box(contentAlignment = Alignment.Center) {
                                                     Icon(
                                                         imageVector = Icons.Filled.Check,
-                                                        contentDescription = "Selected",
+                                                        contentDescription = strings.common.selected,
                                                         tint = MaterialTheme.colorScheme.onPrimary,
                                                         modifier = Modifier.size(14.dp)
                                                     )
@@ -494,7 +485,7 @@ fun AddPlantDialog(
                 OutlinedTextField(
                     value = potLitersInput,
                     onValueChange = { potLitersInput = it },
-                    label = { Text("Container Volume (Liters)") },
+                    label = { Text(strings.tracker.containerVolumeLabel) },
                     shape = RoundedCornerShape(16.dp),
                     singleLine = true,
                     modifier = Modifier
@@ -506,7 +497,7 @@ fun AddPlantDialog(
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text("Notes and Strategy") },
+                    label = { Text(strings.tracker.notesAndStrategyLabel) },
                     shape = RoundedCornerShape(16.dp),
                     minLines = 3,
                     maxLines = 6,
@@ -521,10 +512,10 @@ fun AddPlantDialog(
                 onClick = {
                     if (name.isNotBlank()) {
                         val startMin = (selectedHour * 60 + selectedMinute).coerceIn(0, 1439)
-                        val potL = potLitersInput.toDoubleOrNull() ?: 15.0
+                        val potL = potLitersInput.trim().replace(',', '.').toDoubleOrNull() ?: 15.0
                         onSave(
                             name,
-                            strain.ifBlank { "Unknown Cultivar" },
+                            strain.ifBlank { strings.domain.unknownCultivar },
                             stage,
                             preset,
                             onHours,
@@ -545,11 +536,10 @@ fun AddPlantDialog(
                 shape = CircleShape,
                 modifier = Modifier.testTag("btn_save_plant")
             ) {
-                Text("Create Plant", fontWeight = FontWeight.Bold)
+                Text(strings.tracker.createPlant, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
-            val a11y = LocalAccessibilitySuite.current
             Button(
                 onClick = onDismiss,
                 shape = CircleShape,
@@ -560,7 +550,7 @@ fun AddPlantDialog(
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
                 modifier = Modifier.testTag("btn_cancel_plant")
             ) {
-                Text("Cancel", fontWeight = FontWeight.Bold)
+                Text(strings.common.cancel, fontWeight = FontWeight.Bold)
             }
         }
     )
@@ -570,7 +560,7 @@ fun AddPlantDialog(
         val timePickerState = rememberTimePickerState(
             initialHour = selectedHour,
             initialMinute = selectedMinute,
-            is24Hour = false
+            is24Hour = activeLanguage.prefers24Hour
         )
 
         AlertDialog(
@@ -578,7 +568,7 @@ fun AddPlantDialog(
             shape = RoundedCornerShape(28.dp),
             title = {
                 Text(
-                    text = "Select Turn-On Time",
+                    text = strings.tracker.selectTurnOnTimeTitle,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -601,7 +591,7 @@ fun AddPlantDialog(
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
-                    Text("Confirm Time", fontWeight = FontWeight.Bold)
+                    Text(strings.tracker.confirmTime, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -609,19 +599,9 @@ fun AddPlantDialog(
                     onClick = { showTimePickerModal = false },
                     shape = CircleShape
                 ) {
-                    Text("Cancel")
+                    Text(strings.common.cancel)
                 }
             }
         )
     }
-}
-
-private fun formatTime12h(hour: Int, minute: Int): String {
-    val amPm = if (hour >= 12) "PM" else "AM"
-    val displayHour = when {
-        hour == 0 -> 12
-        hour > 12 -> hour - 12
-        else -> hour
-    }
-    return String.format(Locale.US, "%02d:%02d %s", displayHour, minute, amPm)
 }

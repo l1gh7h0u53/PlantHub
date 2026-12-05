@@ -2,6 +2,11 @@ package com.example.util
 
 import com.example.data.model.LightCycleStatus
 import com.example.data.model.Plant
+import com.example.i18n.AppLanguage
+import com.example.i18n.AppStrings
+import com.example.i18n.formatNativeClockHourMinute
+import com.example.i18n.formatNativeTime
+import com.example.i18n.locales.EnglishStrings
 
 /**
  * LightCycleEngine is the pure multiplatform mathematical domain engine for computing photoperiod states.
@@ -10,7 +15,7 @@ import com.example.data.model.Plant
  * - Calculates active lighting phase (LIGHTS ON vs. LIGHTS OFF) based on start epoch and duration.
  * - Computes remaining countdown timers (hours, minutes, seconds) until next cycle transition.
  * - Determines continuous progress percentages (0.0 to 1.0) for visual gauge meters.
- * - Formats human-readable switchover timestamps (e.g. "8:00 PM") via multiplatform [formatTime12h].
+ * - Formats human-readable switchover timestamps via [formatNativeTime] and [formatNativeClockHourMinute].
  * - Handles state machine transitions: 24/0 continuous, waiting-to-start, paused, and maintenance mode.
  */
 object LightCycleEngine {
@@ -25,7 +30,12 @@ object LightCycleEngine {
      * 4. Paused State (timer temporarily stopped with frozen remaining duration).
      * 5. Active Running State (computes current phase, elapsed progress, and switchover time).
      */
-    fun calculateStatus(plant: Plant, nowMillis: Long = currentTimeMillis()): LightCycleStatus {
+    fun calculateStatus(
+        plant: Plant,
+        nowMillis: Long = currentTimeMillis(),
+        strings: AppStrings = EnglishStrings,
+        language: AppLanguage = strings.language
+    ): LightCycleStatus {
         val onHours = plant.lightOnHours.coerceAtLeast(0)
         val offHours = plant.lightOffHours.coerceAtLeast(0)
         val totalOnSec = onHours * 3600L
@@ -36,13 +46,13 @@ object LightCycleEngine {
         if (offHours == 0) {
             return LightCycleStatus(
                 isLightOn = true,
-                currentPhaseName = "LIGHTS ON (24/0)",
+                currentPhaseName = strings.domain.phaseLightsOn24_0,
                 hoursRemainingInPhase = 24,
                 minutesRemainingInPhase = 0,
                 secondsRemainingInPhase = 0,
                 phaseProgressPercent = 1.0f,
-                startTimeFormatted = "Continuous",
-                nextSwitchTimeFormatted = "Continuous",
+                startTimeFormatted = strings.domain.timeContinuous,
+                nextSwitchTimeFormatted = strings.domain.timeContinuous,
                 totalOnHours = 24,
                 totalOffHours = 0,
                 presetName = plant.lightCyclePreset,
@@ -56,13 +66,13 @@ object LightCycleEngine {
         if (plant.isPausedForMaintenance) {
             return LightCycleStatus(
                 isLightOn = false,
-                currentPhaseName = "PAUSED (MAINTENANCE)",
+                currentPhaseName = strings.domain.phasePausedMaintenance,
                 hoursRemainingInPhase = 0,
                 minutesRemainingInPhase = 0,
                 secondsRemainingInPhase = 0,
                 phaseProgressPercent = 1.0f,
-                startTimeFormatted = "Off-cycle complete",
-                nextSwitchTimeFormatted = "Awaiting maintenance",
+                startTimeFormatted = strings.domain.timeOffCycleComplete,
+                nextSwitchTimeFormatted = strings.domain.timeAwaitingMaintenance,
                 totalOnHours = onHours,
                 totalOffHours = offHours,
                 presetName = plant.lightCyclePreset,
@@ -80,13 +90,13 @@ object LightCycleEngine {
 
             return LightCycleStatus(
                 isLightOn = false,
-                currentPhaseName = "WAITING TO START",
+                currentPhaseName = strings.domain.phaseWaitingToStart,
                 hoursRemainingInPhase = remHours,
                 minutesRemainingInPhase = remMinutes,
                 secondsRemainingInPhase = remSeconds,
                 phaseProgressPercent = 0.0f,
-                startTimeFormatted = "Not started yet",
-                nextSwitchTimeFormatted = "Starts on activation",
+                startTimeFormatted = strings.domain.timeNotStartedYet,
+                nextSwitchTimeFormatted = strings.domain.timeStartsOnActivation,
                 totalOnHours = onHours,
                 totalOffHours = offHours,
                 presetName = plant.lightCyclePreset,
@@ -108,13 +118,13 @@ object LightCycleEngine {
 
             return LightCycleStatus(
                 isLightOn = false,
-                currentPhaseName = "PAUSED",
+                currentPhaseName = strings.domain.phasePaused,
                 hoursRemainingInPhase = remHours,
                 minutesRemainingInPhase = remMinutes,
                 secondsRemainingInPhase = remSeconds,
                 phaseProgressPercent = progress,
-                startTimeFormatted = "Paused",
-                nextSwitchTimeFormatted = "Paused",
+                startTimeFormatted = strings.domain.timePaused,
+                nextSwitchTimeFormatted = strings.domain.timePaused,
                 totalOnHours = onHours,
                 totalOffHours = offHours,
                 presetName = plant.lightCyclePreset,
@@ -132,13 +142,13 @@ object LightCycleEngine {
         if (totalCycleSec > 0 && elapsedSec >= totalCycleSec) {
             return LightCycleStatus(
                 isLightOn = false,
-                currentPhaseName = "PAUSED (MAINTENANCE)",
+                currentPhaseName = strings.domain.phasePausedMaintenance,
                 hoursRemainingInPhase = 0,
                 minutesRemainingInPhase = 0,
                 secondsRemainingInPhase = 0,
                 phaseProgressPercent = 1.0f,
-                startTimeFormatted = formatTime12h(startedAt),
-                nextSwitchTimeFormatted = "Awaiting maintenance",
+                startTimeFormatted = formatNativeTime(startedAt, language),
+                nextSwitchTimeFormatted = strings.domain.timeAwaitingMaintenance,
                 totalOnHours = onHours,
                 totalOffHours = offHours,
                 presetName = plant.lightCyclePreset,
@@ -167,12 +177,12 @@ object LightCycleEngine {
         val remSeconds = remainingSec % 60
 
         val nextSwitchMillis = now + (remainingSec * 1000L)
-        val nextSwitchFormatted = formatTime12h(nextSwitchMillis)
-        val startFormatted = formatTime12h(startedAt)
+        val nextSwitchFormatted = formatNativeTime(nextSwitchMillis, language)
+        val startFormatted = formatNativeTime(startedAt, language)
 
         return LightCycleStatus(
             isLightOn = isLightOn,
-            currentPhaseName = if (isLightOn) "LIGHTS ON" else "LIGHTS OFF",
+            currentPhaseName = if (isLightOn) strings.domain.phaseLightsOn else strings.domain.phaseLightsOff,
             hoursRemainingInPhase = remHours,
             minutesRemainingInPhase = remMinutes,
             secondsRemainingInPhase = remSeconds,
@@ -189,15 +199,9 @@ object LightCycleEngine {
         )
     }
 
-    fun formatMinutes(minuteOfDay: Int): String {
+    fun formatMinutes(minuteOfDay: Int, language: AppLanguage = AppLanguage.ENGLISH): String {
         val h = minuteOfDay / 60
         val m = minuteOfDay % 60
-        val amPm = if (h >= 12) "PM" else "AM"
-        val displayHour = when {
-            h == 0 -> 12
-            h > 12 -> h - 12
-            else -> h
-        }
-        return "${formatTwoDigits(displayHour.toLong())}:${formatTwoDigits(m.toLong())} $amPm"
+        return formatNativeClockHourMinute(h, m, language)
     }
 }

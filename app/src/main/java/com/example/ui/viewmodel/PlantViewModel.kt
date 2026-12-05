@@ -14,11 +14,17 @@ import com.example.data.model.LightCycleStatus
 import com.example.data.model.PhotoEntry
 import com.example.data.model.Plant
 import com.example.data.repository.PlantRepository
+import com.example.i18n.AppLanguage
+import com.example.i18n.AppStrings
+import com.example.i18n.AppStringsRegistry
+import com.example.i18n.fmt
+import com.example.i18n.formatNativeInt
+import com.example.service.LightCycleTickerService
+import com.example.util.AndroidLocaleStore
 import com.example.util.HeatmapCalculator
 import com.example.util.HeatmapGridData
 import com.example.util.LightCycleEngine
 import com.example.util.NotificationHelper
-import com.example.service.LightCycleTickerService
 import com.example.util.PlantBackupManager
 import com.example.util.SeedData
 import kotlinx.coroutines.Dispatchers
@@ -54,10 +60,13 @@ import kotlinx.coroutines.withContext
  * - Persists and manages user preferences (theming, reminders, and automated weekly backups).
  */
 @OptIn(FlowPreview::class)
-class PlantViewModel(application: Application) : AndroidViewModel(application) {
+class PlantViewModel @JvmOverloads constructor(
+    application: Application,
+    database: AppDatabase = AppDatabase.getDatabase(application)
+) : AndroidViewModel(application) {
 
     // Repository mediating access to on-device Room SQLite database
-    private val repository: PlantRepository = PlantRepository(AppDatabase.getDatabase(application))
+    private val repository: PlantRepository = PlantRepository(database)
 
     // Reactive streams observing database changes
     val allPlants: StateFlow<List<Plant>> = repository.allPlants
@@ -136,6 +145,12 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
     private val _lastBackupTimestamp = MutableStateFlow(prefs.getLong("key_last_backup_timestamp", 0L))
     val lastBackupTimestamp: StateFlow<Long> = _lastBackupTimestamp.asStateFlow()
 
+    private val _selectedLanguage = MutableStateFlow(AndroidLocaleStore.loadLanguage(application))
+    val selectedLanguage: StateFlow<AppLanguage> = _selectedLanguage.asStateFlow()
+
+    private fun currentLanguage(): AppLanguage = _selectedLanguage.value
+    private fun currentStrings(): AppStrings = AppStringsRegistry.forLanguage(_selectedLanguage.value)
+
     private val _heatmapViewMode = MutableStateFlow(HeatmapViewMode.WEEKS_16)
     val heatmapViewMode: StateFlow<HeatmapViewMode> = _heatmapViewMode.asStateFlow()
 
@@ -161,15 +176,17 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val currentLightStatus: StateFlow<LightCycleStatus?> = combine(selectedPlant, _clockTicker) { plant, _ ->
-        plant?.let { LightCycleEngine.calculateStatus(it) }
+    val currentLightStatus: StateFlow<LightCycleStatus?> = combine(selectedPlant, _clockTicker, _selectedLanguage) { plant, _, lang ->
+        val strings = AppStringsRegistry.forLanguage(lang)
+        plant?.let { LightCycleEngine.calculateStatus(it, strings = strings, language = lang) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    val selectedPlantHeatmapData: StateFlow<HeatmapGridData> = combine(selectedPlantLogs, _heatmapViewMode) { logs, mode ->
+    val selectedPlantHeatmapData: StateFlow<HeatmapGridData> = combine(selectedPlantLogs, _heatmapViewMode, _selectedLanguage) { logs, mode, lang ->
+        val strings = AppStringsRegistry.forLanguage(lang)
         when (mode) {
-            HeatmapViewMode.WEEKS_16 -> HeatmapCalculator.calculate16Weeks(logs)
-            HeatmapViewMode.YEARLY -> HeatmapCalculator.calculateYearly(logs)
-            HeatmapViewMode.MONTHLY -> HeatmapCalculator.calculate16Weeks(logs)
+            HeatmapViewMode.WEEKS_16 -> HeatmapCalculator.calculate16Weeks(logs, strings = strings, language = lang)
+            HeatmapViewMode.YEARLY -> HeatmapCalculator.calculateYearly(logs, strings = strings, language = lang)
+            HeatmapViewMode.MONTHLY -> HeatmapCalculator.calculate16Weeks(logs, strings = strings, language = lang)
         }
     }.flowOn(Dispatchers.Default)
         .stateIn(
@@ -178,9 +195,10 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
             HeatmapCalculator.calculate16Weeks(emptyList())
         )
 
-    val fleetHeatmapData: StateFlow<HeatmapGridData> = allCareLogs
-        .map { logs -> HeatmapCalculator.calculate16Weeks(logs) }
-        .flowOn(Dispatchers.Default)
+    val fleetHeatmapData: StateFlow<HeatmapGridData> = combine(allCareLogs, _selectedLanguage) { logs, lang ->
+        val strings = AppStringsRegistry.forLanguage(lang)
+        HeatmapCalculator.calculate16Weeks(logs, strings = strings, language = lang)
+    }.flowOn(Dispatchers.Default)
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),
@@ -301,7 +319,9 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
                             } ?: currentPlants.firstOrNull { it.isTimerRunning && !it.isPausedForMaintenance }
 
                             if (activeRunningPlant != null && isLiveEnabled) {
-                                val status = LightCycleEngine.calculateStatus(activeRunningPlant)
+                                val lang = currentLanguage()
+                                val strings = AppStringsRegistry.forLanguage(lang)
+                                val status = LightCycleEngine.calculateStatus(activeRunningPlant, strings = strings, language = lang)
                                 val currentPhase = status.currentPhaseName
                                 val currentMinute = (status.hoursRemainingInPhase * 60 + status.minutesRemainingInPhase).toInt()
 
@@ -367,17 +387,28 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putBoolean("key_dynamic_color", enabled).apply()
     }
 
+    fun setAppLanguage(language: AppLanguage) {
+        if (_selectedLanguage.value == language) return
+        AndroidLocaleStore.saveLanguage(getApplication(), language)
+        _selectedLanguage.value = language
+        NotificationHelper.createNotificationChannel(getApplication())
+        NotificationHelper.createLiveUpdateChannel(getApplication())
+        refreshTimerState()
+    }
+
     /**
      * Records a one-tap quick watering event for the specified plant.
      */
     fun quickWater(plantId: Long, amountMl: Int = 500) {
         viewModelScope.launch {
+            val lang = currentLanguage()
+            val s = AppStringsRegistry.forLanguage(lang)
             val log = CareLog(
                 plantId = plantId,
                 timestamp = System.currentTimeMillis(),
                 actionType = CareActionType.WATER,
                 waterAmountMl = amountMl,
-                notes = "Quick water +$amountMl mL"
+                notes = fmt(s.domain.quickWaterNoteFormat, formatNativeInt(amountMl.toLong(), lang))
             )
             repository.insertCareLog(log)
         }
@@ -388,11 +419,12 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun quickMist(plantId: Long) {
         viewModelScope.launch {
+            val s = currentStrings()
             val log = CareLog(
                 plantId = plantId,
                 timestamp = System.currentTimeMillis(),
                 actionType = CareActionType.MIST,
-                notes = "Foliar misting applied"
+                notes = s.domain.quickMistNote
             )
             repository.insertCareLog(log)
         }
@@ -401,15 +433,16 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
     /**
      * Records a standard routine organic/mineral nutrient feeding event.
      */
-    fun quickFertilize(plantId: Long, name: String = "Balanced Organic NPK", dose: String = "2mL/L") {
+    fun quickFertilize(plantId: Long, name: String? = null, dose: String? = null) {
         viewModelScope.launch {
+            val s = currentStrings()
             val log = CareLog(
                 plantId = plantId,
                 timestamp = System.currentTimeMillis(),
                 actionType = CareActionType.FERTILIZE,
-                fertilizerName = name,
-                fertilizerDose = dose,
-                notes = "Routine feeding cycle"
+                fertilizerName = name ?: s.domain.quickFeedName,
+                fertilizerDose = dose ?: s.domain.quickFeedDose,
+                notes = s.domain.quickFeedNote
             )
             repository.insertCareLog(log)
         }
@@ -599,7 +632,12 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
     fun pauseLightTimer(plantId: Long) {
         viewModelScope.launch {
             val plant = repository.getPlantOnce(plantId) ?: return@launch
-            val status = LightCycleEngine.calculateStatus(plant)
+            val lang = currentLanguage()
+            val status = LightCycleEngine.calculateStatus(
+                plant = plant,
+                strings = AppStringsRegistry.forLanguage(lang),
+                language = lang
+            )
             val totalRemainingSec = status.hoursRemainingInPhase * 3600L + status.minutesRemainingInPhase * 60L + status.secondsRemainingInPhase
             val updated = plant.copy(
                 isTimerRunning = false,
@@ -705,7 +743,12 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
             val plant = selectedPlant.value
             if (plant != null && plant.isTimerRunning && !plant.isPausedForMaintenance) {
                 LightCycleTickerService.start(getApplication(), plant.id)
-                val status = LightCycleEngine.calculateStatus(plant)
+                val lang = currentLanguage()
+                val status = LightCycleEngine.calculateStatus(
+                    plant = plant,
+                    strings = AppStringsRegistry.forLanguage(lang),
+                    language = lang
+                )
                 NotificationHelper.updateLightCycleLiveUpdate(
                     context = getApplication(),
                     status = status,
@@ -726,7 +769,12 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
             val activeRunning = plants.firstOrNull { it.id == selectedId && it.isTimerRunning && !it.isPausedForMaintenance }
                 ?: plants.firstOrNull { it.isTimerRunning && !it.isPausedForMaintenance }
             if (activeRunning != null && _liveTimerChipEnabled.value) {
-                val status = LightCycleEngine.calculateStatus(activeRunning)
+                val lang = currentLanguage()
+                val status = LightCycleEngine.calculateStatus(
+                    plant = activeRunning,
+                    strings = AppStringsRegistry.forLanguage(lang),
+                    language = lang
+                )
                 NotificationHelper.updateLightCycleLiveUpdate(
                     context = getApplication(),
                     status = status,
@@ -884,6 +932,8 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
             } else {
                 PlantBackupManager.restoreDatabaseFromData(getApplication(), repository, data)
             }
+            val lang = currentLanguage()
+            val s = AppStringsRegistry.forLanguage(lang)
             if (success) {
                 val freshPlants = repository.getAllPlantsOnce()
                 val firstId = freshPlants.firstOrNull()?.id
@@ -891,20 +941,28 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
                 prefs.edit().putBoolean("key_timeline_show_only_today", false).apply()
 
                 val photoDetail = if (data.bundledImagesCount > 0) {
-                    "${data.bundledImagesCount} full-resolution photos"
+                    fmt(s.settings.restoredPhotosBundledDetailFormat, formatNativeInt(data.bundledImagesCount.toLong(), lang))
                 } else {
-                    "${data.photos.size} vault photos"
+                    fmt(s.settings.restoredPhotosVaultDetailFormat, formatNativeInt(data.photos.size.toLong(), lang))
                 }
 
                 withContext(Dispatchers.Main) {
                     firstId?.let { selectPlant(it) }
                     // Re-arm local Android alarms for watering and light cycles
                     NotificationHelper.scheduleDailyCareAlerts(getApplication())
-                    onResult(true, "Successfully restored ${data.plants.size} cultivars, ${data.logs.size} care logs, and $photoDetail.")
+                    onResult(
+                        true,
+                        fmt(
+                            s.settings.restoreSuccessToastFormat,
+                            formatNativeInt(data.plants.size.toLong(), lang),
+                            formatNativeInt(data.logs.size.toLong(), lang),
+                            photoDetail
+                        )
+                    )
                 }
             } else {
                 withContext(Dispatchers.Main) {
-                    onResult(false, "Failed to restore database from backup file.")
+                    onResult(false, s.settings.restoreFailToast)
                 }
             }
         }
@@ -937,13 +995,15 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
                 calculateCalendarDay(plant.plantedDate)
             } else 1
 
+            val lang = currentLanguage()
+            val s = AppStringsRegistry.forLanguage(lang)
             val entry = PhotoEntry(
                 plantId = plantId,
                 timestamp = System.currentTimeMillis(),
                 imageUri = imageUri,
                 stage = stage,
                 dayNumber = dayNumber,
-                title = title.ifBlank { "Day $dayNumber Photo Log" },
+                title = title.ifBlank { fmt(s.domain.dayPhotoLogFormat, formatNativeInt(dayNumber.toLong(), lang)) },
                 observation = observation,
                 canopyHeightCm = canopyHeightCm
             )
@@ -988,14 +1048,15 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
      * Dispatches an immediate test care notification for diagnostic and notification channel verification.
      */
     fun triggerTestNotification(context: Context) {
+        val (_, s) = AndroidLocaleStore.resolve(context)
         val currentPlant = selectedPlant.value ?: allPlants.value.firstOrNull()
-        val name = currentPlant?.name ?: "Cultivar"
+        val name = currentPlant?.name ?: s.notifications.defaultCultivarName
         NotificationHelper.sendCareAlert(
             context = context,
             notificationId = 101,
             plantName = name,
-            actionType = "Watering",
-            message = "Hydration window open (+500mL)"
+            actionType = s.notifications.testWaterAction,
+            message = s.notifications.testHydrationMessage
         )
     }
 
@@ -1003,9 +1064,10 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
      * Dispatches a test maintenance alert warning the grower of active dark cycle or timer maintenance.
      */
     fun triggerTestMaintenanceAlert(context: Context) {
+        val (_, s) = AndroidLocaleStore.resolve(context)
         val currentPlant = selectedPlant.value ?: allPlants.value.firstOrNull()
-        val name = currentPlant?.name ?: "Cultivar"
-        val strain = currentPlant?.strain ?: "Hybrid"
+        val name = currentPlant?.name ?: s.notifications.defaultCultivarName
+        val strain = currentPlant?.strain ?: s.domain.defaultStrainHybrid
         NotificationHelper.sendLightMaintenanceAlert(
             context = context,
             notificationId = 102,
@@ -1018,9 +1080,10 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
      * Dispatches a test watering reminder alert notifying the grower that root zone dry-back has completed.
      */
     fun triggerTestWateringDueAlert(context: Context) {
+        val (_, s) = AndroidLocaleStore.resolve(context)
         val currentPlant = selectedPlant.value ?: allPlants.value.firstOrNull()
-        val name = currentPlant?.name ?: "Cultivar"
-        val strain = currentPlant?.strain ?: "Indica Dominant"
+        val name = currentPlant?.name ?: s.notifications.defaultCultivarName
+        val strain = currentPlant?.strain ?: s.domain.defaultStrainHybrid
         NotificationHelper.sendWateringReminder(
             context = context,
             notificationId = 103,
@@ -1033,25 +1096,31 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
      * Tests Android 16 ongoing Live Update notification capabilities with simulated or live photoperiod progress.
      */
     fun triggerTestLiveUpdateAlert(context: Context) {
+        val (lang, s) = AndroidLocaleStore.resolve(context)
         // Use currently selected plant, fallback to first active running plant, or first plant in list
         val targetPlant = selectedPlant.value
             ?: allPlants.value.firstOrNull { it.isTimerRunning && !it.isPausedForMaintenance }
             ?: allPlants.value.firstOrNull()
 
         if (targetPlant != null) {
-            val status = LightCycleEngine.calculateStatus(targetPlant)
+            val status = LightCycleEngine.calculateStatus(targetPlant, strings = s, language = lang)
             val effectiveStatus = if (targetPlant.isTimerRunning && !targetPlant.isPausedForMaintenance && status.nextSwitchEpochMillis > 0) {
                 status
             } else {
                 val nextSwitchMillis = System.currentTimeMillis() + ((targetPlant.lightOnHours / 2).coerceAtLeast(1) * 3600_000L)
                 status.copy(
                     isLightOn = true,
-                    currentPhaseName = "LIGHTS ON",
+                    currentPhaseName = s.domain.phaseLightsOn,
                     hoursRemainingInPhase = (targetPlant.lightOnHours / 2).coerceAtLeast(1).toLong(),
                     minutesRemainingInPhase = 30L,
                     secondsRemainingInPhase = 0L,
                     phaseProgressPercent = 0.5f,
-                    presetName = "${targetPlant.lightOnHours}/${targetPlant.lightOffHours} ${targetPlant.stage.label}",
+                    presetName = fmt(
+                        s.notifications.testPresetFormat,
+                        formatNativeInt(targetPlant.lightOnHours.toLong(), lang),
+                        formatNativeInt(targetPlant.lightOffHours.toLong(), lang),
+                        s.stageLabel(targetPlant.stage)
+                    ),
                     isTimerRunning = true,
                     isWaitingToStart = false,
                     isPausedForMaintenance = false,

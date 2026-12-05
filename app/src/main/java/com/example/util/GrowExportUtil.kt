@@ -6,104 +6,157 @@ import com.example.data.model.CareActionType
 import com.example.data.model.CareLog
 import com.example.data.model.PhotoEntry
 import com.example.data.model.Plant
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.example.i18n.AppLanguage
+import com.example.i18n.AppStrings
+import com.example.i18n.fmt
+import com.example.i18n.formatNativeClockHourMinute
+import com.example.i18n.formatNativeDate
+import com.example.i18n.formatNativeDateTime
+import com.example.i18n.formatNativeDecimal
+import com.example.i18n.formatNativeInt
+import com.example.i18n.locales.EnglishStrings
 
 object GrowExportUtil {
-
-    private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
-    private val dateOnlyFormat = SimpleDateFormat("MMM d, yyyy", Locale.US)
 
     fun generateGrowReport(
         plant: Plant,
         careLogs: List<CareLog>,
-        photos: List<PhotoEntry>
+        photos: List<PhotoEntry>,
+        strings: AppStrings = EnglishStrings,
+        language: AppLanguage = strings.language
     ): String {
         val daysInGrow = ((System.currentTimeMillis() - plant.plantedDate) / (1000 * 60 * 60 * 24)).coerceAtLeast(0) + 1
         val totalWaterMl = careLogs.filter { it.actionType == CareActionType.WATER }.sumOf { it.waterAmountMl ?: 0 }
         val wateringCount = careLogs.count { it.actionType == CareActionType.WATER }
         val mistingCount = careLogs.count { it.actionType == CareActionType.MIST }
         val feedingCount = careLogs.count { it.actionType == CareActionType.FERTILIZE }
+        val startHour = (plant.lightStartTimeMinute / 60).coerceIn(0, 23)
+        val startMin = (plant.lightStartTimeMinute % 60).coerceIn(0, 59)
 
         return buildString {
             appendLine("==================================================")
-            appendLine("   PLANTHUB CULTIVATION LOG & COMMIT HISTORY      ")
+            appendLine("   ${strings.export.bannerTitle}")
             appendLine("==================================================")
-            appendLine("Plant Name    : ${plant.name}")
-            appendLine("Strain/Species: ${plant.strain}")
-            appendLine("Current Stage : ${plant.stage.label}")
-            appendLine("Planted Date  : ${dateOnlyFormat.format(Date(plant.plantedDate))} (Day $daysInGrow)")
-            appendLine("Medium        : ${plant.medium}")
-            appendLine("Pot Volume    : ${plant.potSizeLiters} L")
-            appendLine("Light Cycle   : ${plant.lightCyclePreset} (${plant.lightOnHours}h ON / ${plant.lightOffHours}h OFF)")
-            appendLine("Lights Start  : ${LightCycleEngine.formatMinutes(plant.lightStartTimeMinute)}")
+            appendLine(fmt(strings.export.labelPlantName, plant.name))
+            appendLine(fmt(strings.export.labelStrain, plant.strain))
+            appendLine(fmt(strings.export.labelStage, strings.stageLabel(plant.stage)))
+            appendLine(
+                fmt(
+                    strings.export.labelPlantedDate,
+                    formatNativeDate(plant.plantedDate, language),
+                    formatNativeInt(daysInGrow, language)
+                )
+            )
+            appendLine(fmt(strings.export.labelMedium, plant.medium))
+            appendLine(fmt(strings.export.labelPotVolume, formatNativeDecimal(plant.potSizeLiters, 1, language)))
+            appendLine(
+                fmt(
+                    strings.export.labelLightCycle,
+                    fmt(
+                        strings.export.lightCycleDetailFormat,
+                        plant.lightCyclePreset,
+                        formatNativeInt(plant.lightOnHours.toLong(), language),
+                        formatNativeInt(plant.lightOffHours.toLong(), language)
+                    )
+                )
+            )
+            appendLine(fmt(strings.export.labelLightsStart, formatNativeClockHourMinute(startHour, startMin, language)))
             if (plant.notes.isNotBlank()) {
-                appendLine("Notes         : ${plant.notes}")
+                appendLine(fmt(strings.export.labelNotes, plant.notes))
             }
             appendLine()
-            appendLine("--- AGGREGATE CARE METRICS ---")
-            appendLine("Total Water Given : $totalWaterMl mL across $wateringCount waterings")
-            appendLine("Misting Events    : $mistingCount")
-            appendLine("Feeding Events    : $feedingCount")
-            appendLine("Photo Checkpoints : ${photos.size} entries")
+            appendLine(strings.export.sectionMetrics)
+            appendLine(
+                fmt(
+                    strings.export.metricTotalWaterFormat,
+                    formatNativeInt(totalWaterMl.toLong(), language),
+                    formatNativeInt(wateringCount.toLong(), language)
+                )
+            )
+            appendLine(fmt(strings.export.metricMistingFormat, formatNativeInt(mistingCount.toLong(), language)))
+            appendLine(fmt(strings.export.metricFeedingFormat, formatNativeInt(feedingCount.toLong(), language)))
+            appendLine(fmt(strings.export.metricPhotosFormat, formatNativeInt(photos.size.toLong(), language)))
             appendLine()
-            appendLine("--- RECENT CARE TIMELINE (${careLogs.size} logs) ---")
+            appendLine(fmt(strings.export.sectionTimelineFormat, formatNativeInt(careLogs.size.toLong(), language)))
             if (careLogs.isEmpty()) {
-                appendLine("No care logs recorded yet.")
+                appendLine(strings.export.noCareLogs)
             } else {
                 careLogs.forEachIndexed { index, log ->
-                    val timestamp = dateFormat.format(Date(log.timestamp))
-                    appendLine("[$timestamp] #${index + 1} ${log.actionType.displayName}")
+                    val timestamp = formatNativeDateTime(log.timestamp, language)
+                    appendLine("[$timestamp] #${formatNativeInt((index + 1).toLong(), language)} ${strings.careActionDisplayName(log.actionType)}")
                     when (log.actionType) {
                         CareActionType.WATER -> {
-                            appendLine("   * Volume: ${log.waterAmountMl ?: 0} mL | pH: ${log.phLevel ?: "N/A"}")
+                            appendLine(
+                                fmt(
+                                    strings.export.waterDetailFormat,
+                                    formatNativeInt((log.waterAmountMl ?: 0).toLong(), language),
+                                    log.phLevel?.let { formatNativeDecimal(it, 1, language) } ?: strings.common.notAvailable
+                                )
+                            )
                         }
                         CareActionType.FERTILIZE -> {
-                            appendLine("   * Nutrient: ${log.fertilizerName ?: "Custom"} | Dose: ${log.fertilizerDose ?: "Standard"} | EC/PPM: ${log.ecPpm ?: "N/A"}")
+                            appendLine(
+                                fmt(
+                                    strings.export.fertDetailFormat,
+                                    log.fertilizerName ?: strings.common.customNutrient,
+                                    log.fertilizerDose ?: strings.common.standardDose,
+                                    log.ecPpm?.let { formatNativeInt(it.toLong(), language) } ?: strings.common.notAvailable
+                                )
+                            )
                         }
                         CareActionType.MIST -> {
-                            appendLine("   * Foliar misting cycle applied")
+                            appendLine(strings.export.foliarDetail)
                         }
-                        CareActionType.DEFOLIATE, CareActionType.TRAIN, CareActionType.NOTE -> {
-                            // general note handled below
-                        }
+                        CareActionType.DEFOLIATE, CareActionType.TRAIN, CareActionType.NOTE -> Unit
                     }
                     if (log.notes.isNotBlank()) {
-                        appendLine("   * Note: ${log.notes}")
+                        appendLine(fmt(strings.export.notePrefixFormat, log.notes))
                     }
                 }
             }
             appendLine()
-            appendLine("--- PHOTO PROGRESSION VAULT ---")
+            appendLine(strings.export.sectionVault)
             if (photos.isEmpty()) {
-                appendLine("No photo entries logged yet.")
+                appendLine(strings.export.noPhotos)
             } else {
                 photos.forEach { p ->
-                    val date = dateFormat.format(Date(p.timestamp))
-                    appendLine("[$date] Day ${p.dayNumber} [${p.stage.label}] - ${p.title}")
+                    val date = formatNativeDateTime(p.timestamp, language)
+                    appendLine(
+                        fmt(
+                            strings.export.photoHeaderFormat,
+                            date,
+                            formatNativeInt(p.dayNumber.toLong(), language),
+                            strings.stageLabel(p.stage),
+                            p.title
+                        )
+                    )
                     if (p.canopyHeightCm != null) {
-                        appendLine("   * Canopy Height: ${p.canopyHeightCm} cm")
+                        appendLine(fmt(strings.export.photoHeightFormat, formatNativeDecimal(p.canopyHeightCm!!, 1, language)))
                     }
                     if (p.observation.isNotBlank()) {
-                        appendLine("   * Observation: ${p.observation}")
+                        appendLine(fmt(strings.export.photoObsFormat, p.observation))
                     }
                 }
             }
             appendLine()
-            appendLine("Exported via PlantHub offline cultivation engine.")
-            appendLine("Timestamp: ${dateFormat.format(Date())}")
+            appendLine(strings.export.footerLine)
+            appendLine(fmt(strings.export.timestampLabelFormat, formatNativeDateTime(System.currentTimeMillis(), language)))
         }
     }
 
-    fun shareReport(context: Context, report: String, plantName: String) {
+    fun shareReport(
+        context: Context,
+        report: String,
+        plantName: String,
+        strings: AppStrings = AndroidLocaleStore.resolve(context).second
+    ) {
         val sendIntent = Intent().apply {
             action = Intent.ACTION_SEND
             putExtra(Intent.EXTRA_TEXT, report)
-            putExtra(Intent.EXTRA_SUBJECT, "PlantHub Grow Log - $plantName")
+            putExtra(Intent.EXTRA_SUBJECT, fmt(strings.export.shareSubjectFormat, plantName))
             type = "text/plain"
         }
-        val shareIntent = Intent.createChooser(sendIntent, "Export PlantHub Grow Log")
+        val shareIntent = Intent.createChooser(sendIntent, strings.export.shareChooserTitle)
         context.startActivity(shareIntent)
     }
 }

@@ -67,6 +67,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.LightCycleStatus
+import com.example.i18n.LocalAppLanguage
+import com.example.i18n.LocalAppStrings
+import com.example.i18n.fmt
+import com.example.i18n.formatNativeInt
 import com.example.ui.theme.LocalAccessibilitySuite
 import com.example.util.formatHms
 import kotlin.math.PI
@@ -93,6 +97,8 @@ fun LightCycleGauge(
     if (status == null) return
 
     val a11y = LocalAccessibilitySuite.current
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
     val isLightsOn = status.isLightOn
     val isWaiting = status.isWaitingToStart
     val isRunning = status.isTimerRunning
@@ -184,8 +190,10 @@ fun LightCycleGauge(
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
+                    val onHoursText = formatNativeInt(status.totalOnHours.toLong(), activeLanguage) + strings.common.hoursShortUnit
+                    val offHoursText = formatNativeInt(status.totalOffHours.toLong(), activeLanguage) + strings.common.hoursShortUnit
                     Text(
-                        text = "${status.presetName} (${status.totalOnHours}h / ${status.totalOffHours}h)",
+                        text = "${status.presetName} ($onHoursText / $offHoursText)",
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.SemiBold,
@@ -202,18 +210,26 @@ fun LightCycleGauge(
                 minutes = status.minutesRemainingInPhase,
                 seconds = status.secondsRemainingInPhase
             )
+            val percentInt = (status.phaseProgressPercent * 100).toInt()
+            val percentFormatted = formatNativeInt(percentInt.toLong(), activeLanguage)
             FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics(mergeDescendants = true) {
-                        contentDescription = "${status.currentPhaseName}, $formattedRemaining remaining, ${(status.phaseProgressPercent * 100).toInt()} percent elapsed, next switch ${status.nextSwitchTimeFormatted}"
+                        contentDescription = fmt(
+                            strings.tracker.gaugeStatusDescFormat,
+                            status.currentPhaseName,
+                            formattedRemaining,
+                            percentFormatted,
+                            status.nextSwitchTimeFormatted
+                        )
                     },
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Column(modifier = Modifier.padding(end = 8.dp)) {
                     Text(
-                        text = if (isWaiting) "INITIAL DURATION (READY TO START)" else "TIME REMAINING IN CURRENT PHASE",
+                        text = if (isWaiting) strings.tracker.initialDurationHeader else strings.tracker.timeRemainingHeader,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.sp,
@@ -236,7 +252,11 @@ fun LightCycleGauge(
                     modifier = Modifier.align(Alignment.Bottom)
                 ) {
                     Text(
-                        text = if (isWaiting) "0% (Idle)" else "${(status.phaseProgressPercent * 100).toInt()}% elapsed",
+                        text = if (isWaiting) {
+                            strings.tracker.idlePercentLabel
+                        } else {
+                            fmt(strings.tracker.percentElapsedFormat, percentFormatted)
+                        },
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
@@ -271,7 +291,7 @@ fun LightCycleGauge(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                 ) {
                     Text(
-                        text = "Kickoff: ${status.startTimeFormatted}",
+                        text = fmt(strings.tracker.kickoffFormat, status.startTimeFormatted),
                         style = MaterialTheme.typography.bodySmall,
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -284,7 +304,7 @@ fun LightCycleGauge(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                 ) {
                     Text(
-                        text = "Next Switch: ${status.nextSwitchTimeFormatted}",
+                        text = fmt(strings.tracker.nextSwitchFormat, status.nextSwitchTimeFormatted),
                         style = MaterialTheme.typography.bodySmall,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -315,7 +335,7 @@ fun LightCycleGauge(
                     ) {
                         Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Start Light Cycle Now", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text(strings.tracker.startLightCycleNow, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     }
                 } else if (isRunning) {
                     Button(
@@ -332,7 +352,7 @@ fun LightCycleGauge(
                     ) {
                         Icon(Icons.Filled.Pause, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Pause Timer", fontWeight = FontWeight.Bold)
+                        Text(strings.tracker.pauseTimer, fontWeight = FontWeight.Bold)
                     }
 
                     OutlinedButton(
@@ -345,7 +365,7 @@ fun LightCycleGauge(
                     ) {
                         Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Reset", fontWeight = FontWeight.Bold)
+                        Text(strings.common.reset, fontWeight = FontWeight.Bold)
                     }
                 } else {
                     Button(
@@ -368,7 +388,10 @@ fun LightCycleGauge(
                     ) {
                         Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(if (isMaintenance) "Resume Light Cycle" else "Resume", fontWeight = FontWeight.Bold)
+                        Text(
+                            if (isMaintenance) strings.tracker.resumeLightCycle else strings.tracker.resume,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
 
                     OutlinedButton(
@@ -381,7 +404,7 @@ fun LightCycleGauge(
                     ) {
                         Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Reset", fontWeight = FontWeight.Bold)
+                        Text(strings.common.reset, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -393,15 +416,17 @@ fun LightCycleGauge(
             onDismissRequest = { showResumeConfirm = false },
             title = {
                 Text(
-                    text = "Resume Light Cycle?",
+                    text = strings.home.resumeConfirmTitle,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = "Starting the light cycle will initiate today's ${status.totalOnHours}h photoperiod ON phase.\n\n" +
-                            "Confirm that maintenance, inspection, and care routines are completed."
+                    text = fmt(
+                        strings.tracker.gaugeResumeConfirmBodyFormat,
+                        formatNativeInt(status.totalOnHours.toLong(), activeLanguage)
+                    )
                 )
             },
             confirmButton = {
@@ -413,12 +438,12 @@ fun LightCycleGauge(
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
-                    Text("Start Next Cycle", fontWeight = FontWeight.Bold)
+                    Text(strings.home.startNextCycle, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showResumeConfirm = false }) {
-                    Text("Cancel")
+                    Text(strings.common.cancel)
                 }
             }
         )

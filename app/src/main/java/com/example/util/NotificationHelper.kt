@@ -17,23 +17,19 @@ import androidx.core.app.NotificationManagerCompat
 import com.example.MainActivity
 import com.example.R
 import com.example.data.model.LightCycleStatus
+import com.example.i18n.fmt
+import com.example.i18n.formatNativeClockHourMinute
+import com.example.i18n.formatNativeInt
+import com.example.i18n.formatNativeTime
 import com.example.receiver.LightCycleAlarmReceiver
 
 /**
  * NotificationHelper coordinates all local Android system notifications and exact alarms.
- *
- * Responsibilities:
- * - Initializes notification channels for standard care alerts and persistent photoperiod live chips.
- * - Supports Android 16 (API 36) Promoted Ongoing Live Updates with high-contrast status chips.
- * - Schedules exact daily recurring care alarms via Android's AlarmManager (`setExactAndAllowWhileIdle`).
- * - Formats rich notification payloads with progress meters, remaining countdowns, and deep-link intents.
  */
 object NotificationHelper {
     const val CHANNEL_ID = "planthub_care_alerts"
-    private const val CHANNEL_NAME = "PlantHub Cultivation Reminders"
 
     const val LIVE_CHANNEL_ID = "planthub_live_light_timer"
-    private const val LIVE_CHANNEL_NAME = "PlantHub Live Photoperiod Timer"
     const val LIVE_UPDATE_NOTIFICATION_ID = 9999
 
     // Android 16 (API 36) Promoted Ongoing Live Updates & Status Chip bundle constants
@@ -45,13 +41,14 @@ object NotificationHelper {
      */
     fun createNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val (_, s) = AndroidLocaleStore.resolve(context)
             val importance = NotificationManager.IMPORTANCE_HIGH
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                CHANNEL_NAME,
+                s.notifications.careChannelName,
                 importance
             ).apply {
-                description = "Daily watering, misting, and nutrient feed notifications"
+                description = s.notifications.careChannelDesc
                 enableVibration(true)
                 enableLights(true)
             }
@@ -62,14 +59,15 @@ object NotificationHelper {
 
     fun createLiveUpdateChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val (_, s) = AndroidLocaleStore.resolve(context)
             // Use IMPORTANCE_LOW to prevent heads-up notification flashing while keeping persistent ongoing status
             val importance = NotificationManager.IMPORTANCE_LOW
             val channel = NotificationChannel(
                 LIVE_CHANNEL_ID,
-                LIVE_CHANNEL_NAME,
+                s.notifications.liveChannelName,
                 importance
             ).apply {
-                description = "Real-time photoperiod status and live update status chip in notification shade and status bar"
+                description = s.notifications.liveChannelDesc
                 enableVibration(false)
                 enableLights(false)
                 setSound(null, null)
@@ -110,9 +108,10 @@ object NotificationHelper {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
+        val (_, s) = AndroidLocaleStore.resolve(context)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("🌿 $plantName • $actionType")
+            .setContentTitle(fmt(s.notifications.careAlertTitleFormat, plantName, actionType))
             .setContentText(message)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
@@ -159,10 +158,11 @@ object NotificationHelper {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
+        val (_, s) = AndroidLocaleStore.resolve(context)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("🌙 Lights Off • $plantName")
-            .setContentText("Dark phase ended • Paused for maintenance")
+            .setContentTitle(fmt(s.notifications.lightsOffAlertTitleFormat, plantName))
+            .setContentText(s.notifications.lightsOffAlertBody)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(pendingIntent)
@@ -200,10 +200,11 @@ object NotificationHelper {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
+        val (_, s) = AndroidLocaleStore.resolve(context)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("💧 Water $plantName")
-            .setContentText("48h hydration due • Soil check & watering required")
+            .setContentTitle(fmt(s.notifications.waterAlertTitleFormat, plantName))
+            .setContentText(s.notifications.waterAlertBody)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(pendingIntent)
@@ -261,9 +262,10 @@ object NotificationHelper {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
+        val (lang, s) = AndroidLocaleStore.resolve(context)
         val isLightsOn = status.isLightOn
-        val phaseTitle = if (isLightsOn) "Lights ON" else "Lights OFF"
-        val nextPhase = if (isLightsOn) "OFF" else "ON"
+        val phaseTitle = if (isLightsOn) s.notifications.livePhaseOn else s.notifications.livePhaseOff
+        val nextPhase = if (isLightsOn) s.notifications.nextPhaseOff else s.notifications.nextPhaseOn
 
         // Dynamic status icon for Status Chip: Sun for Lights ON, Moon for Lights OFF
         val chipIcon = when {
@@ -283,12 +285,23 @@ object NotificationHelper {
 
         // Formatted ticking countdown remaining for Live Status Chip
         val countdownRemainingText = when {
-            status.isWaitingToStart -> "WAIT"
-            status.isPausedForMaintenance -> "PAUSE"
-            !status.isTimerRunning -> "PAUSED"
-            status.hoursRemainingInPhase > 0 -> "${status.hoursRemainingInPhase}h ${status.minutesRemainingInPhase}m"
-            status.minutesRemainingInPhase > 0 -> "${status.minutesRemainingInPhase}m ${status.secondsRemainingInPhase}s"
-            else -> "${status.secondsRemainingInPhase}s"
+            status.isWaitingToStart -> s.notifications.chipWait
+            status.isPausedForMaintenance -> s.notifications.chipPause
+            !status.isTimerRunning -> s.notifications.chipPaused
+            status.hoursRemainingInPhase > 0 -> fmt(
+                s.notifications.durationHourMinFormat,
+                formatNativeInt(status.hoursRemainingInPhase, lang),
+                formatNativeInt(status.minutesRemainingInPhase, lang)
+            )
+            status.minutesRemainingInPhase > 0 -> fmt(
+                s.notifications.durationMinSecFormat,
+                formatNativeInt(status.minutesRemainingInPhase, lang),
+                formatNativeInt(status.secondsRemainingInPhase, lang)
+            )
+            else -> fmt(
+                s.notifications.durationSecFormat,
+                formatNativeInt(status.secondsRemainingInPhase, lang)
+            )
         }
 
         // Live status chip displays the ticking countdown time next to the Sun/Moon icon
@@ -296,9 +309,14 @@ object NotificationHelper {
 
         // Compact notification shade card
         val contentTitle = "$phaseTitle • $plantName"
-        val contentText = "$countdownRemainingText remaining • Next: $nextPhase at ${status.nextSwitchTimeFormatted}"
-        val contentSubText = "${(status.phaseProgressPercent.coerceIn(0f, 1f) * 100).toInt()}%"
+        val contentText = fmt(
+            s.notifications.liveContentTextFormat,
+            countdownRemainingText,
+            nextPhase,
+            status.nextSwitchTimeFormatted
+        )
         val progressPercent = (status.phaseProgressPercent.coerceIn(0f, 1f) * 100).toInt()
+        val contentSubText = "${formatNativeInt(progressPercent.toLong(), lang)}%"
 
         // Negative timer fix: only use chronometer countdown if the switch epoch is strictly in the future
         val hasFutureCountdown = status.isTimerRunning && targetSwitchEpoch > now
@@ -442,10 +460,11 @@ object NotificationHelper {
      */
     fun createDefaultPlaceholderNotification(context: Context): Notification {
         createLiveUpdateChannel(context)
+        val (_, s) = AndroidLocaleStore.resolve(context)
         return NotificationCompat.Builder(context, LIVE_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Photoperiod Active")
-            .setContentText("Monitoring light cycle timer")
+            .setContentTitle(s.notifications.placeholderTitle)
+            .setContentText(s.notifications.placeholderBody)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
@@ -591,19 +610,20 @@ object NotificationHelper {
         status: LightCycleStatus? = null,
         plantId: Long = -1L
     ) {
+        val (lang, s) = AndroidLocaleStore.resolve(context)
         val testSwitchMillis = System.currentTimeMillis() + (6 * 3600 + 30 * 60) * 1000L
         val effectiveStatus = status ?: LightCycleStatus(
             isLightOn = true,
-            currentPhaseName = "LIGHTS ON",
+            currentPhaseName = s.domain.phaseLightsOn,
             hoursRemainingInPhase = 6,
             minutesRemainingInPhase = 30,
             secondsRemainingInPhase = 0,
             phaseProgressPercent = 0.64f,
-            startTimeFormatted = "06:00 AM",
-            nextSwitchTimeFormatted = "20:00",
+            startTimeFormatted = formatNativeClockHourMinute(6, 0, lang),
+            nextSwitchTimeFormatted = formatNativeTime(testSwitchMillis, lang),
             totalOnHours = 18,
             totalOffHours = 6,
-            presetName = "18/6 Veg",
+            presetName = s.domain.preset18_6Chip,
             isTimerRunning = true,
             isWaitingToStart = false,
             isPausedForMaintenance = false,
@@ -612,7 +632,7 @@ object NotificationHelper {
         updateLightCycleLiveUpdate(
             context = context,
             status = effectiveStatus,
-            plantName = plantName ?: "Northern Lights #5",
+            plantName = plantName ?: s.notifications.defaultPlantNameFallback,
             plantId = plantId
         )
     }

@@ -78,6 +78,41 @@ In creating this Kotlin Application, I collaborated with Gemini to assist with C
 
 ---
 
+## 🌍 Implemented Languages (28)
+
+PlantHub includes full localization across all UI screens, notifications, Live Timer Status Chips, the Feature Tour, Privacy disclosures, reports, and all historical release notes (`v0.8`–`v1.9.0`), featuring instant in-app switching, device-locale auto-detection, active-locale alphabetical sorting, full RTL layout mirroring for Arabic and Persian, and locale-aware date, 12h/24h time, and decimal formatting with standard `0–9` digits.
+
+* 🇦🇪 / 🇸🇦 Arabic (العربية) — `ar` *(RTL)*
+* 🇧🇩 Bengali (বাংলা) — `bn`
+* 🇨🇳 Chinese (Simplified) (简体中文) — `zh-Hans`
+* 🇹🇼 / 🇭🇰 Chinese (Traditional) (繁體中文) — `zh-Hant`
+* 🇨🇿 Czech (Čeština) — `cs`
+* 🇩🇰 Danish (Dansk) — `da`
+* 🇳🇱 Dutch (Nederlands) — `nl`
+* 🇬🇧 English — `en`
+* 🇵🇭 Filipino (Tagalog) — `fil`
+* 🇫🇮 Finnish (Suomi) — `fi`
+* 🇫🇷 French (Français) — `fr`
+* 🇩🇪 German (Deutsch) — `de`
+* 🇮🇳 Hindi (हिन्दी) — `hi`
+* 🇮🇸 Icelandic (Íslenska) — `is`
+* 🇮🇹 Italian (Italiano) — `it`
+* 🇯🇵 Japanese (日本語) — `ja`
+* 🇰🇷 Korean (한국어) — `ko`
+* 🇳🇴 Norwegian (Norsk bokmål) — `nb`
+* 🇮🇷 Persian (Farsi) (فارسی) — `fa` *(RTL)*
+* 🇵🇱 Polish (Polski) — `pl`
+* 🇵🇹 Portuguese (Português) — `pt`
+* 🇷🇺 Russian (Русский) — `ru`
+* 🇪🇸 Spanish (Español) — `es`
+* 🇸🇪 Swedish (Svenska) — `sv`
+* 🇹🇭 Thai (ไทย) — `th`
+* 🇹🇷 Turkish (Türkçe) — `tr`
+* 🇺🇦 Ukrainian (Українська) — `uk`
+* 🇻🇳 Vietnamese (Tiếng Việt) — `vi`
+
+---
+
 ## 🛠 Tech Stack
 
 * **Language:** Kotlin

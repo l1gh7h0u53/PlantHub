@@ -58,7 +58,7 @@ import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material3.AlertDialog
@@ -109,6 +109,12 @@ import coil.request.ImageRequest
 import com.example.data.model.GrowthStage
 import com.example.data.model.PhotoEntry
 import com.example.data.model.Plant
+import com.example.i18n.LocalAppLanguage
+import com.example.i18n.LocalAppStrings
+import com.example.i18n.fmt
+import com.example.i18n.formatNativeDate
+import com.example.i18n.formatNativeDecimal
+import com.example.i18n.formatNativeInt
 import com.example.ui.theme.LocalAccessibilitySuite
 import com.example.ui.viewmodel.PlantViewModel
 import kotlinx.coroutines.Dispatchers
@@ -116,9 +122,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun PhotoVaultScreen(
@@ -130,6 +133,8 @@ fun PhotoVaultScreen(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val a11y = LocalAccessibilitySuite.current
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
     val photos by viewModel.selectedPlantPhotos.collectAsStateWithLifecycle()
     val isAnalyticsExpanded by viewModel.vaultAnalyticsExpanded.collectAsStateWithLifecycle()
     var showCaptureModal by remember { mutableStateOf(false) }
@@ -162,13 +167,13 @@ fun PhotoVaultScreen(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = "No Cultivar Selected",
+                        text = strings.vault.noCultivarSelected,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Add or choose a plant in Plants to store milestone photos.",
+                        text = strings.vault.noCultivarHint,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
                     )
@@ -259,7 +264,11 @@ fun PhotoVaultScreen(
             pendingCameraPhotoPath = photoFile.absolutePath
             cameraLauncher.launch(photoUri)
         } catch (e: Exception) {
-            Toast.makeText(context, "Unable to launch camera: ${e.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                context,
+                fmt(strings.vault.unableToLaunchCameraFormat, e.message.orEmpty()),
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
@@ -334,15 +343,20 @@ fun PhotoVaultScreen(
 
                         Column {
                             Text(
-                                text = "Progression Vault",
+                                text = strings.vault.progressionVaultTitle,
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
+                            val countText = formatNativeInt(milestonePhotos.size.toLong(), activeLanguage)
                             Text(
-                                text = if (isInitialWeek) "${selectedPlant.name} • ${milestonePhotos.size} Photos (Week 1)" else "${selectedPlant.name} • ${milestonePhotos.size} Weekly Milestones",
+                                text = if (isInitialWeek) {
+                                    fmt(strings.vault.headerSubtitleWeek1Format, selectedPlant.name, countText)
+                                } else {
+                                    fmt(strings.vault.headerSubtitleMilestonesFormat, selectedPlant.name, countText)
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 maxLines = 1,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
@@ -370,7 +384,7 @@ fun PhotoVaultScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = "Mandatory photo attachment enforces verified visual milestones and unlocks 7-day growth comparisons.",
+                                text = strings.vault.mandatoryBannerText,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f)
@@ -398,7 +412,7 @@ fun PhotoVaultScreen(
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
-                                text = "Private Storage • Excluded from Phone Gallery",
+                                text = strings.vault.privateSandboxText,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -435,8 +449,13 @@ fun PhotoVaultScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    val milestoneCountText = formatNativeInt(milestonePhotos.size.toLong(), activeLanguage)
                     Text(
-                        text = if (isInitialWeek) "Early Growth Timeline (${milestonePhotos.size})" else "Weekly Milestone Timeline (${milestonePhotos.size})",
+                        text = if (isInitialWeek) {
+                            fmt(strings.vault.earlyTimelineHeaderFormat, milestoneCountText)
+                        } else {
+                            fmt(strings.vault.weeklyTimelineHeaderFormat, milestoneCountText)
+                        },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground,
@@ -458,7 +477,7 @@ fun PhotoVaultScreen(
                         } else null
                     ) {
                         Text(
-                            text = if (isInitialWeek) "Week 1 Open" else "7-Day Lock",
+                            text = if (isInitialWeek) strings.vault.week1OpenBadge else strings.vault.sevenDayLockBadge,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = if (isInitialWeek) MaterialTheme.colorScheme.onSecondaryContainer else a11y.milestoneBadgeContent,
@@ -468,11 +487,14 @@ fun PhotoVaultScreen(
                 }
 
                 // Status Banner explaining the 7-day milestone lock
-                val bannerTitle = if (isInitialWeek) "Week 1 Initial Mode" else "Weekly Milestone Lock Active"
+                val bannerTitle = if (isInitialWeek) strings.vault.week1BannerTitle else strings.vault.lockBannerTitle
                 val bannerBody = if (isInitialWeek) {
-                    "Showing all photos taken in first 7 days. Once Day 7 arrives, intermediate days lock to keep focus on weekly comparisons."
+                    strings.vault.week1BannerBody
                 } else {
-                    "Showing strictly 7-day interval milestones (Day 1, 7, 14, 21...). $lockedIntermediateCount intermediate daily snapshots are locked to compare weeks without distraction."
+                    fmt(
+                        strings.vault.lockBannerBodyFormat,
+                        formatNativeInt(lockedIntermediateCount.toLong(), activeLanguage)
+                    )
                 }
                 Surface(
                     shape = RoundedCornerShape(16.dp),
@@ -557,13 +579,13 @@ fun PhotoVaultScreen(
                         }
                         Spacer(modifier = Modifier.height(14.dp))
                         Text(
-                            text = "No Photo Milestones Yet",
+                            text = strings.vault.emptyTitle,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Capture or attach your first canopy checkpoint using the camera button below. A 7-day review unlocks after two checkpoints.",
+                            text = strings.vault.emptyBody,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                             modifier = Modifier.padding(horizontal = 8.dp)
@@ -680,7 +702,7 @@ fun PhotoVaultScreen(
                             )
                         ) {
                             Text(
-                                text = "Attach Photo",
+                                text = strings.vault.attachPhoto,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -702,7 +724,7 @@ fun PhotoVaultScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.AddAPhoto,
-                                contentDescription = "Attach Photo",
+                                contentDescription = strings.vault.attachPhoto,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -731,7 +753,7 @@ fun PhotoVaultScreen(
                             )
                         ) {
                             Text(
-                                text = "Take Daily Photo",
+                                text = strings.vault.takeDailyPhoto,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -751,7 +773,7 @@ fun PhotoVaultScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.CameraAlt,
-                                contentDescription = "Take Daily Photo",
+                                contentDescription = strings.vault.takeDailyPhoto,
                                 modifier = Modifier.size(19.dp)
                             )
                         }
@@ -775,7 +797,7 @@ fun PhotoVaultScreen(
             ) {
                 Icon(
                     imageVector = if (isSpeedDialOpen) Icons.Filled.Close else Icons.Filled.CameraAlt,
-                    contentDescription = if (isSpeedDialOpen) "Close photo actions" else "Add or take photo",
+                    contentDescription = if (isSpeedDialOpen) strings.vault.closePhotoActionsDesc else strings.vault.addOrTakePhotoDesc,
                     modifier = Modifier
                         .size(26.dp)
                         .rotate(fabRotation)
@@ -800,13 +822,20 @@ fun PhotoVaultScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                             Text(
-                                text = "Day ${photo.dayNumber} • ${photo.title}",
+                                text = fmt(
+                                    strings.vault.lightboxTitleFormat,
+                                    formatNativeInt(photo.dayNumber.toLong(), activeLanguage),
+                                    photo.title
+                                ),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             photo.canopyHeightCm?.let {
                                 Text(
-                                    text = "Canopy Height: $it cm",
+                                    text = fmt(
+                                        strings.vault.canopyHeightFormat,
+                                        formatNativeDecimal(it, 1, activeLanguage)
+                                    ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.SemiBold
@@ -814,7 +843,7 @@ fun PhotoVaultScreen(
                             }
                         }
                         IconButton(onClick = { lightboxPhoto = null }) {
-                            Icon(Icons.Filled.Close, contentDescription = "Close")
+                            Icon(Icons.Filled.Close, contentDescription = strings.common.close)
                         }
                     }
 
@@ -863,7 +892,7 @@ fun PhotoVaultScreen(
                         ) {
                             Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Edit Day & Notes", fontWeight = FontWeight.Bold)
+                            Text(strings.vault.editDayNotes, fontWeight = FontWeight.Bold)
                         }
 
                         TextButton(
@@ -875,7 +904,7 @@ fun PhotoVaultScreen(
                         ) {
                             Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Delete")
+                            Text(strings.common.delete)
                         }
                     }
                 }
@@ -887,8 +916,16 @@ fun PhotoVaultScreen(
     photoToDelete?.let { photo ->
         AlertDialog(
             onDismissRequest = { photoToDelete = null },
-            title = { Text("Delete Milestone Checkpoint?") },
-            text = { Text("Are you sure you want to delete Day ${photo.dayNumber} ('${photo.title}')? This action cannot be undone.") },
+            title = { Text(strings.vault.deleteDialogTitle) },
+            text = {
+                Text(
+                    fmt(
+                        strings.vault.deleteDialogBodyFormat,
+                        formatNativeInt(photo.dayNumber.toLong(), activeLanguage),
+                        photo.title
+                    )
+                )
+            },
             confirmButton = {
                 Button(
                     onClick = {
@@ -898,12 +935,12 @@ fun PhotoVaultScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Delete")
+                    Text(strings.common.delete)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { photoToDelete = null }) {
-                    Text("Cancel")
+                    Text(strings.common.cancel)
                 }
             }
         )
@@ -916,7 +953,14 @@ fun PhotoVaultScreen(
             onDismiss = { photoToEdit = null },
             onSave = { updated ->
                 viewModel.updatePhotoEntry(updated)
-                Toast.makeText(context, "Updated to Day ${updated.dayNumber} checkpoint", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    fmt(
+                        strings.vault.updatedCheckpointToastFormat,
+                        formatNativeInt(updated.dayNumber.toLong(), activeLanguage)
+                    ),
+                    Toast.LENGTH_SHORT
+                ).show()
                 photoToEdit = null
             }
         )
@@ -959,6 +1003,8 @@ private fun InteractiveWeeklyReviewModule(
     photos: List<PhotoEntry>,
     onPhotoClick: (PhotoEntry) -> Unit
 ) {
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
     val eligiblePairs = remember(photos) {
         val sorted = photos.sortedBy { it.dayNumber }
         buildList {
@@ -1007,13 +1053,13 @@ private fun InteractiveWeeklyReviewModule(
                     }
                     Column {
                         Text(
-                            text = "Weekly Growth Comparison",
+                            text = strings.vault.weeklyComparisonTitle,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "7-Day structural development analysis",
+                            text = strings.vault.weeklyComparisonSubtitle,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1025,7 +1071,7 @@ private fun InteractiveWeeklyReviewModule(
                     color = if (eligiblePairs.isNotEmpty()) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceVariant
                 ) {
                     Text(
-                        text = if (eligiblePairs.isNotEmpty()) "UNLOCKED" else "LOCKED",
+                        text = if (eligiblePairs.isNotEmpty()) strings.vault.unlockedBadge else strings.vault.lockedBadge,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = if (eligiblePairs.isNotEmpty()) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1038,13 +1084,16 @@ private fun InteractiveWeeklyReviewModule(
 
             if (eligiblePairs.isEmpty()) {
                 Text(
-                    text = "Weekly structural comparison unlocks when two checkpoints are logged at least 7 days apart. Keep capturing photo progress to inspect side-by-side growth.",
+                    text = strings.vault.weeklyLockedExplain,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
                 val latestPair = eligiblePairs.last()
                 val dayDiff = latestPair.second.dayNumber - latestPair.first.dayNumber
+                val firstDayStr = formatNativeInt(latestPair.first.dayNumber.toLong(), activeLanguage)
+                val secondDayStr = formatNativeInt(latestPair.second.dayNumber.toLong(), activeLanguage)
+                val diffStr = formatNativeInt(dayDiff.toLong(), activeLanguage)
                 val heightDiff = if (latestPair.first.canopyHeightCm != null && latestPair.second.canopyHeightCm != null) {
                     latestPair.second.canopyHeightCm!! - latestPair.first.canopyHeightCm!!
                 } else null
@@ -1057,7 +1106,7 @@ private fun InteractiveWeeklyReviewModule(
                     FilterChip(
                         selected = compareMode == CompareMode.SIDE_BY_SIDE,
                         onClick = { compareMode = CompareMode.SIDE_BY_SIDE },
-                        label = { Text("Side-by-Side Cards", fontWeight = FontWeight.SemiBold) },
+                        label = { Text(strings.vault.sideBySideCards, fontWeight = FontWeight.SemiBold) },
                         leadingIcon = { Icon(Icons.Filled.Compare, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         shape = RoundedCornerShape(12.dp),
                         colors = FilterChipDefaults.filterChipColors(
@@ -1068,7 +1117,7 @@ private fun InteractiveWeeklyReviewModule(
                     FilterChip(
                         selected = compareMode == CompareMode.FLIP_TOGGLE,
                         onClick = { compareMode = CompareMode.FLIP_TOGGLE },
-                        label = { Text("A/B Instant Flip", fontWeight = FontWeight.SemiBold) },
+                        label = { Text(strings.vault.abInstantFlip, fontWeight = FontWeight.SemiBold) },
                         leadingIcon = { Icon(Icons.Filled.SwapHoriz, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         shape = RoundedCornerShape(12.dp),
                         colors = FilterChipDefaults.filterChipColors(
@@ -1092,7 +1141,7 @@ private fun InteractiveWeeklyReviewModule(
                                 color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Text(
-                                    text = "Day ${latestPair.first.dayNumber} (Baseline)",
+                                    text = fmt(strings.vault.baselineDayFormat, firstDayStr),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -1117,7 +1166,7 @@ private fun InteractiveWeeklyReviewModule(
                                 color = MaterialTheme.colorScheme.primaryContainer
                             ) {
                                 Text(
-                                    text = "Day ${latestPair.second.dayNumber} (+${dayDiff}d)",
+                                    text = fmt(strings.vault.afterDayFormat, secondDayStr, diffStr),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -1152,8 +1201,11 @@ private fun InteractiveWeeklyReviewModule(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (isShowingAfterInFlip) "SHOWING: Day ${latestPair.second.dayNumber} (+${dayDiff}d)"
-                                else "SHOWING: Day ${latestPair.first.dayNumber} (Baseline)",
+                                text = if (isShowingAfterInFlip) {
+                                    fmt(strings.vault.showingAfterFormat, secondDayStr, diffStr)
+                                } else {
+                                    fmt(strings.vault.showingBeforeFormat, firstDayStr)
+                                },
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = if (isShowingAfterInFlip) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
@@ -1165,7 +1217,10 @@ private fun InteractiveWeeklyReviewModule(
                             ) {
                                 Icon(Icons.Filled.SwapHoriz, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text(if (isShowingAfterInFlip) "Flip to Before" else "Flip to After", fontWeight = FontWeight.Bold)
+                                Text(
+                                    if (isShowingAfterInFlip) strings.vault.flipToBefore else strings.vault.flipToAfter,
+                                    fontWeight = FontWeight.Bold
+                                )
                             }
                         }
 
@@ -1202,13 +1257,13 @@ private fun InteractiveWeeklyReviewModule(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.TrendingUp,
+                                    imageVector = Icons.AutoMirrored.Filled.TrendingUp,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = "7-Day Vertical Canopy Stretch",
+                                    text = strings.vault.verticalStretchLabel,
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -1217,8 +1272,9 @@ private fun InteractiveWeeklyReviewModule(
                                 shape = RoundedCornerShape(8.dp),
                                 color = MaterialTheme.colorScheme.primaryContainer
                             ) {
+                                val sign = if (heightDiff >= 0.0) "+" else ""
                                 Text(
-                                    text = "+${String.format(Locale.US, "%.1f", heightDiff)} cm",
+                                    text = "$sign${formatNativeDecimal(heightDiff, 1, activeLanguage)} ${strings.common.cmUnit}",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -1233,10 +1289,6 @@ private fun InteractiveWeeklyReviewModule(
     }
 }
 
-private val milestoneDateFormat = object : ThreadLocal<SimpleDateFormat>() {
-    override fun initialValue(): SimpleDateFormat = SimpleDateFormat("MMM d, yyyy", Locale.US)
-}
-
 @Composable
 private fun ExpressiveMilestoneCard(
     entry: PhotoEntry,
@@ -1244,9 +1296,10 @@ private fun ExpressiveMilestoneCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val dateString = remember(entry.timestamp) {
-        val fmt = milestoneDateFormat.get() ?: SimpleDateFormat("MMM d, yyyy", Locale.US)
-        fmt.format(Date(entry.timestamp))
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
+    val dateString = remember(entry.timestamp, activeLanguage) {
+        formatNativeDate(entry.timestamp, activeLanguage)
     }
     val a11y = LocalAccessibilitySuite.current
 
@@ -1263,11 +1316,16 @@ private fun ExpressiveMilestoneCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top
             ) {
-                val milestoneTag = remember(entry.dayNumber) {
+                val dayStr = formatNativeInt(entry.dayNumber.toLong(), activeLanguage)
+                val stageText = strings.stageLabel(entry.stage)
+                val milestoneTag = remember(entry.dayNumber, strings, activeLanguage) {
                     when {
-                        entry.dayNumber == 1 -> "Baseline"
-                        entry.dayNumber % 7 == 0 -> "Week ${entry.dayNumber / 7}"
-                        else -> "Milestone"
+                        entry.dayNumber == 1 -> strings.vault.milestoneBaseline
+                        entry.dayNumber % 7 == 0 -> fmt(
+                            strings.vault.milestoneWeekFormat,
+                            formatNativeInt((entry.dayNumber / 7).toLong(), activeLanguage)
+                        )
+                        else -> strings.vault.milestoneGeneric
                     }
                 }
                 FlowRow(
@@ -1275,7 +1333,14 @@ private fun ExpressiveMilestoneCard(
                         .weight(1f)
                         .padding(end = 8.dp)
                         .semantics(mergeDescendants = true) {
-                            contentDescription = "Day ${entry.dayNumber}, ${entry.stage.label}, $milestoneTag, ${entry.title}, captured $dateString"
+                            contentDescription = fmt(
+                                strings.vault.milestoneCardDescFormat,
+                                dayStr,
+                                stageText,
+                                milestoneTag,
+                                entry.title,
+                                dateString
+                            )
                         },
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -1288,7 +1353,7 @@ private fun ExpressiveMilestoneCard(
                         } else null
                     ) {
                         Text(
-                            text = "DAY ${entry.dayNumber}",
+                            text = fmt(strings.common.dayUpperFormat, dayStr),
                             style = MaterialTheme.typography.labelSmall,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
@@ -1305,7 +1370,7 @@ private fun ExpressiveMilestoneCard(
                         } else null
                     ) {
                         Text(
-                            text = entry.stage.label,
+                            text = stageText,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = a11y.stageBadgeContent,
@@ -1343,7 +1408,7 @@ private fun ExpressiveMilestoneCard(
                     IconButton(onClick = onEdit, modifier = Modifier.size(32.dp).testTag("btn_edit_checkpoint_${entry.id}")) {
                         Icon(
                             imageVector = Icons.Filled.Edit,
-                            contentDescription = "Edit checkpoint",
+                            contentDescription = strings.vault.editCheckpointDesc,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
@@ -1352,7 +1417,7 @@ private fun ExpressiveMilestoneCard(
                     IconButton(onClick = onDelete, modifier = Modifier.size(32.dp).testTag("btn_delete_checkpoint_${entry.id}")) {
                         Icon(
                             imageVector = Icons.Filled.Delete,
-                            contentDescription = "Delete entry",
+                            contentDescription = strings.vault.deleteEntryDesc,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
@@ -1391,12 +1456,12 @@ private fun ExpressiveMilestoneCard(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.ZoomIn,
-                            contentDescription = "Zoom",
+                            contentDescription = strings.common.zoom,
                             tint = Color.White,
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "Inspect",
+                            text = strings.common.inspect,
                             style = MaterialTheme.typography.labelSmall,
                             color = Color.White,
                             fontSize = 10.sp
@@ -1424,13 +1489,16 @@ private fun ExpressiveMilestoneCard(
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.TrendingUp,
+                                imageVector = Icons.AutoMirrored.Filled.TrendingUp,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
-                                text = "Canopy: $it cm",
+                                text = fmt(
+                                    strings.vault.canopyShortFormat,
+                                    formatNativeDecimal(it, 1, activeLanguage)
+                                ),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
@@ -1466,6 +1534,8 @@ private fun CapturePhotoDialog(
     onDismiss: () -> Unit,
     onSave: (dayNumber: Int, title: String, stage: GrowthStage, obs: String, height: Double?) -> Unit
 ) {
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
     var dayInput by remember { mutableStateOf(defaultDayNumber.toString()) }
     var title by remember { mutableStateOf("") }
     var selectedStage by remember { mutableStateOf(defaultStage) }
@@ -1476,7 +1546,7 @@ private fun CapturePhotoDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Save Photo Progress Checkpoint",
+                text = strings.vault.saveCheckpointTitle,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -1498,7 +1568,7 @@ private fun CapturePhotoDialog(
                 }
                 AsyncImage(
                     model = previewModel,
-                    contentDescription = "Selected photo",
+                    contentDescription = strings.vault.selectedPhotoDesc,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1514,7 +1584,7 @@ private fun CapturePhotoDialog(
                     OutlinedTextField(
                         value = dayInput,
                         onValueChange = { dayInput = it.filter { ch -> ch.isDigit() } },
-                        label = { Text("Day #") },
+                        label = { Text(strings.vault.dayNumberLabel) },
                         singleLine = true,
                         shape = RoundedCornerShape(20.dp),
                         modifier = Modifier
@@ -1525,7 +1595,7 @@ private fun CapturePhotoDialog(
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text("Log Title (e.g. Node 4)") },
+                        label = { Text(strings.vault.logTitleLabel) },
                         singleLine = true,
                         shape = RoundedCornerShape(20.dp),
                         modifier = Modifier
@@ -1537,7 +1607,7 @@ private fun CapturePhotoDialog(
                 OutlinedTextField(
                     value = heightInput,
                     onValueChange = { heightInput = it },
-                    label = { Text("Canopy Height in cm (e.g. 24.5)") },
+                    label = { Text(strings.vault.heightInputLabel) },
                     singleLine = true,
                     shape = RoundedCornerShape(20.dp),
                     modifier = Modifier
@@ -1548,7 +1618,7 @@ private fun CapturePhotoDialog(
                 OutlinedTextField(
                     value = observation,
                     onValueChange = { observation = it },
-                    label = { Text("Foliage and Health Observations") },
+                    label = { Text(strings.vault.observationsInputLabel) },
                     minLines = 2,
                     shape = RoundedCornerShape(20.dp),
                     modifier = Modifier
@@ -1560,15 +1630,26 @@ private fun CapturePhotoDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val parsedDay = dayInput.toIntOrNull()?.coerceAtLeast(1) ?: defaultDayNumber
-                    val h = heightInput.toDoubleOrNull()
-                    onSave(parsedDay, title.ifBlank { "Day $parsedDay Progress" }, selectedStage, observation, h)
+                    val parsedDay = dayInput.trim().toIntOrNull()?.coerceAtLeast(1) ?: defaultDayNumber
+                    val h = heightInput.trim().replace(',', '.').toDoubleOrNull()
+                    onSave(
+                        parsedDay,
+                        title.ifBlank {
+                            fmt(
+                                strings.vault.defaultProgressTitleFormat,
+                                formatNativeInt(parsedDay.toLong(), activeLanguage)
+                            )
+                        },
+                        selectedStage,
+                        observation,
+                        h
+                    )
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 shape = CircleShape,
                 modifier = Modifier.testTag("btn_save_photo_entry")
             ) {
-                Text("Save Checkpoint", fontWeight = FontWeight.Bold)
+                Text(strings.vault.saveCheckpointBtn, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
@@ -1576,7 +1657,7 @@ private fun CapturePhotoDialog(
                 onClick = onDismiss,
                 shape = CircleShape
             ) {
-                Text("Cancel")
+                Text(strings.common.cancel)
             }
         }
     )
@@ -1588,16 +1669,20 @@ private fun EditPhotoCheckpointDialog(
     onDismiss: () -> Unit,
     onSave: (PhotoEntry) -> Unit
 ) {
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
     var dayInput by remember { mutableStateOf(photo.dayNumber.toString()) }
     var title by remember { mutableStateOf(photo.title) }
-    var heightInput by remember { mutableStateOf(photo.canopyHeightCm?.toString() ?: "") }
+    var heightInput by remember(photo.id, activeLanguage) {
+        mutableStateOf(photo.canopyHeightCm?.let { formatNativeDecimal(it, 1, activeLanguage) } ?: "")
+    }
     var observation by remember { mutableStateOf(photo.observation) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Edit Milestone Checkpoint",
+                text = strings.vault.editCheckpointTitle,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -1614,7 +1699,7 @@ private fun EditPhotoCheckpointDialog(
                     OutlinedTextField(
                         value = dayInput,
                         onValueChange = { dayInput = it.filter { ch -> ch.isDigit() } },
-                        label = { Text("Day #") },
+                        label = { Text(strings.vault.dayNumberLabel) },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
@@ -1625,7 +1710,7 @@ private fun EditPhotoCheckpointDialog(
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text("Checkpoint Title") },
+                        label = { Text(strings.vault.checkpointTitleLabel) },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
@@ -1637,7 +1722,7 @@ private fun EditPhotoCheckpointDialog(
                 OutlinedTextField(
                     value = heightInput,
                     onValueChange = { heightInput = it },
-                    label = { Text("Canopy Height in cm") },
+                    label = { Text(strings.vault.editHeightLabel) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
@@ -1648,7 +1733,7 @@ private fun EditPhotoCheckpointDialog(
                 OutlinedTextField(
                     value = observation,
                     onValueChange = { observation = it },
-                    label = { Text("Observations & Notes") },
+                    label = { Text(strings.vault.editObsLabel) },
                     minLines = 2,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
@@ -1660,11 +1745,16 @@ private fun EditPhotoCheckpointDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val d = dayInput.toIntOrNull()?.coerceAtLeast(1) ?: photo.dayNumber
-                    val h = heightInput.toDoubleOrNull()
+                    val d = dayInput.trim().toIntOrNull()?.coerceAtLeast(1) ?: photo.dayNumber
+                    val h = heightInput.trim().replace(',', '.').toDoubleOrNull()
                     val updated = photo.copy(
                         dayNumber = d,
-                        title = title.ifBlank { "Day $d Progress" },
+                        title = title.ifBlank {
+                            fmt(
+                                strings.vault.defaultProgressTitleFormat,
+                                formatNativeInt(d.toLong(), activeLanguage)
+                            )
+                        },
                         observation = observation,
                         canopyHeightCm = h
                     )
@@ -1674,12 +1764,12 @@ private fun EditPhotoCheckpointDialog(
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.testTag("btn_save_edited_checkpoint")
             ) {
-                Text("Update", fontWeight = FontWeight.Bold)
+                Text(strings.common.update, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(strings.common.cancel)
             }
         }
     )
@@ -1732,6 +1822,8 @@ fun BotanicalMilestonePlaceholder(
     entry: PhotoEntry,
     modifier: Modifier = Modifier
 ) {
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
     Surface(
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
@@ -1772,7 +1864,10 @@ fun BotanicalMilestonePlaceholder(
                             color = MaterialTheme.colorScheme.primary
                         ) {
                             Text(
-                                text = "DAY ${entry.dayNumber}",
+                                text = fmt(
+                                    strings.common.dayUpperFormat,
+                                    formatNativeInt(entry.dayNumber.toLong(), activeLanguage)
+                                ),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimary,
@@ -1785,7 +1880,7 @@ fun BotanicalMilestonePlaceholder(
                             color = MaterialTheme.colorScheme.secondaryContainer
                         ) {
                             Text(
-                                text = entry.stage.label,
+                                text = strings.stageLabel(entry.stage),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -1810,7 +1905,7 @@ fun BotanicalMilestonePlaceholder(
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(
-                                text = "Archived",
+                                text = strings.vault.archivedBadge,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
@@ -1822,7 +1917,7 @@ fun BotanicalMilestonePlaceholder(
 
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
                     Text(
-                        text = entry.title.ifBlank { "Checkpoint Milestone" },
+                        text = entry.title.ifBlank { strings.vault.fallbackTitle },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -1837,13 +1932,16 @@ fun BotanicalMilestonePlaceholder(
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.TrendingUp,
+                                imageVector = Icons.AutoMirrored.Filled.TrendingUp,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
-                                text = "Canopy: $it cm",
+                                text = fmt(
+                                    strings.vault.canopyShortFormat,
+                                    formatNativeDecimal(it, 1, activeLanguage)
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.primary
@@ -1874,7 +1972,7 @@ fun BotanicalMilestonePlaceholder(
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        text = "Botanical entry preserved • Original file on source device",
+                        text = strings.vault.archivedNote,
                         style = MaterialTheme.typography.labelSmall,
                         fontSize = 10.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

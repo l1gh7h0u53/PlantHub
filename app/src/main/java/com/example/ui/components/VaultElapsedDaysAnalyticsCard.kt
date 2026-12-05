@@ -74,11 +74,17 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.R
 import com.example.data.model.PhotoEntry
+import com.example.i18n.AppLanguage
+import com.example.i18n.AppStrings
+import com.example.i18n.LocalAppLanguage
+import com.example.i18n.LocalAppStrings
+import com.example.i18n.fmt
+import com.example.i18n.formatNativeDate
+import com.example.i18n.formatNativeDecimal
+import com.example.i18n.formatNativeInt
+import com.example.i18n.locales.EnglishStrings
 import com.example.ui.theme.LocalAccessibilitySuite
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max
@@ -95,34 +101,19 @@ data class TimelineChartPoint(
     val dayLabel: String
 )
 
-private val chartPointDateFormatThreadLocal = object : ThreadLocal<Pair<Locale, SimpleDateFormat>>() {
-    override fun initialValue(): Pair<Locale, SimpleDateFormat> {
-        val locale = Locale.getDefault()
-        return locale to SimpleDateFormat("MMM d, yyyy", locale)
-    }
-}
-
-private fun chartPointDateFormatter(): SimpleDateFormat {
-    val currentLocale = Locale.getDefault()
-    val cached = chartPointDateFormatThreadLocal.get()
-    if (cached != null && cached.first == currentLocale) {
-        return cached.second
-    }
-    val created = SimpleDateFormat("MMM d, yyyy", currentLocale)
-    chartPointDateFormatThreadLocal.set(currentLocale to created)
-    return created
-}
-
 /**
  * Calculates elapsed days progression from the first baseline photo.
  */
-fun calculateTimelineChartPoints(photos: List<PhotoEntry>): List<TimelineChartPoint> {
+fun calculateTimelineChartPoints(
+    photos: List<PhotoEntry>,
+    strings: AppStrings = EnglishStrings,
+    language: AppLanguage = strings.language
+): List<TimelineChartPoint> {
     if (photos.isEmpty()) return emptyList()
     // Chronological order based on dayNumber and timestamp
     val sorted = photos.sortedWith(compareBy({ it.dayNumber }, { it.timestamp }))
     val firstPhoto = sorted.first()
     val firstTimestamp = firstPhoto.timestamp
-    val dateFormat = chartPointDateFormatter()
 
     return sorted.mapIndexed { index, photo ->
         val rawDiffDays = (photo.timestamp - firstTimestamp).toDouble() / (1000.0 * 60 * 60 * 24)
@@ -140,8 +131,8 @@ fun calculateTimelineChartPoints(photos: List<PhotoEntry>): List<TimelineChartPo
             index = index,
             elapsedDays = elapsedDays,
             isMilestone = isMilestone,
-            formattedDate = dateFormat.format(Date(photo.timestamp)),
-            dayLabel = "Day ${photo.dayNumber}"
+            formattedDate = formatNativeDate(photo.timestamp, language),
+            dayLabel = fmt(strings.common.dayTitleFormat, formatNativeInt(photo.dayNumber.toLong(), language))
         )
     }
 }
@@ -158,7 +149,11 @@ fun VaultElapsedDaysAnalyticsCard(
     isExpanded: Boolean = true,
     onExpandedChange: (Boolean) -> Unit = {}
 ) {
-    val points = remember(photos) { calculateTimelineChartPoints(photos) }
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
+    val points = remember(photos, strings, activeLanguage) {
+        calculateTimelineChartPoints(photos, strings = strings, language = activeLanguage)
+    }
     var selectedPoint by remember(points) { mutableStateOf<TimelineChartPoint?>(points.lastOrNull()) }
 
     val chevronRotation by animateFloatAsState(
@@ -192,7 +187,7 @@ fun VaultElapsedDaysAnalyticsCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics(mergeDescendants = true) {
-                        stateDescription = if (isExpanded) "Expanded" else "Collapsed"
+                        stateDescription = if (isExpanded) strings.vault.expandedState else strings.vault.collapsedState
                     }
                     .clickable { onExpandedChange(!isExpanded) }
                     .padding(vertical = 4.dp),
@@ -230,18 +225,23 @@ fun VaultElapsedDaysAnalyticsCard(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "Growth Timeline Analytics",
+                                text = strings.vault.analyticsTitle,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
 
+                        val elapsedDecimal = formatNativeDecimal(maxElapsed.toDouble(), 1, activeLanguage)
                         Text(
                             text = when {
-                                points.isEmpty() -> "No photos logged yet"
-                                points.size == 1 -> "Baseline established • 0 days elapsed"
-                                else -> "+${String.format(Locale.getDefault(), "%.1f", maxElapsed).removeSuffix(".0")} days elapsed across ${points.size} entries"
+                                points.isEmpty() -> strings.vault.noPhotosLogged
+                                points.size == 1 -> strings.vault.baselineEstablished
+                                else -> fmt(
+                                    strings.vault.daysElapsedSummaryFormat,
+                                    elapsedDecimal,
+                                    formatNativeInt(points.size.toLong(), activeLanguage)
+                                )
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -261,7 +261,7 @@ fun VaultElapsedDaysAnalyticsCard(
                             color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f)
                         ) {
                             Text(
-                                text = "+${maxElapsed.toInt()}d",
+                                text = "+${fmt(strings.common.daysShortFormat, formatNativeInt(maxElapsed.toLong(), activeLanguage))}",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -278,7 +278,7 @@ fun VaultElapsedDaysAnalyticsCard(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.ExpandMore,
-                            contentDescription = if (isExpanded) "Collapse Analytics" else "Expand Analytics",
+                            contentDescription = if (isExpanded) strings.vault.collapseAnalyticsDesc else strings.vault.expandAnalyticsDesc,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.rotate(chevronRotation)
                         )
@@ -319,12 +319,12 @@ fun VaultElapsedDaysAnalyticsCard(
                                 )
                                 Column {
                                     Text(
-                                        text = "No Progression Data Yet",
+                                        text = strings.vault.noProgressionTitle,
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
-                                        text = "Capture daily photos using the camera FAB to track elapsed days along your growth timeline.",
+                                        text = strings.vault.noProgressionBody,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -365,12 +365,12 @@ fun VaultElapsedDaysAnalyticsCard(
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "Baseline Photo Set (${single.dayLabel})",
+                                        text = fmt(strings.vault.baselineSetTitleFormat, single.dayLabel),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = "Recorded on ${single.formattedDate}. Log your next milestone photo to generate the elapsed days timeline curve.",
+                                        text = fmt(strings.vault.baselineSetBodyFormat, single.formattedDate),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -378,26 +378,27 @@ fun VaultElapsedDaysAnalyticsCard(
                             }
                         }
                     } else {
+                        val elapsedDecimal = formatNativeDecimal(maxElapsed.toDouble(), 1, activeLanguage)
                         // Summary Metric Chips
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             AnalyticsStatPill(
-                                label = "Total Elapsed",
-                                value = "+${String.format(Locale.getDefault(), "%.1f", maxElapsed).removeSuffix(".0")} Days",
+                                label = strings.vault.totalElapsedLabel,
+                                value = fmt(strings.vault.totalElapsedValueFormat, elapsedDecimal),
                                 icon = Icons.Filled.Schedule,
                                 modifier = Modifier.weight(1f)
                             )
                             AnalyticsStatPill(
-                                label = "Photos Logged",
-                                value = "${points.size} Entries",
+                                label = strings.vault.photosLoggedLabel,
+                                value = fmt(strings.vault.photosLoggedValueFormat, formatNativeInt(points.size.toLong(), activeLanguage)),
                                 icon = Icons.Filled.PhotoLibrary,
                                 modifier = Modifier.weight(1f)
                             )
                             AnalyticsStatPill(
-                                label = "Milestones",
-                                value = "$milestoneCount Checkpoints",
+                                label = strings.vault.milestonesLabel,
+                                value = fmt(strings.vault.milestonesValueFormat, formatNativeInt(milestoneCount.toLong(), activeLanguage)),
                                 icon = Icons.Filled.Event,
                                 modifier = Modifier.weight(1f)
                             )
@@ -417,13 +418,16 @@ fun VaultElapsedDaysAnalyticsCard(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Elapsed Days Curve",
+                                        text = strings.vault.elapsedDaysCurve,
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
-                                        text = "${points.size} checkpoints",
+                                        text = fmt(
+                                            strings.vault.checkpointsCountFormat,
+                                            formatNativeInt(points.size.toLong(), activeLanguage)
+                                        ),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -469,6 +473,7 @@ private fun AnalyticsStatPill(
     modifier: Modifier = Modifier
 ) {
     val a11y = LocalAccessibilitySuite.current
+    val strings = LocalAppStrings.current
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
@@ -476,7 +481,7 @@ private fun AnalyticsStatPill(
             BorderStroke(a11y.borderStrokeWidthDp, MaterialTheme.colorScheme.outlineVariant)
         } else null,
         modifier = modifier.semantics(mergeDescendants = true) {
-            contentDescription = "$label: $value"
+            contentDescription = fmt(strings.vault.statDescFormat, label, value)
         }
     ) {
         Column(
@@ -529,6 +534,8 @@ private fun InteractiveElapsedDaysChart(
     modifier: Modifier = Modifier
 ) {
     val a11y = LocalAccessibilitySuite.current
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
     val textMeasurer = rememberTextMeasurer()
     val curveColor = a11y.chartCurveColor
     val milestoneNodeColor = a11y.chartMilestoneNodeColor
@@ -562,7 +569,12 @@ private fun InteractiveElapsedDaysChart(
     Canvas(
         modifier = modifier
             .semantics {
-                contentDescription = "Elapsed days timeline chart with ${points.size} checkpoints spanning ${maxDays.toInt()} days and $milestoneTotal weekly milestones."
+                contentDescription = fmt(
+                    strings.vault.chartTalkBackFormat,
+                    formatNativeInt(points.size.toLong(), activeLanguage),
+                    formatNativeInt(maxDays.toLong(), activeLanguage),
+                    formatNativeInt(milestoneTotal.toLong(), activeLanguage)
+                )
             }
             .pointerInput(points, maxDays) {
                 detectTapGestures { tapOffset ->
@@ -616,7 +628,7 @@ private fun InteractiveElapsedDaysChart(
             )
 
             // Y-axis label text
-            val yLabelText = "${dayValue}d"
+            val yLabelText = fmt(strings.common.daysShortFormat, formatNativeInt(dayValue.toLong(), activeLanguage))
             val textLayoutResult = textMeasurer.measure(
                 text = yLabelText,
                 style = labelTextStyle
@@ -800,7 +812,7 @@ private fun InteractiveElapsedDaysChart(
             }
 
             // Draw X-axis label below each node (e.g. "D1", "D7", "D14")
-            val xLabel = "D${pt.photo.dayNumber}"
+            val xLabel = fmt(strings.common.dayAxisShortFormat, formatNativeInt(pt.photo.dayNumber.toLong(), activeLanguage))
             val xLayout = textMeasurer.measure(
                 text = xLabel,
                 style = labelTextStyle.copy(
@@ -830,6 +842,8 @@ private fun SelectedPointPreviewCard(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
@@ -865,7 +879,7 @@ private fun SelectedPointPreviewCard(
                     model = previewRequest,
                     placeholder = painterResource(R.drawable.planthub_icon_1791667356162),
                     error = painterResource(R.drawable.planthub_icon_1791667356162),
-                    contentDescription = "Photo thumbnail for ${point.dayLabel}",
+                    contentDescription = fmt(strings.vault.stagePhotoDescFormat, point.dayLabel),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -877,7 +891,7 @@ private fun SelectedPointPreviewCard(
                         modifier = Modifier.align(Alignment.TopStart)
                     ) {
                         Text(
-                            text = "Milestone",
+                            text = strings.vault.milestoneChip,
                             style = MaterialTheme.typography.labelSmall,
                             fontSize = 8.sp,
                             fontWeight = FontWeight.Bold,
@@ -908,7 +922,7 @@ private fun SelectedPointPreviewCard(
                         color = MaterialTheme.colorScheme.primaryContainer
                     ) {
                         Text(
-                            text = "+${String.format(Locale.getDefault(), "%.1f", point.elapsedDays).removeSuffix(".0")}d",
+                            text = "+${fmt(strings.common.daysShortFormat, formatNativeDecimal(point.elapsedDays.toDouble(), 1, activeLanguage))}",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -918,7 +932,7 @@ private fun SelectedPointPreviewCard(
                 }
 
                 Text(
-                    text = "${point.formattedDate} • ${point.photo.stage.name.lowercase().replaceFirstChar { it.uppercase() }}",
+                    text = "${point.formattedDate} • ${strings.stageLabel(point.photo.stage)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -958,7 +972,7 @@ private fun SelectedPointPreviewCard(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Inspect Photo",
+                            text = strings.vault.inspectPhoto,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold
                         )
@@ -975,7 +989,7 @@ private fun SelectedPointPreviewCard(
             ) {
                 Icon(
                     imageVector = Icons.Filled.Close,
-                    contentDescription = "Close photo tooltip",
+                    contentDescription = strings.vault.closeTooltipDesc,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp)
                 )

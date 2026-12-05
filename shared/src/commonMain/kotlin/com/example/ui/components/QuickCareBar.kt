@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.i18n.LocalAppStrings
 import com.example.ui.theme.LocalAccessibilitySuite
 
 /**
@@ -48,6 +49,7 @@ fun QuickCareBar(
     modifier: Modifier = Modifier
 ) {
     val a11y = LocalAccessibilitySuite.current
+    val strings = LocalAppStrings.current
     val scrollState = rememberScrollState()
     val chipBorder = if (a11y.state.highContrastText || a11y.isColorCorrectionActive) {
         BorderStroke(a11y.borderStrokeWidthDp, MaterialTheme.colorScheme.outline)
@@ -72,7 +74,7 @@ fun QuickCareBar(
             ),
             modifier = Modifier
                 .heightIn(min = 48.dp)
-                .semantics { contentDescription = "Log custom cultivation care action" }
+                .semantics { contentDescription = strings.tracker.logCustomCareDesc }
                 .testTag("action_custom_log")
         ) {
             Icon(
@@ -81,7 +83,7 @@ fun QuickCareBar(
                 modifier = Modifier.size(16.dp)
             )
             Text(
-                text = "Log Action",
+                text = strings.tracker.logAction,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(start = 4.dp)
@@ -90,7 +92,7 @@ fun QuickCareBar(
 
         AssistChip(
             onClick = { onWaterClick(250) },
-            label = { Text("+250mL", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
+            label = { Text(strings.tracker.quickWater250Chip, fontSize = 12.sp, fontWeight = FontWeight.Bold) },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Filled.WaterDrop,
@@ -106,13 +108,13 @@ fun QuickCareBar(
             ),
             modifier = Modifier
                 .heightIn(min = 48.dp)
-                .semantics { contentDescription = "Quick log 250 milliliters water" }
+                .semantics { contentDescription = strings.tracker.quickWater250Desc }
                 .testTag("quick_water_250")
         )
 
         AssistChip(
             onClick = { onWaterClick(500) },
-            label = { Text("+500mL", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
+            label = { Text(strings.tracker.quickWater500Chip, fontSize = 12.sp, fontWeight = FontWeight.Bold) },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Filled.WaterDrop,
@@ -128,13 +130,13 @@ fun QuickCareBar(
             ),
             modifier = Modifier
                 .heightIn(min = 48.dp)
-                .semantics { contentDescription = "Quick log 500 milliliters water" }
+                .semantics { contentDescription = strings.tracker.quickWater500Desc }
                 .testTag("quick_water_500")
         )
 
         AssistChip(
             onClick = onMistClick,
-            label = { Text("Foliar Mist", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
+            label = { Text(strings.tracker.foliarMist, fontSize = 12.sp, fontWeight = FontWeight.Bold) },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Filled.Waves,
@@ -150,13 +152,13 @@ fun QuickCareBar(
             ),
             modifier = Modifier
                 .heightIn(min = 48.dp)
-                .semantics { contentDescription = "Quick log foliar mist" }
+                .semantics { contentDescription = strings.tracker.quickMistDesc }
                 .testTag("quick_mist")
         )
 
         AssistChip(
             onClick = onFertilizeClick,
-            label = { Text("Feed NPK", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
+            label = { Text(strings.tracker.feedNpk, fontSize = 12.sp, fontWeight = FontWeight.Bold) },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Filled.Science,
@@ -172,7 +174,7 @@ fun QuickCareBar(
             ),
             modifier = Modifier
                 .heightIn(min = 48.dp)
-                .semantics { contentDescription = "Quick log nutrient feed" }
+                .semantics { contentDescription = strings.tracker.quickFeedDesc }
                 .testTag("quick_feed")
         )
     }

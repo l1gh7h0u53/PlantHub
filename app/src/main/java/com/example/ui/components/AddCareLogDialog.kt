@@ -31,18 +31,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.CareActionType
+import com.example.i18n.LocalAppLanguage
+import com.example.i18n.LocalAppStrings
+import com.example.i18n.fmt
+import com.example.i18n.formatNativeDecimal
 
 /**
  * AddCareLogDialog provides a Material 3 dialog for recording agronomic maintenance events.
- *
- * Supported Actions:
- * - Water: Records irrigation volume (mL), runoff, and root zone moisture.
- * - Nutrients: Logs fertilizer brand/formula, dosage (mL/L or g/gal), pH level, and electrical conductivity (EC/PPM).
- * - Training: Tracks low-stress training (LST), topping, scrog weaving, and defoliation.
- * - Pruning: Records canopy cleanup, lollipop pruning, and senescence leaf removal.
- * - Pest Management: Logs IPM preventative foliar sprays or beneficial biological applications.
- * - Transplant: Records container up-potting events and substrate volume updates.
- * - Flush: Tracks pure RO/dechlorinated water clearing prior to harvest.
  */
 @Composable
 fun AddCareLogDialog(
@@ -58,11 +53,16 @@ fun AddCareLogDialog(
         notes: String
     ) -> Unit
 ) {
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
+
     var selectedAction by remember { mutableStateOf(CareActionType.WATER) }
     var waterAmountInput by remember { mutableStateOf("1000") }
-    var phInput by remember { mutableStateOf("6.4") }
+    var phInput by remember(activeLanguage) { mutableStateOf(formatNativeDecimal(6.4, 1, activeLanguage)) }
     var fertNameInput by remember { mutableStateOf("BioBizz Bloom") }
-    var fertDoseInput by remember { mutableStateOf("2.5 mL/L") }
+    var fertDoseInput by remember(activeLanguage, strings) {
+        mutableStateOf("${formatNativeDecimal(2.5, 1, activeLanguage)} ${strings.common.mlUnit}/${strings.common.litersUnit}")
+    }
     var ecPpmInput by remember { mutableStateOf("750") }
     var notesInput by remember { mutableStateOf("") }
 
@@ -71,7 +71,7 @@ fun AddCareLogDialog(
         shape = RoundedCornerShape(28.dp),
         title = {
             Text(
-                text = "Log Cultivation Care",
+                text = strings.tracker.logCultivationCareTitle,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -84,7 +84,7 @@ fun AddCareLogDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "CARE ACTION FOR $plantName",
+                    text = fmt(strings.tracker.careActionForFormat, plantName),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Bold
@@ -100,7 +100,13 @@ fun AddCareLogDialog(
                             selected = selectedAction == action,
                             onClick = { selectedAction = action },
                             shape = CircleShape,
-                            label = { Text(action.displayName, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
+                            label = {
+                                Text(
+                                    strings.careActionDisplayName(action),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -117,7 +123,13 @@ fun AddCareLogDialog(
                             selected = selectedAction == action,
                             onClick = { selectedAction = action },
                             shape = CircleShape,
-                            label = { Text(action.displayName, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
+                            label = {
+                                Text(
+                                    strings.careActionDisplayName(action),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -131,7 +143,7 @@ fun AddCareLogDialog(
                         OutlinedTextField(
                             value = waterAmountInput,
                             onValueChange = { waterAmountInput = it },
-                            label = { Text("Water Volume (mL)") },
+                            label = { Text(strings.tracker.waterVolumeLabel) },
                             singleLine = true,
                             shape = RoundedCornerShape(20.dp),
                             modifier = Modifier
@@ -141,7 +153,7 @@ fun AddCareLogDialog(
                         OutlinedTextField(
                             value = phInput,
                             onValueChange = { phInput = it },
-                            label = { Text("Water pH (e.g., 6.2 - 6.8)") },
+                            label = { Text(strings.tracker.waterPhLabel) },
                             singleLine = true,
                             shape = RoundedCornerShape(20.dp),
                             modifier = Modifier
@@ -153,7 +165,7 @@ fun AddCareLogDialog(
                         OutlinedTextField(
                             value = fertNameInput,
                             onValueChange = { fertNameInput = it },
-                            label = { Text("Fertilizer / Nutrient Formula") },
+                            label = { Text(strings.tracker.fertilizerFormulaLabel) },
                             singleLine = true,
                             shape = RoundedCornerShape(20.dp),
                             modifier = Modifier
@@ -163,7 +175,7 @@ fun AddCareLogDialog(
                         OutlinedTextField(
                             value = fertDoseInput,
                             onValueChange = { fertDoseInput = it },
-                            label = { Text("Dosage (e.g. 2mL / Liter)") },
+                            label = { Text(strings.tracker.dosageLabel) },
                             singleLine = true,
                             shape = RoundedCornerShape(20.dp),
                             modifier = Modifier
@@ -173,7 +185,7 @@ fun AddCareLogDialog(
                         OutlinedTextField(
                             value = ecPpmInput,
                             onValueChange = { ecPpmInput = it },
-                            label = { Text("EC / PPM (optional)") },
+                            label = { Text(strings.tracker.ecPpmLabel) },
                             singleLine = true,
                             shape = RoundedCornerShape(20.dp),
                             modifier = Modifier
@@ -187,7 +199,7 @@ fun AddCareLogDialog(
                 OutlinedTextField(
                     value = notesInput,
                     onValueChange = { notesInput = it },
-                    label = { Text("Observation Notes") },
+                    label = { Text(strings.tracker.observationNotesLabel) },
                     minLines = 2,
                     shape = RoundedCornerShape(20.dp),
                     modifier = Modifier
@@ -199,9 +211,9 @@ fun AddCareLogDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val water = waterAmountInput.toIntOrNull()
-                    val ph = phInput.toDoubleOrNull()
-                    val ec = ecPpmInput.toIntOrNull()
+                    val water = waterAmountInput.trim().toIntOrNull()
+                    val ph = phInput.trim().replace(',', '.').toDoubleOrNull()
+                    val ec = ecPpmInput.trim().toIntOrNull()
                     onSave(
                         selectedAction,
                         if (selectedAction == CareActionType.WATER) water else null,
@@ -218,7 +230,7 @@ fun AddCareLogDialog(
                 shape = CircleShape,
                 modifier = Modifier.testTag("btn_save_care_log")
             ) {
-                Text("Save Log", fontWeight = FontWeight.Bold)
+                Text(strings.tracker.saveLog, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
@@ -226,7 +238,7 @@ fun AddCareLogDialog(
                 onClick = onDismiss,
                 shape = CircleShape
             ) {
-                Text("Cancel")
+                Text(strings.common.cancel)
             }
         }
     )

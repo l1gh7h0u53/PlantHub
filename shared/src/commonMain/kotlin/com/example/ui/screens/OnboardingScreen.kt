@@ -47,6 +47,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,101 +59,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.i18n.LocalAppLanguage
+import com.example.i18n.LocalAppStrings
+import com.example.i18n.LocalizedOnboardingStep
+import com.example.i18n.fmt
+import com.example.i18n.formatNativeInt
 import kotlinx.coroutines.launch
-
-/**
- * Structured tour step combining everyday bullet cards with clean technical specifications.
- */
-data class OnboardingStep(
-    val title: String,
-    val subtitle: String,
-    val categoryLabel: String,
-    val friendlyIntro: String,
-    val friendlyBullets: List<String>,
-    val technicalIntro: String,
-    val technicalSpecs: List<String>,
-    val heroIcon: ImageVector,
-    val secondaryIcon: ImageVector
-)
-
-private val OnboardingSteps = listOf(
-    OnboardingStep(
-        title = "Light & Dark Timers",
-        subtitle = "Keep day and night grow schedules right on track",
-        categoryLabel = "Lighting & Timers",
-        friendlyIntro = "Give your plants the exact light and rest hours they need without doing math in your head.",
-        friendlyBullets = listOf(
-            "Pick common schedules like 18/6 (Veg), 12/12 (Flower), or 20/4 (Autoflower).",
-            "Check at a glance whether lights are ON or OFF with a live countdown.",
-            "Timers pause safely after each full cycle until you are ready to start the next day."
-        ),
-        technicalIntro = "Continuously computes live photoperiod phase transitions against the device system clock with zero background drift.",
-        technicalSpecs = listOf(
-            "24-hour modulo clock state machine synced every second",
-            "Epoch-shifted pause & resume preserves exact remaining seconds",
-            "Cycles enter maintenance lockout upon dark-phase completion"
-        ),
-        heroIcon = Icons.Filled.WbSunny,
-        secondaryIcon = Icons.Filled.NightsStay
-    ),
-    OnboardingStep(
-        title = "Care Activity Ledger",
-        subtitle = "Record waterings, feeding, and plant training in seconds",
-        categoryLabel = "Care & Heatmaps",
-        friendlyIntro = "Stay consistent by logging every watering, foliar mist, nutrient feed, or prune.",
-        friendlyBullets = listOf(
-            "Log common care tasks quickly from the plant card or Tracker bar.",
-            "Watch your care streaks grow on a clean daily activity heatmap.",
-            "Track optional details like water volume, pH balance, and notes."
-        ),
-        technicalIntro = "Structured SQLite Room KMP ledger indexes every care commit for instant daily filtering and heatmap intensity levels.",
-        technicalSpecs = listOf(
-            "16-week, monthly, and yearly contribution matrix calculation",
-            "Indexed timestamp queries for 48-hour root dry-back alerts",
-            "Plain-text cultivation report export with full care history"
-        ),
-        heroIcon = Icons.Filled.Eco,
-        secondaryIcon = Icons.Filled.Speed
-    ),
-    OnboardingStep(
-        title = "Milestone Photo Vault",
-        subtitle = "Follow visual growth week after week in private storage",
-        categoryLabel = "Photo Vault",
-        friendlyIntro = "Save progress photos in a private vault kept separate from your phone's main photo gallery.",
-        friendlyBullets = listOf(
-            "Capture fresh canopy photos or import existing shots into private storage.",
-            "Record plant height and quick notes for each visual checkpoint.",
-            "Compare growth over 7-day milestones with elapsed-day charts."
-        ),
-        technicalIntro = "Sandboxed image persistence isolates full-resolution captures inside app-private directories linked via cascade foreign keys.",
-        technicalSpecs = listOf(
-            "Week 1 daily view transitions into clean 7-day milestone intervals",
-            "Zero-permission Photo Picker & private Camera FileProvider",
-            "Interactive canvas spline plotting elapsed days per checkpoint"
-        ),
-        heroIcon = Icons.Filled.CameraAlt,
-        secondaryIcon = Icons.Filled.DateRange
-    ),
-    OnboardingStep(
-        title = "Private Offline Backups",
-        subtitle = "100% on-device storage with portable ZIP and CSV tools",
-        categoryLabel = "Offline Backups",
-        friendlyIntro = "Your garden belongs to you. Everything stays on your device with no accounts or cloud sync.",
-        friendlyBullets = listOf(
-            "Back up plants, care logs, and full-res photos in one ZIP bundle.",
-            "Export or import spreadsheet-friendly CSV and JSON ledgers anytime.",
-            "Keep full privacy with zero logins, analytics, or network calls."
-        ),
-        technicalIntro = "Room KMP database engine powered by bundled SQLite ensures portable, multi-table backup and restore across devices.",
-        technicalSpecs = listOf(
-            "ZIP archiver bundles SQLite tables alongside raw photo binaries",
-            "Schema-normalized CSV parser with safe cultivar ID remapping",
-            "Shared KMP core compiles natively across Android, Desktop & iOS"
-        ),
-        heroIcon = Icons.Filled.FolderZip,
-        secondaryIcon = Icons.Filled.Lightbulb
-    )
-)
 
 /**
  * Multiplatform Material 3 Expressive Feature & Functions Tour.
@@ -165,9 +77,20 @@ fun OnboardingScreen(
     onComplete: (openAddPlant: Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val pagerState = rememberPagerState(pageCount = { OnboardingSteps.size })
+    val activeLanguage = LocalAppLanguage.current
+    val strings = LocalAppStrings.current
+    val steps = strings.tour.steps
+    val pagerState = rememberPagerState(pageCount = { steps.size })
     val coroutineScope = rememberCoroutineScope()
-    val isLastPage = pagerState.currentPage == OnboardingSteps.size - 1
+    val isLastPage = pagerState.currentPage == steps.size - 1
+    val stepIcons = remember {
+        listOf(
+            Icons.Filled.WbSunny to Icons.Filled.NightsStay,
+            Icons.Filled.Eco to Icons.Filled.Speed,
+            Icons.Filled.CameraAlt to Icons.Filled.DateRange,
+            Icons.Filled.FolderZip to Icons.Filled.Lightbulb
+        )
+    }
 
     Box(
         modifier = modifier
@@ -212,7 +135,7 @@ fun OnboardingScreen(
                         }
                     }
                     Text(
-                        text = "PlantHub Feature Tour",
+                        text = strings.tour.headerTitle,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground,
@@ -226,7 +149,7 @@ fun OnboardingScreen(
                     modifier = Modifier.testTag("btn_skip_onboarding")
                 ) {
                     Text(
-                        text = "Skip Tour",
+                        text = strings.tour.skipTour,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -243,7 +166,16 @@ fun OnboardingScreen(
                     .weight(1f)
                     .fillMaxWidth()
             ) { page ->
-                OnboardingStepContent(step = OnboardingSteps[page])
+                val (heroIcon, secondaryIcon) = stepIcons.getOrElse(page) {
+                    Icons.Filled.Spa to Icons.Filled.Lightbulb
+                }
+                OnboardingStepContent(
+                    step = steps[page],
+                    heroIcon = heroIcon,
+                    secondaryIcon = secondaryIcon,
+                    simpleGuideLabel = strings.tour.simpleGuide,
+                    technicalDetailsLabel = strings.tour.technicalDetails
+                )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -259,7 +191,7 @@ fun OnboardingScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    repeat(OnboardingSteps.size) { index ->
+                    repeat(steps.size) { index ->
                         val isSelected = pagerState.currentPage == index
                         Box(
                             modifier = Modifier
@@ -289,7 +221,7 @@ fun OnboardingScreen(
                                 .testTag("btn_onboarding_clean_garden")
                         ) {
                             Text(
-                                text = "Clean Garden",
+                                text = strings.tour.cleanGarden,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -309,7 +241,7 @@ fun OnboardingScreen(
                                 .testTag("btn_onboarding_add_first")
                         ) {
                             Text(
-                                text = "Add First Plant",
+                                text = strings.tour.addFirstPlant,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -329,7 +261,11 @@ fun OnboardingScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Step ${pagerState.currentPage + 1} of ${OnboardingSteps.size}",
+                            text = fmt(
+                                strings.tour.stepProgressFormat,
+                                formatNativeInt((pagerState.currentPage + 1).toLong(), activeLanguage),
+                                formatNativeInt(steps.size.toLong(), activeLanguage)
+                            ),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -353,7 +289,7 @@ fun OnboardingScreen(
                                 .heightIn(min = 48.dp)
                                 .testTag("btn_next_onboarding")
                         ) {
-                            Text("Next Feature", fontWeight = FontWeight.Bold)
+                            Text(strings.tour.nextFeature, fontWeight = FontWeight.Bold)
                             Spacer(modifier = Modifier.width(6.dp))
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -370,7 +306,11 @@ fun OnboardingScreen(
 
 @Composable
 private fun OnboardingStepContent(
-    step: OnboardingStep,
+    step: LocalizedOnboardingStep,
+    heroIcon: ImageVector,
+    secondaryIcon: ImageVector,
+    simpleGuideLabel: String,
+    technicalDetailsLabel: String,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -401,7 +341,7 @@ private fun OnboardingStepContent(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = step.heroIcon,
+                                imageVector = heroIcon,
                                 contentDescription = step.title,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(36.dp)
@@ -421,7 +361,7 @@ private fun OnboardingStepContent(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = step.secondaryIcon,
+                        imageVector = secondaryIcon,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onTertiaryContainer,
                         modifier = Modifier.size(18.dp)
@@ -502,7 +442,7 @@ private fun OnboardingStepContent(
                         }
                     }
                     Text(
-                        text = "Simple Guide",
+                        text = simpleGuideLabel,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -561,7 +501,7 @@ private fun OnboardingStepContent(
                         }
                     }
                     Text(
-                        text = "Technical Details",
+                        text = technicalDetailsLabel,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,

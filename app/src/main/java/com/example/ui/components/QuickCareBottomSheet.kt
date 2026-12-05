@@ -40,6 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.Plant
+import com.example.i18n.LocalAppStrings
+import com.example.i18n.fmt
 import com.example.ui.theme.LocalAccessibilitySuite
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,6 +56,7 @@ fun QuickCareBottomSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val a11y = LocalAccessibilitySuite.current
+    val strings = LocalAppStrings.current
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -76,13 +79,13 @@ fun QuickCareBottomSheet(
             ) {
                 Column {
                     Text(
-                        text = "Cultivation Care Options",
+                        text = strings.tracker.careOptionsTitle,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Quick actions for ${plant.name}",
+                        text = fmt(strings.tracker.careOptionsSubtitleFormat, plant.name),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -91,7 +94,7 @@ fun QuickCareBottomSheet(
                 IconButton(onClick = onDismiss) {
                     Icon(
                         imageVector = Icons.Filled.Close,
-                        contentDescription = "Close",
+                        contentDescription = strings.common.close,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -110,8 +113,8 @@ fun QuickCareBottomSheet(
                         icon = Icons.Filled.WaterDrop,
                         iconTint = a11y.waterAccent,
                         iconBg = a11y.waterBg,
-                        title = "Water +250mL",
-                        subtitle = "Light soil moisture",
+                        title = strings.tracker.water250Title,
+                        subtitle = strings.tracker.water250Subtitle,
                         onClick = {
                             onWaterClick(250)
                             onDismiss()
@@ -123,8 +126,8 @@ fun QuickCareBottomSheet(
                         icon = Icons.Filled.WaterDrop,
                         iconTint = a11y.waterAccent,
                         iconBg = a11y.waterBg,
-                        title = "Water +500mL",
-                        subtitle = "Full root drench",
+                        title = strings.tracker.water500Title,
+                        subtitle = strings.tracker.water500Subtitle,
                         onClick = {
                             onWaterClick(500)
                             onDismiss()
@@ -142,8 +145,8 @@ fun QuickCareBottomSheet(
                         icon = Icons.Filled.Waves,
                         iconTint = a11y.mistAccent,
                         iconBg = a11y.mistBg,
-                        title = "Foliar Mist",
-                        subtitle = "Canopy spraying",
+                        title = strings.tracker.foliarMist,
+                        subtitle = strings.tracker.mistSubtitle,
                         onClick = {
                             onMistClick()
                             onDismiss()
@@ -155,8 +158,8 @@ fun QuickCareBottomSheet(
                         icon = Icons.Filled.Science,
                         iconTint = a11y.fertilizeAccent,
                         iconBg = a11y.fertilizeBg,
-                        title = "Feed NPK",
-                        subtitle = "Standard nutrients",
+                        title = strings.tracker.feedNpk,
+                        subtitle = strings.tracker.feedSubtitle,
                         onClick = {
                             onFertilizeClick()
                             onDismiss()
@@ -200,14 +203,14 @@ fun QuickCareBottomSheet(
 
                         Column {
                             Text(
-                                text = "Detailed Care Log Entry",
+                                text = strings.tracker.detailedCareTitle,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
-                                text = "Custom pH levels, nutrient formulas, EC/PPM, and notes",
+                                text = strings.tracker.detailedCareSubtitle,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)

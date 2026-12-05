@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.i18n.LocalAppStrings
 import com.example.ui.theme.LocalAccessibilitySuite
 import com.example.ui.viewmodel.NavTab
 
@@ -153,6 +154,8 @@ private fun FloatingNavItem(
     }
 
     val a11y = LocalAccessibilitySuite.current
+    val strings = LocalAppStrings.current
+    val tabTitle = strings.navTabTitle(tab)
 
     Column(
         modifier = Modifier
@@ -165,7 +168,7 @@ private fun FloatingNavItem(
             .semantics(mergeDescendants = true) {
                 role = Role.Tab
                 selected = isSelected
-                stateDescription = if (isSelected) "Selected" else "Not selected"
+                stateDescription = if (isSelected) strings.common.selected else strings.common.notSelected
             }
             .padding(horizontal = 8.dp, vertical = 4.dp)
             .testTag("nav_item_${tab.name.lowercase()}"),
@@ -189,13 +192,13 @@ private fun FloatingNavItem(
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = tab.title,
+                contentDescription = tabTitle,
                 tint = animatedContentColor,
                 modifier = Modifier.size(20.dp)
             )
         }
         Text(
-            text = tab.title,
+            text = tabTitle,
             style = MaterialTheme.typography.labelSmall.copy(
                 fontSize = 11.sp,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium

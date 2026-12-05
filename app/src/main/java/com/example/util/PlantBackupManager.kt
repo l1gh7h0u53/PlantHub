@@ -11,6 +11,7 @@ import com.example.data.model.PhotoEntry
 import com.example.data.model.Plant
 import com.example.data.model.ReminderSetting
 import com.example.data.repository.PlantRepository
+import com.example.i18n.fmt
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedInputStream
@@ -596,16 +597,17 @@ object PlantBackupManager {
      * Returns a clean, user-friendly display name for a DocumentTree URI.
      */
     fun getFolderDisplayName(context: Context, treeUri: Uri): String {
+        val (_, s) = AndroidLocaleStore.resolve(context)
         return try {
             val docId = DocumentsContract.getTreeDocumentId(treeUri)
             if (docId.contains(":")) {
                 val path = docId.substringAfter(":")
-                if (path.isNotBlank()) path else "Root Storage"
+                if (path.isNotBlank()) path else s.backupErrors.rootStorage
             } else {
                 docId
             }
         } catch (_: Exception) {
-            "Selected Folder"
+            s.backupErrors.selectedFolder
         }
     }
 
@@ -655,6 +657,7 @@ object PlantBackupManager {
      * Inspects a ZIP backup archive, extracts database metadata, and counts bundled photos.
      */
     fun parseImportZip(context: Context, uri: Uri, fileName: String): Pair<ImportPreviewData?, String?> {
+        val (_, s) = AndroidLocaleStore.resolve(context)
         return try {
             var jsonString: String? = null
             var imageCount = 0
@@ -690,10 +693,10 @@ object PlantBackupManager {
                         entry = zipIn.nextEntry
                     }
                 }
-            } ?: return Pair(null, "Could not open selected ZIP file stream.")
+            } ?: return Pair(null, s.backupErrors.zipOpenFailed)
 
             if (jsonString == null || jsonString!!.isBlank()) {
-                return Pair(null, "The selected ZIP archive does not contain a database.json cultivation ledger.")
+                return Pair(null, s.backupErrors.zipMissingDatabaseJson)
             }
 
             val parsed = parseJsonBackup(jsonString!!, fileName)
@@ -705,7 +708,7 @@ object PlantBackupManager {
             Pair(preview, null)
         } catch (e: Exception) {
             Log.e(TAG, "Error inspecting ZIP archive: ${e.message}", e)
-            Pair(null, "Invalid ZIP archive: ${e.localizedMessage ?: "Could not read bundle"}")
+            Pair(null, fmt(s.backupErrors.invalidZipFormat, e.localizedMessage ?: s.backupErrors.zipOpenFailed))
         }
     }
 
@@ -713,6 +716,7 @@ object PlantBackupManager {
      * Opens and parses a selected file URI into ImportPreviewData.
      */
     fun parseImportFile(context: Context, uri: Uri, isJson: Boolean): Pair<ImportPreviewData?, String?> {
+        val (_, s) = AndroidLocaleStore.resolve(context)
         return try {
             val fileName = getFileDisplayName(context, uri)
 
@@ -724,10 +728,10 @@ object PlantBackupManager {
 
             val content = context.contentResolver.openInputStream(uri)?.use { stream ->
                 stream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
-            } ?: return Pair(null, "Could not open selected file stream.")
+            } ?: return Pair(null, s.backupErrors.fileOpenFailed)
 
             if (content.isBlank()) {
-                return Pair(null, "The selected file is empty.")
+                return Pair(null, s.backupErrors.fileEmpty)
             }
 
             val data = if (isJson) {
@@ -737,13 +741,13 @@ object PlantBackupManager {
             }.copy(sourceUri = uri)
 
             if (data.plants.isEmpty() && data.logs.isEmpty() && data.photos.isEmpty() && data.reminders.isEmpty()) {
-                Pair(null, "No valid plant, care ledger, or photo records were found in this file.")
+                Pair(null, s.backupErrors.noValidRecords)
             } else {
                 Pair(data, null)
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error parsing import file: ${e.message}", e)
-            Pair(null, "Parse failed: ${e.localizedMessage ?: "Invalid file structure"}")
+            Pair(null, fmt(s.backupErrors.parseFailedFormat, e.localizedMessage ?: s.backupErrors.fileOpenFailed))
         }
     }
 

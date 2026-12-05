@@ -64,6 +64,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.model.CareActionType
 import com.example.data.model.CareLog
 import com.example.data.model.Plant
+import com.example.i18n.LocalAppLanguage
+import com.example.i18n.LocalAppStrings
+import com.example.i18n.fmt
+import com.example.i18n.formatNativeDateTime
+import com.example.i18n.formatNativeDecimal
+import com.example.i18n.formatNativeInt
 import com.example.ui.components.AddCareLogDialog
 import com.example.ui.components.EmergencyEditWarningDialog
 import com.example.ui.components.EmergencyPlantEditDialog
@@ -73,9 +79,6 @@ import com.example.ui.components.QuickCareBar
 import com.example.ui.components.QuickCareBottomSheet
 import com.example.ui.theme.LocalAccessibilitySuite
 import com.example.ui.viewmodel.PlantViewModel
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun PlantDetailScreen(
@@ -87,6 +90,8 @@ fun PlantDetailScreen(
     val plantLogs by viewModel.selectedPlantLogs.collectAsStateWithLifecycle()
     val heatmapData by viewModel.selectedPlantHeatmapData.collectAsStateWithLifecycle()
     val viewMode by viewModel.heatmapViewMode.collectAsStateWithLifecycle()
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
 
     var showCustomLogDialog by remember { mutableStateOf(false) }
     var showCareSheet by remember { mutableStateOf(false) }
@@ -122,13 +127,13 @@ fun PlantDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = "No cultivar selected",
+                    text = strings.tracker.noCultivarSelected,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Add or open a cultivar in Plants to track light cycles and care history.",
+                    text = strings.tracker.noCultivarHint,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -225,7 +230,7 @@ fun PlantDetailScreen(
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "${selectedPlant.strain} • Day $daysInGrow • ${selectedPlant.stage.label}",
+                                    text = "${selectedPlant.strain} • ${fmt(strings.common.dayTitleFormat, formatNativeInt(daysInGrow, activeLanguage))} • ${strings.stageLabel(selectedPlant.stage)}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -251,7 +256,7 @@ fun PlantDetailScreen(
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             imageVector = Icons.Filled.Edit,
-                                            contentDescription = "Edit plant",
+                                            contentDescription = strings.tracker.editPlantDesc,
                                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -274,7 +279,7 @@ fun PlantDetailScreen(
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             imageVector = Icons.Filled.Delete,
-                                            contentDescription = "Delete plant",
+                                            contentDescription = strings.tracker.deletePlantDesc,
                                             tint = MaterialTheme.colorScheme.error,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -292,15 +297,25 @@ fun PlantDetailScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        SpecPill(label = "Medium", value = selectedPlant.medium)
-                        SpecPill(label = "Pot Size", value = "${selectedPlant.potSizeLiters} L")
-                        SpecPill(label = "Photoperiod", value = "${selectedPlant.lightOnHours}h / ${selectedPlant.lightOffHours}h")
+                        SpecPill(label = strings.tracker.mediumLabel, value = selectedPlant.medium)
+                        SpecPill(
+                            label = strings.tracker.potSizeLabel,
+                            value = "${formatNativeDecimal(selectedPlant.potSizeLiters, 1, activeLanguage)} ${strings.common.litersUnit}"
+                        )
+                        SpecPill(
+                            label = strings.tracker.photoperiodLabel,
+                            value = fmt(
+                                strings.home.hoursOnOffFormat,
+                                formatNativeInt(selectedPlant.lightOnHours.toLong(), activeLanguage),
+                                formatNativeInt(selectedPlant.lightOffHours.toLong(), activeLanguage)
+                            )
+                        )
                     }
 
                     if (selectedPlant.notes.isNotBlank()) {
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            text = "Notes: ${selectedPlant.notes}",
+                            text = fmt(strings.tracker.notesPrefix, selectedPlant.notes),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -326,14 +341,14 @@ fun PlantDetailScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "CARE LOGS & ACTIONS",
+                        text = strings.tracker.careLogsActionsHeader,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         letterSpacing = 1.sp
                     )
 
                     TextButton(onClick = { showCareSheet = true }) {
-                        Text("All Care Options", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text(strings.tracker.allCareOptions, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
                 }
                 Spacer(modifier = Modifier.height(4.dp))
@@ -352,7 +367,7 @@ fun PlantDetailScreen(
                 gridData = heatmapData,
                 currentViewMode = viewMode,
                 onViewModeChange = { viewModel.setHeatmapViewMode(it) },
-                title = "${selectedPlant.name} Activity Matrix",
+                title = fmt(strings.tracker.activityMatrixTitleFormat, selectedPlant.name),
                 isCollapsible = false
             )
         }
@@ -366,13 +381,17 @@ fun PlantDetailScreen(
             ) {
                 Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                     Text(
-                        text = if (showOnlyToday) "Today's Care Actions (${todayLogs.size})" else "Care Timeline (${plantLogs.size})",
+                        text = if (showOnlyToday) {
+                            fmt(strings.tracker.todaysCareActionsFormat, formatNativeInt(todayLogs.size.toLong(), activeLanguage))
+                        } else {
+                            fmt(strings.tracker.careTimelineFormat, formatNativeInt(plantLogs.size.toLong(), activeLanguage))
+                        },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = if (showOnlyToday) "Logged today • Historical ledger in activity matrix" else "Full historical care ledger",
+                        text = if (showOnlyToday) strings.tracker.todaySubtitle else strings.tracker.allHistorySubtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -383,7 +402,7 @@ fun PlantDetailScreen(
                     onClick = { viewModel.setTimelineShowOnlyToday(!showOnlyToday) },
                     label = {
                         Text(
-                            text = if (showOnlyToday) "Today Only" else "All History",
+                            text = if (showOnlyToday) strings.tracker.todayOnlyChip else strings.tracker.allHistoryChip,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -412,17 +431,14 @@ fun PlantDetailScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = if (showOnlyToday) "No care activities logged today yet." else "No care logs recorded yet.",
+                            text = if (showOnlyToday) strings.tracker.noCareToday else strings.tracker.noCareYet,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = if (showOnlyToday)
-                                "Use the Quick Care bar above to commit water, foliar mist, or feeding for today. Past logs remain preserved in the Activity Matrix."
-                            else
-                                "Use the action buttons above to commit your first care event.",
+                            text = if (showOnlyToday) strings.tracker.noCareTodayHint else strings.tracker.noCareYetHint,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -474,8 +490,8 @@ fun PlantDetailScreen(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete ${selectedPlant.name}?") },
-            text = { Text("This will permanently delete this plant along with its care history and photo checkpoints.") },
+            title = { Text(fmt(strings.tracker.deleteConfirmTitleFormat, selectedPlant.name)) },
+            text = { Text(strings.tracker.deleteConfirmBody) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -484,12 +500,12 @@ fun PlantDetailScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(strings.common.delete)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("Cancel")
+                    Text(strings.common.cancel)
                 }
             }
         )
@@ -566,16 +582,14 @@ private fun LivePhotoperiodSection(
     )
 }
 
-private val careTimelineDateFormat = object : ThreadLocal<SimpleDateFormat>() {
-    override fun initialValue(): SimpleDateFormat = SimpleDateFormat("MMM d, h:mm a", Locale.US)
-}
-
 @Composable
 private fun ExpressiveCareTimelineItem(log: CareLog) {
-    val formattedDate = remember(log.timestamp) {
-        val fmt = careTimelineDateFormat.get() ?: SimpleDateFormat("MMM d, h:mm a", Locale.US)
-        fmt.format(Date(log.timestamp))
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
+    val formattedDate = remember(log.timestamp, activeLanguage) {
+        formatNativeDateTime(log.timestamp, activeLanguage)
     }
+    val actionName = strings.careActionDisplayName(log.actionType)
     val a11y = LocalAccessibilitySuite.current
 
     val (icon, iconTint, iconBg) = when (log.actionType) {
@@ -612,10 +626,18 @@ private fun ExpressiveCareTimelineItem(log: CareLog) {
     }
 
     val detailText = buildString {
-        if (log.waterAmountMl != null) append("${log.waterAmountMl} mL  ")
-        if (log.phLevel != null) append("pH: ${log.phLevel}  ")
-        if (log.fertilizerName != null) append("${log.fertilizerName} (${log.fertilizerDose ?: "Standard"})  ")
-        if (log.ecPpm != null) append("EC: ${log.ecPpm}ppm  ")
+        if (log.waterAmountMl != null) {
+            append("${formatNativeInt(log.waterAmountMl!!.toLong(), activeLanguage)} ${strings.common.mlUnit}  ")
+        }
+        if (log.phLevel != null) {
+            append("${fmt(strings.tracker.careItemPhFormat, formatNativeDecimal(log.phLevel!!, 1, activeLanguage))}  ")
+        }
+        if (log.fertilizerName != null) {
+            append("${log.fertilizerName} (${log.fertilizerDose ?: strings.common.standardDose})  ")
+        }
+        if (log.ecPpm != null) {
+            append("${fmt(strings.tracker.careItemEcFormat, formatNativeInt(log.ecPpm!!.toLong(), activeLanguage))}  ")
+        }
         if (log.notes.isNotBlank()) append(log.notes)
     }
 
@@ -627,7 +649,7 @@ private fun ExpressiveCareTimelineItem(log: CareLog) {
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {
                 contentDescription = buildString {
-                    append("${log.actionType.displayName} logged on $formattedDate")
+                    append(fmt(strings.tracker.careItemTalkBackFormat, actionName, formattedDate))
                     if (detailText.isNotBlank()) append(". $detailText")
                 }
             }
@@ -667,7 +689,7 @@ private fun ExpressiveCareTimelineItem(log: CareLog) {
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
-                        text = log.actionType.displayName,
+                        text = actionName,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
