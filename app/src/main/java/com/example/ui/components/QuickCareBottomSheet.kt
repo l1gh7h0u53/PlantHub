@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.ui.components
 
 import androidx.compose.foundation.clickable
@@ -44,6 +48,10 @@ import com.example.i18n.LocalAppStrings
 import com.example.i18n.fmt
 import com.example.ui.theme.LocalAccessibilitySuite
 
+/**
+ * One-tap ModalBottomSheet offering quick watering, misting, and feeding shortcuts alongside
+ * the full custom log modal — because typing out "250 mL" by hand gets old after week two.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuickCareBottomSheet(
@@ -223,6 +231,7 @@ fun QuickCareBottomSheet(
     }
 }
 
+/** Reusable tactile quick-action tile inside [QuickCareBottomSheet] with A11y-safe borders. */
 @Composable
 private fun CareTile(
     icon: ImageVector,

@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n
 
 import com.example.data.model.CareActionType
@@ -6,7 +11,9 @@ import com.example.ui.viewmodel.NavTab
 
 /**
  * Pure Kotlin Multiplatform positional placeholder formatter.
- * Replaces `%1$s`..`%9$s` and sequential `%s` markers without JVM-only `String.format`.
+ *
+ * Replaces `%1$s`..`%9$s` and sequential `%s` markers without relying on JVM-only `String.format`,
+ * because iOS and Desktop targets still treat `java.lang.String.format` like a foreign concept.
  */
 fun fmt(template: String, vararg args: Any?): String {
     var result = template
@@ -661,10 +668,43 @@ data class SharedHostStrings(
     val strainStageFormat: String
 )
 
+data class SecurityStrings(
+    val settingsTitle: String,
+    val settingsSubtitle: String,
+    val appLockTitle: String,
+    val appLockSubtitle: String,
+    val vaultLockTitle: String,
+    val vaultLockSubtitle: String,
+    val lockNowBtn: String,
+    val lockVaultDesc: String,
+    val enrollRequiredTitle: String,
+    val enrollRequiredBody: String,
+    val openDeviceSecurityBtn: String,
+    val hardwareUnavailableMessage: String,
+    val promptAppTitle: String,
+    val promptAppSubtitle: String,
+    val promptVaultTitle: String,
+    val promptVaultSubtitle: String,
+    val promptVerifyTitle: String,
+    val promptVerifySubtitle: String,
+    val promptNegativeCancel: String,
+    val lockScreenAppTitle: String,
+    val lockScreenAppBody: String,
+    val lockScreenVaultTitle: String,
+    val lockScreenVaultBody: String,
+    val unlockWithBiometricsBtn: String,
+    val authCancelledMessage: String,
+    val authFailedFormat: String,
+    val protectedBadge: String,
+    val screenPrivacyBadge: String
+)
+
 /**
  * Complete multiplatform localization bundle for a single [AppLanguage].
- * Every UI surface, notification, chip, tour, privacy disclosure, backup error, export,
- * TalkBack description, and 12-version historical changelog is parameterized here.
+ *
+ * Every UI surface, notification, chip, onboarding tour, privacy disclosure, backup error, export,
+ * TalkBack description, and 12-version historical changelog lives inside this giant constructor so
+ * adding one string requires updating 28 files—a bold commitment to compile-time guilt.
  */
 data class AppStrings(
     val language: AppLanguage,
@@ -683,15 +723,18 @@ data class AppStrings(
     val backupErrors: BackupErrorStrings,
     val changelog: ChangelogStrings,
     val sharedHost: SharedHostStrings,
+    val security: SecurityStrings,
     /**
      * Localized display name (NO flag emojis) for every supported [AppLanguage],
      * written in [language] so the language picker sorts cleanly under active collation.
      */
     val languageNames: Map<AppLanguage, String>
 ) {
+    /** Looks up the localized name of [target] in the active UI language, falling back to BCP-47 if missing. */
     fun languageName(target: AppLanguage): String =
         languageNames[target] ?: target.bcp47Tag
 
+    /** Maps a top-level [NavTab] to its bottom-bar label. */
     fun navTabTitle(tab: NavTab): String = when (tab) {
         NavTab.HOME -> nav.plants
         NavTab.DETAIL -> nav.tracker
@@ -699,6 +742,7 @@ data class AppStrings(
         NavTab.SETTINGS -> nav.settings
     }
 
+    /** Resolves the human-readable localized label for a botanical [GrowthStage]. */
     fun stageLabel(stage: GrowthStage): String = when (stage) {
         GrowthStage.GERMINATION -> domain.stageGermination
         GrowthStage.SEEDLING -> domain.stageSeedling
@@ -710,6 +754,7 @@ data class AppStrings(
         GrowthStage.HARVESTED -> domain.stageHarvested
     }
 
+    /** Resolves the full localized verb/noun for a [CareActionType] in dialogs and timelines. */
     fun careActionDisplayName(action: CareActionType): String = when (action) {
         CareActionType.WATER -> domain.careWater
         CareActionType.MIST -> domain.careMist
@@ -719,6 +764,7 @@ data class AppStrings(
         CareActionType.NOTE -> domain.careNote
     }
 
+    /** Short two-letter code for dense action badges where real estate is at a premium. */
     fun careActionShortCode(action: CareActionType): String = when (action) {
         CareActionType.WATER -> domain.careWaterShort
         CareActionType.MIST -> domain.careMistShort
@@ -728,6 +774,7 @@ data class AppStrings(
         CareActionType.NOTE -> domain.careNoteShort
     }
 
+    /** Translates a stored icon key into its localized botanical category name, defaulting to cannabis. */
     fun botanicalIconLabel(key: String): String = when (key.lowercase()) {
         "bonsai" -> domain.iconBonsai
         "cannabis" -> domain.iconCannabis
@@ -738,12 +785,14 @@ data class AppStrings(
         else -> domain.iconCannabis
     }
 
+    /** Computes the vault milestone badge label for [dayNumber] (Day 1 baseline, weekly marks, or generic). */
     fun milestoneTagForDay(dayNumber: Int): String = when {
         dayNumber == 1 -> vault.milestoneBaseline
         dayNumber % 7 == 0 -> fmt(vault.milestoneWeekFormat, dayNumber / 7)
         else -> vault.milestoneGeneric
     }
 
+    /** Maps a release's lifecycle [ReleaseBadgeKind] to its localized pill text. */
     fun releaseStatusLabel(kind: ReleaseBadgeKind): String = when (kind) {
         ReleaseBadgeKind.CURRENT -> changelog.statusCurrent
         ReleaseBadgeKind.STABLE -> changelog.statusStable

@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
@@ -56,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.i18n.LocalAppLanguage
 import com.example.i18n.LocalAppStrings
+import com.example.i18n.bidiIsolateAuto
 import com.example.i18n.fmt
 import com.example.i18n.formatNativeInt
 import com.example.ui.theme.LocalAccessibilitySuite
@@ -66,12 +71,11 @@ import com.example.util.HeatmapGridData
 
 /**
  * GitHub-inspired cultivation care contribution heatmap shared across Android, Desktop, and iOS.
+ * Because clearly nothing motivates watering tomatoes quite like chasing green squares.
  *
- * Automatically integrates the silent OS-synchronized [LocalAccessibilitySuite]:
- * - Resolves vision-safe heatmap swatch ramps (Protan/Deutan Cobalt-Cyan, Tritan Teal-Rose, Monochromacy).
- * - Renders geometric intensity markers ([HeatmapPatternGlyph]) inside active cells when Color
- *   Correction is enabled so activity density never depends solely on color perception.
- * - Enforces strengthened borders under OS High Contrast Text and provides TalkBack descriptions per cell.
+ * - Automatically synchronizes swatches and pattern glyphs with [LocalAccessibilitySuite].
+ * - Naturally flows oldest-to-newest along the active `LocalLayoutDirection` (left-to-right in LTR,
+ *   right-to-left in RTL) and scrolls to the newest week automatically via `scrollState.maxValue`.
  */
 @Composable
 fun GithubHeatmapGrid(
@@ -407,8 +411,12 @@ fun GithubHeatmapGrid(
                                     } else {
                                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                             day.careLogs.forEach { log ->
+                                                val actionText = bidiIsolateAuto(
+                                                    HeatmapCalculator.describeAction(log, strings = strings, language = activeLanguage),
+                                                    activeLanguage
+                                                )
                                                 Text(
-                                                    text = "• ${HeatmapCalculator.describeAction(log, strings = strings, language = activeLanguage)}",
+                                                    text = "• $actionText",
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     fontWeight = FontWeight.Medium
@@ -429,6 +437,9 @@ fun GithubHeatmapGrid(
 private val HeatmapCellShape = RoundedCornerShape(3.dp)
 private val HeatmapLegendCellShape = RoundedCornerShape(2.5.dp)
 
+/**
+ * Single clickable square in the contribution heatmap with an optional accessibility glyph.
+ */
 @Composable
 private fun HeatmapDayCell(
     dateKey: String,

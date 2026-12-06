@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.util
 
 import android.app.AlarmManager
@@ -17,14 +21,15 @@ import androidx.core.app.NotificationManagerCompat
 import com.example.MainActivity
 import com.example.R
 import com.example.data.model.LightCycleStatus
+import com.example.i18n.bidiIsolateAuto
+import com.example.i18n.bidiIsolateLtr
 import com.example.i18n.fmt
-import com.example.i18n.formatNativeClockHourMinute
 import com.example.i18n.formatNativeInt
-import com.example.i18n.formatNativeTime
 import com.example.receiver.LightCycleAlarmReceiver
 
 /**
- * NotificationHelper coordinates all local Android system notifications and exact alarms.
+ * Coordinates all local Android system notifications, Android 16 Promoted Ongoing status chips,
+ * and exact AlarmManager transitions — zero cloud push servers required.
  */
 object NotificationHelper {
     const val CHANNEL_ID = "planthub_care_alerts"
@@ -37,7 +42,7 @@ object NotificationHelper {
     const val EXTRA_SHORT_CRITICAL_TEXT = "android.shortCriticalText"
 
     /**
-     * Creates the high-importance notification channel for daily watering, misting, and nutrient reminders.
+     * Registers the high-importance channel used for watering, nutrient, and lights-off alerts.
      */
     fun createNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -57,6 +62,10 @@ object NotificationHelper {
         }
     }
 
+    /**
+     * Registers the low-importance channel for the persistent photoperiod ticker so updating it
+     * every minute doesn't buzz the user's pocket like an inbox fire.
+     */
     fun createLiveUpdateChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val (_, s) = AndroidLocaleStore.resolve(context)
@@ -79,6 +88,7 @@ object NotificationHelper {
         }
     }
 
+    /** Fires an immediate high-priority care notification when the user actually grants permission. */
     fun sendCareAlert(
         context: Context,
         notificationId: Int,
@@ -122,6 +132,7 @@ object NotificationHelper {
         NotificationManagerCompat.from(context).notify(notificationId, notification)
     }
 
+    /** Convenience wrapper for lights-off maintenance alerts without strain clutter. */
     fun sendLightsOffAlert(
         context: Context,
         notificationId: Int,
@@ -130,6 +141,7 @@ object NotificationHelper {
         sendLightMaintenanceAlert(context, notificationId, plantName, "")
     }
 
+    /** Nudges the grower that the 24h light cycle hit dark maintenance lockout and won't restart alone. */
     fun sendLightMaintenanceAlert(
         context: Context,
         notificationId: Int,
@@ -172,6 +184,7 @@ object NotificationHelper {
         NotificationManagerCompat.from(context).notify(notificationId, notification)
     }
 
+    /** Sends the 48-hour hydration reminder before dry potting mix turns into hydrophobic dust. */
     fun sendWateringReminder(
         context: Context,
         notificationId: Int,
@@ -214,6 +227,7 @@ object NotificationHelper {
         NotificationManagerCompat.from(context).notify(notificationId, notification)
     }
 
+    /** Ensures both localized notification channels exist after app restore or boot. */
     fun scheduleDailyCareAlerts(context: Context) {
         createNotificationChannel(context)
         createLiveUpdateChannel(context)
@@ -307,16 +321,16 @@ object NotificationHelper {
         // Live status chip displays the ticking countdown time next to the Sun/Moon icon
         val chipShortCriticalText = countdownRemainingText
 
-        // Compact notification shade card
-        val contentTitle = "$phaseTitle • $plantName"
+        // Compact notification shade card with Bidi isolation so cultivar names & times don't flip in RTL
+        val contentTitle = "$phaseTitle • ${bidiIsolateAuto(plantName, lang)}"
         val contentText = fmt(
             s.notifications.liveContentTextFormat,
-            countdownRemainingText,
+            bidiIsolateLtr(countdownRemainingText, lang),
             nextPhase,
-            status.nextSwitchTimeFormatted
+            bidiIsolateLtr(status.nextSwitchTimeFormatted, lang)
         )
         val progressPercent = (status.phaseProgressPercent.coerceIn(0f, 1f) * 100).toInt()
-        val contentSubText = "${formatNativeInt(progressPercent.toLong(), lang)}%"
+        val contentSubText = bidiIsolateLtr("${formatNativeInt(progressPercent.toLong(), lang)}%", lang)
 
         // Negative timer fix: only use chronometer countdown if the switch epoch is strictly in the future
         val hasFutureCountdown = status.isTimerRunning && targetSwitchEpoch > now
@@ -590,8 +604,7 @@ object NotificationHelper {
     }
 
     /**
-     * Cancels the active Light Cycle Live Update notification when the timer is paused,
-     * completed, or reset, and cancels background alarms.
+     * Dismisses the ongoing Live Update status chip and tears down its transition/sync alarms.
      */
     fun cancelLightCycleLiveUpdate(context: Context) {
         try {
@@ -599,41 +612,5 @@ object NotificationHelper {
             val manager = NotificationManagerCompat.from(context)
             manager.cancel(LIVE_UPDATE_NOTIFICATION_ID)
         } catch (_: Throwable) {}
-    }
-
-    /**
-     * Dispatches a test Live Update notification with the Status Bar Chip for verification.
-     */
-    fun triggerTestLiveUpdateAlert(
-        context: Context,
-        plantName: String? = null,
-        status: LightCycleStatus? = null,
-        plantId: Long = -1L
-    ) {
-        val (lang, s) = AndroidLocaleStore.resolve(context)
-        val testSwitchMillis = System.currentTimeMillis() + (6 * 3600 + 30 * 60) * 1000L
-        val effectiveStatus = status ?: LightCycleStatus(
-            isLightOn = true,
-            currentPhaseName = s.domain.phaseLightsOn,
-            hoursRemainingInPhase = 6,
-            minutesRemainingInPhase = 30,
-            secondsRemainingInPhase = 0,
-            phaseProgressPercent = 0.64f,
-            startTimeFormatted = formatNativeClockHourMinute(6, 0, lang),
-            nextSwitchTimeFormatted = formatNativeTime(testSwitchMillis, lang),
-            totalOnHours = 18,
-            totalOffHours = 6,
-            presetName = s.domain.preset18_6Chip,
-            isTimerRunning = true,
-            isWaitingToStart = false,
-            isPausedForMaintenance = false,
-            nextSwitchEpochMillis = testSwitchMillis
-        )
-        updateLightCycleLiveUpdate(
-            context = context,
-            status = effectiveStatus,
-            plantName = plantName ?: s.notifications.defaultPlantNameFallback,
-            plantId = plantId
-        )
     }
 }

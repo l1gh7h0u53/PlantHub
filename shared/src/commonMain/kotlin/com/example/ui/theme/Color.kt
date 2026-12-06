@@ -1,8 +1,13 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Brand Core Emerald & Plant Tones
+// Brand Core Emerald & Plant Tones — calibrated so green never looks like radioactive slime.
 val PlantGreenPrimaryLight = Color(0xFF196837)
 val PlantGreenOnPrimaryLight = Color(0xFFFFFFFF)
 val PlantGreenContainerLight = Color(0xFFA3F5B1)

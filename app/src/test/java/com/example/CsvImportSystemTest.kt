@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example
 
 import android.content.Context
@@ -19,6 +24,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+/**
+ * Torture-tests [PlantBackupManager]'s CSV importer against camelCase, snake_case, human-edited
+ * headers, and orphan tables missing their parent plant rows.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class CsvImportSystemTest {
@@ -41,6 +50,7 @@ class CsvImportSystemTest {
         database.close()
     }
 
+    /** Confirms lossless multi-table CSV parsing with standard internal camelCase column headers. */
     @Test
     fun `parseMultiTableCsv correctly ingests multi-table format with camelCase`() {
         val csv = """

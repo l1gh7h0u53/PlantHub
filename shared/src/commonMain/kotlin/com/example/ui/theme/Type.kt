@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.ui.theme
 
 import androidx.compose.material3.Typography
@@ -6,6 +11,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
+/**
+ * Baseline Material 3 type scale shared across all targets.
+ *
+ * Includes mild tracking offsets that look crisp in Latin scripts and get ruthlessly stripped by
+ * `toDirectionAwareTypography` whenever Arabic or Persian is active so cursive glyphs stay joined.
+ */
 val Typography = Typography(
     headlineLarge = TextStyle(
         fontFamily = FontFamily.Default,

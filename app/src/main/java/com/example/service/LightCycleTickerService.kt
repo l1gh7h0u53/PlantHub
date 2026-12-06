@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.service
 
 import android.app.Service
@@ -22,11 +26,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * Background and Foreground Ticker Service for the Photoperiod Light Cycle.
- *
- * Runs continuously while an active light timer is ticking so that the
- * Android 16 Promoted Live Update notification and Status Bar Chip
- * never freeze or hang on the last caught time when the app is closed.
+ * Foreground Ticker Service for the Photoperiod Light Cycle.
+ * Exists to keep Android 16's Promoted Live Update notification and Status Bar Chip actually
+ * ticking when the user backgrounds the app instead of stalling on stale timestamps.
  */
 class LightCycleTickerService : Service() {
 
@@ -36,13 +38,16 @@ class LightCycleTickerService : Service() {
     @Volatile
     private var latestPlants: List<com.example.data.model.Plant> = emptyList()
 
+    /** Unbound started service; returns null because no Activity binds to a glorified egg timer. */
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /** Initializes service lifecycle logging before foreground promotion kicks in. */
     override fun onCreate() {
         super.onCreate()
         Log.d(TAG, "LightCycleTickerService created")
     }
 
+    /** Promotes to foreground immediately (before Android throws an ANR) and starts the 1-second loop. */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val targetPlantId = intent?.getLongExtra(EXTRA_PLANT_ID, -1L) ?: -1L
 
@@ -71,6 +76,7 @@ class LightCycleTickerService : Service() {
         return START_STICKY
     }
 
+    /** Collects Room cultivar changes and pushes a live notification update whenever the second changes. */
     private fun startTickerLoop(initialPlantId: Long) {
         serviceScope.launch {
             val db = AppDatabase.getDatabase(applicationContext)
@@ -155,6 +161,7 @@ class LightCycleTickerService : Service() {
         }
     }
 
+    /** Cancels background coroutines cleanly when all timers stop or the user disables the live chip. */
     override fun onDestroy() {
         super.onDestroy()
         isTicking = false

@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Polish release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val PolishChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "Informacje o Wydaniu",
@@ -18,8 +29,41 @@ val PolishChangelog: ChangelogStrings by lazy {
         statusFoundation = "BAZA",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Lokalizacja w 28 językach, prawdziwe RTL, blokada biometryczna i pigułki bez ramki",
+                date = "Grudzień 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Pełna lokalizacja w 28 językach",
+                        description = "Wszystkie ekrany, powiadomienia, kafelek na żywo, przewodnik, prywatność i dziennik zmian w 28 językach z autowykrywaniem, sortowaniem lokalnym i cyframi 0–9."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Prawdziwe RTL i ochrona pisma łączonego",
+                        description = "Bieżąca synchronizacja RTL dla arabskiego i perskiego, lustrzane wskaźniki i wykresy skarbca, izolacja Bidi oraz uniwersalna ikona odtwarzania."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Biometryczna blokada aplikacji i skarbca",
+                        description = "Ochrona skarbca zdjęć i całej aplikacji odciskiem palca, twarzą lub PIN-em urządzenia z auto-blokadą w tle i osłoną ekranu FLAG_SECURE."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Sprężyste pigułki ustawień bez zewnętrznej ramki",
+                        description = "Przełączniki motywu, Monet, powiadomień i kafelka zyskały pełny kształt pigułki z animacją sprężynową i usuniętą zewnętrzną obwódką dla czystszego wyglądu."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Porządki przed wydaniem i automatyczne zgody",
+                        description = "Usunięto testowe alerty beta oraz rośliny startowe na rzecz pustego startu; zgoda na powiadomienia pojawia się automatycznie przy ich włączeniu."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Poprawki błędów, komentarze i ciche sekrety",
+                        description = "Naprawiono wyścigi zamykania bazy oraz trafienia wykresów RTL, rozbudowano komentarze w kodzie i dyskretnie ukryto kilka drobnych tajemnic."
+                    )
+                ),
+                architecturalSummary = "28 języków KMP i18n • Prawdziwe RTL & Bidi • BiometricPrompt & FLAG_SECURE • Pigułki M3 bez ramki • Czysty start • Wersja 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Edycja Awaryjna, Pełna Wydajność i Stabilność",
                 date = "Listopad 2026",
                 highlights = listOf(

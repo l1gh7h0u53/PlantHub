@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete French localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val FrenchStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.FRENCH,
@@ -450,13 +462,13 @@ val FrenchStrings: AppStrings by lazy {
             reloadStarterBtn = "Recharger les Cultivars Exemples (60 Jours)",
             changelogSectionTitle = "Notes de Version & Journal",
             changelogSectionSubtitle = "Nouveautés, évolutions UI & mises à jour moteur",
-            changelogPreviewVersion = "v1.9.0 Actuelle",
+            changelogPreviewVersion = "v2.0.0 Actuelle",
             changelogPreviewBadge = "Édition d'Urgence & Performance",
             viewFullReleaseNotesBtn = "Voir Tout l'Historique des Versions",
             replayTourBtn = "Rejouer la Visite Guidée",
             privacySectionTitle = "Confidentialité & Philosophie",
             privacySectionSubtitle = "Manifeste vibecodé, politique locale & architecture",
-            privacyBadgeActive = "v1.9.0 Active",
+            privacyBadgeActive = "v2.0.0 Active",
             privacyHighlightBadge = "Garantie Zéro Cloud",
             privacySummary = "Stockage SQLite 100% local. Aucun suivi ni compte.",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val FrenchStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Confidentialité & Philosophie",
-            subtitle = "Déclaration Solo Vibecoder v1.9.0",
+            subtitle = "Déclaration Solo Vibecoder v2.0.0",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "DEV SOLO VIBECODER",
@@ -701,12 +713,42 @@ val FrenchStrings: AppStrings by lazy {
         ),
         changelog = FrenchChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Moteur Compose Multiplatform & Room KMP • v1.9.0",
+            engineSubtitle = "Moteur Compose Multiplatform & Room KMP • v2.0.0",
             tourAndPhilosophyTitle = "Visite & Philosophie",
             focusButton = "Focus",
             featureTourButton = "Visite Guidée",
             addCultivarButton = "Ajouter Cultivar",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "Verrouillage biométrique et confidentialité",
+            settingsSubtitle = "Protégez vos données de culture et votre coffre photo par empreinte, reconnaissance faciale ou code de l'appareil",
+            appLockTitle = "Verrouillage de l'application (toutes les données)",
+            appLockSubtitle = "Exiger une vérification biométrique ou de l'appareil à l'ouverture et au retour en premier plan",
+            vaultLockTitle = "Verrouillage du coffre photo",
+            vaultLockSubtitle = "Exiger une vérification biométrique ou de l'appareil avant d'afficher les photos et mesures",
+            lockNowBtn = "Verrouiller l'app et le coffre maintenant",
+            lockVaultDesc = "Verrouiller le coffre photo",
+            enrollRequiredTitle = "Verrouillage de l'appareil non configuré",
+            enrollRequiredBody = "Configurez une empreinte, la reconnaissance faciale ou un code PIN/schéma dans les paramètres de sécurité Android avant d'activer la protection.",
+            openDeviceSecurityBtn = "Ouvrir les paramètres de sécurité",
+            hardwareUnavailableMessage = "Le matériel biométrique ou d'identification de l'appareil est actuellement indisponible.",
+            promptAppTitle = "Déverrouiller PlantHub",
+            promptAppSubtitle = "Confirmez votre identité pour accéder à vos données personnelles",
+            promptVaultTitle = "Déverrouiller le coffre photo",
+            promptVaultSubtitle = "Confirmez votre identité pour voir les photos privées de progression",
+            promptVerifyTitle = "Confirmer l'identité",
+            promptVerifySubtitle = "Authentifiez-vous pour modifier les paramètres de verrouillage PlantHub",
+            promptNegativeCancel = "Annuler",
+            lockScreenAppTitle = "Données de culture verrouillées",
+            lockScreenAppBody = "Vos cultivars, calendriers d'entretien, journaux et sauvegardes locales sont protégés. Authentifiez-vous par empreinte, visage ou code PIN.",
+            lockScreenVaultTitle = "Coffre photo verrouillé",
+            lockScreenVaultBody = "Vos photos d'étapes et mesures de canopée sont protégées. Authentifiez-vous par empreinte, visage ou code PIN pour les consulter.",
+            unlockWithBiometricsBtn = "Déverrouiller par biométrie",
+            authCancelledMessage = "Authentification annulée. Appuyez ci-dessous lorsque vous êtes prêt à déverrouiller.",
+            authFailedFormat = "L'authentification n'a pas pu aboutir : %1\$s",
+            protectedBadge = "Protégé par biométrie",
+            screenPrivacyBadge = "Captures d'écran et aperçu multitâche bloqués pendant le verrouillage"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "Arabe",

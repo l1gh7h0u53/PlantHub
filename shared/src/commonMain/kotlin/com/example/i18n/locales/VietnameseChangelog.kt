@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Vietnamese release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val VietnameseChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "Ghi chú phát hành",
@@ -18,8 +29,41 @@ val VietnameseChangelog: ChangelogStrings by lazy {
         statusFoundation = "NỀN TẢNG",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Đa ngôn ngữ 28 thứ tiếng, RTL thật, Khóa sinh trắc học & Nút viên thuốc không viền ngoài",
+                date = "Tháng 12, 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Bộ bản địa hóa đầy đủ 28 ngôn ngữ",
+                        description = "Dịch toàn bộ màn hình, thông báo, chip trực tiếp, hướng dẫn, quyền riêng tư và nhật ký thay đổi sang 28 ngôn ngữ với nhận diện tự động và định dạng số 0–9."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Hỗ trợ RTL thực sự & Bảo vệ chữ viết liền nét",
+                        description = "Đồng bộ RTL trực tiếp cho tiếng Ả Rập và Ba Tư, đảo chiều đồng hồ ánh sáng và biểu đồ kho ảnh, cách ly chuỗi Bidi và giữ nguyên biểu tượng Play phổ quát."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Khóa sinh trắc học cho Ứng dụng & Kho ảnh",
+                        description = "Bảo vệ kho ảnh và toàn bộ ứng dụng bằng vân tay, khuôn mặt hoặc mã máy với tự động khóa nền và lá chắn chống chụp màn hình FLAG_SECURE."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Nút chọn viên thuốc đàn hồi bỏ khung bao ngoài",
+                        description = "Các mục Chủ đề, Monet, Cảnh báo và Chip trực tiếp nay dùng nút viên thuốc nảy lò xo đổi màu mượt mà và bỏ đường viền bao ngoài cho giao diện thoáng gọn."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Dọn dẹp bản ổn định & Xin quyền tự động",
+                        description = "Gỡ bỏ nút thử nghiệm Beta và cây mẫu khởi tạo để cài mới bắt đầu hoàn toàn trống, đồng thời tự động xin quyền thông báo khi bật cảnh báo."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Sửa lỗi, chú thích mã nguồn & bí mật nho nhỏ",
+                        description = "Sửa lỗi tranh chấp đóng CSDL và chạm biểu đồ RTL, bổ sung chú thích chi tiết và lặng lẽ giấu vài điều bí mật nho nhỏ cho người thích khám phá."
+                    )
+                ),
+                architecturalSummary = "KMP i18n 28 ngôn ngữ • RTL Thật & Bidi • BiometricPrompt & FLAG_SECURE • Viên thuốc M3 không viền • Khởi đầu sạch • Phiên bản 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Chỉnh sửa cây khẩn cấp, tối ưu hiệu năng toàn diện & đánh bóng ổn định",
                 date = "Tháng 11 2026",
                 highlights = listOf(

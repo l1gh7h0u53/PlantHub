@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete Russian localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val RussianStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.RUSSIAN,
@@ -450,13 +462,13 @@ val RussianStrings: AppStrings by lazy {
             reloadStarterBtn = "Загрузить стартовые сорта и 60-дневный журнал",
             changelogSectionTitle = "История версий и обновлений",
             changelogSectionSubtitle = "Заметки к выпускам, эволюция UI и улучшения движка",
-            changelogPreviewVersion = "v1.9.0 Текущая",
+            changelogPreviewVersion = "v2.0.0 Текущая",
             changelogPreviewBadge = "Экстренная правка и скорость",
             viewFullReleaseNotesBtn = "Открыть полную историю версий и архитектуры",
             replayTourBtn = "Повторить обзор функций приложения",
             privacySectionTitle = "Конфиденциальность и философия",
             privacySectionSubtitle = "Манифест одиночного разработчика, локальная политика и архитектура",
-            privacyBadgeActive = "v1.9.0 Активна",
+            privacyBadgeActive = "v2.0.0 Активна",
             privacyHighlightBadge = "Гарантия без облака",
             privacySummary = "100% локальное хранение в SQLite. Без слежки и аккаунтов.",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val RussianStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Конфиденциальность и философия",
-            subtitle = "Манифест одиночного разработчика и условия v1.9.0",
+            subtitle = "Манифест одиночного разработчика и условия v2.0.0",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "СОЛО-РАЗРАБОТЧИК",
@@ -701,12 +713,42 @@ val RussianStrings: AppStrings by lazy {
         ),
         changelog = RussianChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Движок Compose Multiplatform и Room KMP • v1.9.0",
+            engineSubtitle = "Движок Compose Multiplatform и Room KMP • v2.0.0",
             tourAndPhilosophyTitle = "Обзор и философия",
             focusButton = "Выбрать",
             featureTourButton = "Обзор функций",
             addCultivarButton = "Добавить сорт",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "Биометрическая блокировка и приватность",
+            settingsSubtitle = "Защитите личные данные о растениях и фотосейф отпечатком пальца, распознаванием лица или ПИН-кодом устройства",
+            appLockTitle = "Блокировка приложения (все данные)",
+            appLockSubtitle = "Запрашивать биометрию или код устройства при открытии приложения и возврате из фона",
+            vaultLockTitle = "Блокировка фотосейфа",
+            vaultLockSubtitle = "Запрашивать биометрию или код устройства перед просмотром фотографий прогресса и замеров",
+            lockNowBtn = "Заблокировать приложение и сейф сейчас",
+            lockVaultDesc = "Заблокировать фотосейф",
+            enrollRequiredTitle = "Блокировка экрана не настроена",
+            enrollRequiredBody = "Настройте отпечаток пальца, распознавание лица или ПИН/графический ключ в настройках безопасности Android перед включением защиты.",
+            openDeviceSecurityBtn = "Открыть настройки безопасности",
+            hardwareUnavailableMessage = "Биометрический сканер или аутентификация устройства сейчас недоступны на этом устройстве.",
+            promptAppTitle = "Разблокировать PlantHub",
+            promptAppSubtitle = "Подтвердите личность для доступа к личным данным о растениях",
+            promptVaultTitle = "Разблокировать фотосейф",
+            promptVaultSubtitle = "Подтвердите личность для просмотра приватных фото роста сортов",
+            promptVerifyTitle = "Подтвердите личность",
+            promptVerifySubtitle = "Пройдите проверку, чтобы изменить настройки приватности PlantHub",
+            promptNegativeCancel = "Отмена",
+            lockScreenAppTitle = "Данные растений защищены",
+            lockScreenAppBody = "Ваши сорта, графики ухода, журналы и локальные резервные копии под защитой. Подтвердите личность отпечатком, лицом или ПИН-кодом.",
+            lockScreenVaultTitle = "Фотосейф заблокирован",
+            lockScreenVaultBody = "Фотографии этапов и замеры высоты скрыты. Подтвердите личность отпечатком, лицом или ПИН-кодом для просмотра.",
+            unlockWithBiometricsBtn = "Разблокировать биометрией",
+            authCancelledMessage = "Проверка отменена. Нажмите ниже, когда будете готовы разблокировать.",
+            authFailedFormat = "Не удалось завершить проверку: %1\$s",
+            protectedBadge = "Защищено биометрией",
+            screenPrivacyBadge = "Скриншоты и превью в списке приложений заблокированы во время защиты"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "Арабский",

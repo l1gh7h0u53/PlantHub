@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n
 
 import android.text.format.DateFormat as AndroidDateFormat
@@ -20,10 +25,12 @@ private val androidReusableCalendar = object : ThreadLocal<Calendar>() {
     override fun initialValue(): Calendar = Calendar.getInstance()
 }
 
+/** Builds a JVM [Locale] pinned to `-u-nu-latn` so Arabic/Persian dates keep readable ASCII digits. */
 private fun buildAndroidLocale(language: AppLanguage): Locale {
     return Locale.forLanguageTag("${language.bcp47Tag}-u-nu-latn")
 }
 
+/** Returns a cached [ThreadLocal] formatter (because `SimpleDateFormat` is famously not thread-safe). */
 private fun getCachedPatternFormat(
     cacheKey: String,
     factory: () -> SimpleDateFormat
@@ -41,10 +48,12 @@ private fun getCachedPatternFormat(
     return fmt
 }
 
+/** Reads `Locale.getDefault()` and maps it to our closest supported [AppLanguage]. */
 actual fun detectDeviceAppLanguage(): AppLanguage {
     return AppLanguage.fromLocaleTag(Locale.getDefault().toLanguageTag())
 }
 
+/** Sorts languages using Android's locale-aware [Collator] so accented letters land where natives expect them. */
 actual fun sortLanguagesAlphabetically(
     languages: List<AppLanguage>,
     activeLanguage: AppLanguage,
@@ -61,6 +70,7 @@ actual fun sortLanguagesAlphabetically(
     }
 }
 
+/** Formats a medium date with weekday via Android's best-pattern resolver plus a fallback for quirky ROMs. */
 actual fun formatNativeDate(epochMillis: Long, language: AppLanguage): String {
     val locale = buildAndroidLocale(language)
     val fmt = getCachedPatternFormat("${language.bcp47Tag}_date_med") {
@@ -76,6 +86,7 @@ actual fun formatNativeDate(epochMillis: Long, language: AppLanguage): String {
     return normalizeToAsciiDigits(fmt.format(date))
 }
 
+/** Formats a compact month+day label for heatmap tooltips and dense timeline axes. */
 actual fun formatNativeShortDate(epochMillis: Long, language: AppLanguage): String {
     val locale = buildAndroidLocale(language)
     val fmt = getCachedPatternFormat("${language.bcp47Tag}_date_short") {
@@ -90,6 +101,7 @@ actual fun formatNativeShortDate(epochMillis: Long, language: AppLanguage): Stri
     return normalizeToAsciiDigits(fmt.format(date))
 }
 
+/** Formats date + short time honoring [AppLanguage.prefers24Hour]. */
 actual fun formatNativeDateTime(epochMillis: Long, language: AppLanguage): String {
     val locale = buildAndroidLocale(language)
     val fmt = getCachedPatternFormat("${language.bcp47Tag}_datetime") {
@@ -106,6 +118,7 @@ actual fun formatNativeDateTime(epochMillis: Long, language: AppLanguage): Strin
     return normalizeToAsciiDigits(fmt.format(date))
 }
 
+/** Formats time-of-day only using the target language's 12h or 24h skeleton. */
 actual fun formatNativeTime(epochMillis: Long, language: AppLanguage): String {
     val locale = buildAndroidLocale(language)
     val fmt = getCachedPatternFormat("${language.bcp47Tag}_time") {
@@ -122,6 +135,7 @@ actual fun formatNativeTime(epochMillis: Long, language: AppLanguage): String {
     return normalizeToAsciiDigits(fmt.format(date))
 }
 
+/** Synthesizes a clock instant for today at [hour24]:[minute] and formats it cleanly. */
 actual fun formatNativeClockHourMinute(hour24: Int, minute: Int, language: AppLanguage): String {
     val cal = androidReusableCalendar.get()!!.apply {
         timeZone = TimeZone.getDefault()
@@ -133,6 +147,7 @@ actual fun formatNativeClockHourMinute(hour24: Int, minute: Int, language: AppLa
     return formatNativeTime(cal.timeInMillis, language)
 }
 
+/** Formats floating-point numbers with localized decimal separators while keeping Western numerals. */
 actual fun formatNativeDecimal(value: Double, decimals: Int, language: AppLanguage): String {
     val locale = buildAndroidLocale(language)
     val symbols = DecimalFormatSymbols.getInstance(locale).apply {
@@ -143,6 +158,7 @@ actual fun formatNativeDecimal(value: Double, decimals: Int, language: AppLangua
     return normalizeToAsciiDigits(df.format(value))
 }
 
+/** Formats grouped integers cleanly with locale-appropriate thousands separators. */
 actual fun formatNativeInt(value: Long, language: AppLanguage): String {
     val locale = buildAndroidLocale(language)
     val symbols = DecimalFormatSymbols.getInstance(locale).apply {

@@ -1,13 +1,24 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example
 
 import com.example.data.model.GrowthStage
 import com.example.data.model.PhotoEntry
 import com.example.ui.components.calculateTimelineChartPoints
+import com.example.ui.components.computeTimelinePointX
+import com.example.ui.components.computeWavyGaugeGeometry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * Verifies Photo Vault elapsed-day analytics math and true RTL mirroring of both the
+ * progression line chart and the wavy photoperiod progress bar.
+ */
 class VaultTimelineAnalyticsTest {
 
     @Test
@@ -91,5 +102,53 @@ class VaultTimelineAnalyticsTest {
         assertFalse(points[1].isMilestone) // Day 4
         assertTrue(points[2].isMilestone) // Day 7
         assertTrue(points[3].isMilestone) // Day 14
+    }
+
+    /** Ensures Vault timeline Canvas points advance left-to-right in LTR and right-to-left in RTL. */
+    @Test
+    fun computeTimelinePointX_mirrorsHorizontallyInRtl() {
+        val ltr0 = computeTimelinePointX(index = 0, pointCount = 4, paddingLeftPx = 20f, paddingRightPx = 20f, canvasWidthPx = 340f, isRtl = false)
+        val ltr3 = computeTimelinePointX(index = 3, pointCount = 4, paddingLeftPx = 20f, paddingRightPx = 20f, canvasWidthPx = 340f, isRtl = false)
+        assertEquals(20f, ltr0, 0.01f)
+        assertEquals(320f, ltr3, 0.01f)
+
+        val rtl0 = computeTimelinePointX(index = 0, pointCount = 4, paddingLeftPx = 20f, paddingRightPx = 20f, canvasWidthPx = 340f, isRtl = true)
+        val rtl3 = computeTimelinePointX(index = 3, pointCount = 4, paddingLeftPx = 20f, paddingRightPx = 20f, canvasWidthPx = 340f, isRtl = true)
+        assertEquals(320f, rtl0, 0.01f)
+        assertEquals(20f, rtl3, 0.01f)
+    }
+
+    /** Ensures the M3 wavy photoperiod gauge sweeps right-to-left and places its stop dot on the left in RTL. */
+    @Test
+    fun computeWavyGaugeGeometry_sweepsRightToLeftAndFlipsStopDotInRtl() {
+        val ltr = computeWavyGaugeGeometry(
+            width = 400f,
+            progress = 0.25f,
+            strokeWidthPx = 8f,
+            gapPx = 5f,
+            stopDotRadiusPx = 3f,
+            stopDotInsetPx = 4f,
+            isRtl = false
+        )
+        assertFalse(ltr.isRtl)
+        assertEquals(4f, ltr.waveOriginX, 0.01f)
+        assertEquals(100f, ltr.waveTipX, 0.01f)
+        assertEquals(393f, ltr.stopDotX, 0.01f)
+        assertTrue(ltr.trackStartX < ltr.trackEndX)
+
+        val rtl = computeWavyGaugeGeometry(
+            width = 400f,
+            progress = 0.25f,
+            strokeWidthPx = 8f,
+            gapPx = 5f,
+            stopDotRadiusPx = 3f,
+            stopDotInsetPx = 4f,
+            isRtl = true
+        )
+        assertTrue(rtl.isRtl)
+        assertEquals(396f, rtl.waveOriginX, 0.01f)
+        assertEquals(300f, rtl.waveTipX, 0.01f)
+        assertEquals(7f, rtl.stopDotX, 0.01f)
+        assertTrue(rtl.trackStartX < rtl.trackEndX)
     }
 }

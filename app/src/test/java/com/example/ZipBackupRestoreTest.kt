@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example
 
 import android.content.Context
@@ -25,6 +30,10 @@ import org.robolectric.annotation.Config
 import java.io.File
 import java.io.FileOutputStream
 
+/**
+ * Verifies full lossless ZIP archival and restoration, making sure exported photos actually exist
+ * byte-for-byte after wiping the simulated device instead of leaving broken file paths behind.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class ZipBackupRestoreTest {
@@ -50,6 +59,7 @@ class ZipBackupRestoreTest {
         testDir.deleteRecursively()
     }
 
+    /** Round-trips a plant, real JPEG payload, and DB rows through ZIP export -> wipe -> restore. */
     @Test
     fun `exportCompleteZipBackup packages database and real photo files into a standalone ZIP bundle`() = runBlocking {
         // 1. Setup sample plant and real photo file on disk

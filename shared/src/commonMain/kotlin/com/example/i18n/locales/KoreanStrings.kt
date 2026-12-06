@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete Korean localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val KoreanStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.KOREAN,
@@ -450,13 +462,13 @@ val KoreanStrings: AppStrings by lazy {
             reloadStarterBtn = "샘플 품종 및 60일 관리 기록 다시 불러오기",
             changelogSectionTitle = "릴리스 노트 및 변경 로그",
             changelogSectionSubtitle = "버전 안내, UI 발전 내역 및 엔진 업그레이드",
-            changelogPreviewVersion = "v1.9.0 현재 버전",
+            changelogPreviewVersion = "v2.0.0 현재 버전",
             changelogPreviewBadge = "긴급 수정 및 성능 향상",
             viewFullReleaseNotesBtn = "전체 릴리스 노트 및 아키텍처 이력 보기",
             replayTourBtn = "기능 및 사용법 둘러보기 다시 실행",
             privacySectionTitle = "개인정보 보호 및 철학",
             privacySectionSubtitle = "1인 개발자 선언문, 기기 내 보관 정책 및 구조",
-            privacyBadgeActive = "v1.9.0 활성",
+            privacyBadgeActive = "v2.0.0 활성",
             privacyHighlightBadge = "제로 클라우드 보장",
             privacySummary = "100% 기기 내 SQLite 저장. 추적이나 계정 없음.",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val KoreanStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "개인정보 보호 및 철학",
-            subtitle = "v1.9.0 1인 개발자 고지 및 약관",
+            subtitle = "v2.0.0 1인 개발자 고지 및 약관",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "1인 개발자",
@@ -701,12 +713,42 @@ val KoreanStrings: AppStrings by lazy {
         ),
         changelog = KoreanChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP 엔진 • v1.9.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP 엔진 • v2.0.0",
             tourAndPhilosophyTitle = "둘러보기 및 철학",
             focusButton = "선택",
             featureTourButton = "기능 둘러보기",
             addCultivarButton = "품종 추가",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "생체 인식 잠금 및 개인정보 보호",
+            settingsSubtitle = "지문, 얼굴 인식 또는 기기 PIN으로 개인 식물 데이터와 사진 보관함을 보호합니다",
+            appLockTitle = "앱 잠금 (모든 식물 데이터)",
+            appLockSubtitle = "앱을 열거나 백그라운드에서 돌아올 때 생체 인증 또는 기기 잠금 해제를 요구합니다",
+            vaultLockTitle = "사진 보관함 잠금",
+            vaultLockSubtitle = "성장 사진 및 측정 기록을 보기 전에 생체 인증 또는 기기 잠금 해제를 요구합니다",
+            lockNowBtn = "지금 앱 및 보관함 잠그기",
+            lockVaultDesc = "사진 보관함 잠그기",
+            enrollRequiredTitle = "기기 잠금이 설정되지 않음",
+            enrollRequiredBody = "보호 기능을 켜기 전에 Android 보안 설정에서 지문, 얼굴 잠금 해제 또는 화면 잠금 PIN/패턴을 설정하세요.",
+            openDeviceSecurityBtn = "보안 설정 열기",
+            hardwareUnavailableMessage = "이 기기에서는 현재 생체 인증 또는 기기 자격 증명 하드웨어를 사용할 수 없습니다.",
+            promptAppTitle = "PlantHub 잠금 해제",
+            promptAppSubtitle = "개인 식물 데이터에 접근하려면 본인 인증을 완료하세요",
+            promptVaultTitle = "사진 보관함 잠금 해제",
+            promptVaultSubtitle = "비공개 품종 성장 사진을 보려면 본인 인증을 완료하세요",
+            promptVerifyTitle = "본인 확인",
+            promptVerifySubtitle = "PlantHub 개인정보 보호 잠금 설정을 변경하려면 인증하세요",
+            promptNegativeCancel = "취소",
+            lockScreenAppTitle = "식물 데이터 잠김",
+            lockScreenAppBody = "품종, 관리 일정, 기록 및 로컬 백업이 보호되고 있습니다. 지문, 얼굴 또는 기기 PIN으로 인증하세요.",
+            lockScreenVaultTitle = "사진 보관함 잠김",
+            lockScreenVaultBody = "마일스톤 사진과 수관 높이 측정값이 보호되고 있습니다. 보려면 지문, 얼굴 또는 기기 PIN으로 인증하세요.",
+            unlockWithBiometricsBtn = "생체 인식으로 잠금 해제",
+            authCancelledMessage = "인증이 취소되었습니다. 잠금을 해제하려면 아래를 누르세요.",
+            authFailedFormat = "인증을 완료할 수 없습니다: %1\$s",
+            protectedBadge = "생체 인식 보호됨",
+            screenPrivacyBadge = "잠금 상태에서 스크린샷 및 최근 앱 미리보기가 차단됩니다"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "아랍어",

@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
@@ -47,6 +52,9 @@ import com.example.i18n.LocalAppStrings
 
 /**
  * Multiplatform Privacy & Philosophy disclosure modal dialog with protected header alignment.
+ *
+ * Essentially a formal five-card promise that we aren't secretly running an analytics SDK or
+ * uploading photos of someone's prized basil to a marketing bucket.
  */
 @Composable
 fun PrivacyPolicyDialog(
@@ -186,6 +194,10 @@ fun PrivacyPolicyDialog(
     }
 }
 
+/**
+ * Single privacy guarantee card pairing a badge, icon, and plain-language explanation inside
+ * [PrivacyPolicyDialog].
+ */
 @Composable
 private fun DisclosureCard(
     icon: ImageVector,

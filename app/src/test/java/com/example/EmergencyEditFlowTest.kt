@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example
 
 import android.content.Context
@@ -33,6 +38,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+/**
+ * Verifies the two-step Emergency Plant Edit friction flow and confirms altering identity or
+ * day count never accidentally nukes historical care logs.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class EmergencyEditFlowTest {
@@ -58,6 +67,7 @@ class EmergencyEditFlowTest {
         database.close()
     }
 
+    /** Confirms the warning modal gates entry into the edit form before saving identifier/strain/day changes. */
     @Test
     fun `two-step emergency dialog requires confirmation and updates identifier strain and day amount`() {
         var showWarning by mutableStateOf(true)

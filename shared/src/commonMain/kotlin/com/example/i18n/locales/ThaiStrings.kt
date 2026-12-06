@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete Thai localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val ThaiStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.THAI,
@@ -450,13 +462,13 @@ val ThaiStrings: AppStrings by lazy {
             reloadStarterBtn = "โหลดสายพันธุ์เริ่มต้นและประวัติการดูแล 60 วันใหม่",
             changelogSectionTitle = "บันทึกประจำรุ่นและประวัติการแก้ไข",
             changelogSectionSubtitle = "หมายเหตุเวอร์ชัน วิวัฒนาการ UI และการอัปเกรดเครื่องยนต์",
-            changelogPreviewVersion = "v1.9.0 ปัจจุบัน",
+            changelogPreviewVersion = "v2.0.0 ปัจจุบัน",
             changelogPreviewBadge = "แก้ไขฉุกเฉินและประสิทธิภาพ",
             viewFullReleaseNotesBtn = "ดูบันทึกประจำรุ่นทั้งหมดและประวัติสถาปัตยกรรม",
             replayTourBtn = "เล่นทัวร์แนะนำฟีเจอร์และฟังก์ชันอีกครั้ง",
             privacySectionTitle = "ความเป็นส่วนตัวและปรัชญา",
             privacySectionSubtitle = "แถลงการณ์ Vibecoded นโยบายบนอุปกรณ์ และสถาปัตยกรรม",
-            privacyBadgeActive = "v1.9.0 ใช้งานอยู่",
+            privacyBadgeActive = "v2.0.0 ใช้งานอยู่",
             privacyHighlightBadge = "รับประกันไร้คลาวด์",
             privacySummary = "เก็บข้อมูลบน SQLite ในเครื่อง 100% ไม่มีการติดตามหรือบัญชีผู้ใช้",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val ThaiStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "ความเป็นส่วนตัวและปรัชญา",
-            subtitle = "คำชี้แจงและข้อกำหนด Solo Vibecoder รุ่น v1.9.0",
+            subtitle = "คำชี้แจงและข้อกำหนด Solo Vibecoder รุ่น v2.0.0",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -701,12 +713,42 @@ val ThaiStrings: AppStrings by lazy {
         ),
         changelog = ThaiChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "เครื่องยนต์ Compose Multiplatform และ Room KMP • v1.9.0",
+            engineSubtitle = "เครื่องยนต์ Compose Multiplatform และ Room KMP • v2.0.0",
             tourAndPhilosophyTitle = "ทัวร์และปรัชญา",
             focusButton = "โฟกัส",
             featureTourButton = "ทัวร์ฟีเจอร์",
             addCultivarButton = "เพิ่มสายพันธุ์",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "การล็อกด้วยชีวมิติและความเป็นส่วนตัว",
+            settingsSubtitle = "ปกป้องข้อมูลพืชส่วนตัวและคลังภาพของคุณด้วยลายนิ้วมือ ปลดล็อกด้วยใบหน้า หรือรหัส PIN ของอุปกรณ์",
+            appLockTitle = "ล็อกแอป (ข้อมูลพืชทั้งหมด)",
+            appLockSubtitle = "ต้องยืนยันตัวตนด้วยชีวมิติหรืออุปกรณ์เมื่อเปิดแอปหรือกลับมาจากเบื้องหลัง",
+            vaultLockTitle = "ล็อกคลังภาพ",
+            vaultLockSubtitle = "ต้องยืนยันตัวตนด้วยชีวมิติหรืออุปกรณ์ก่อนดูภาพพัฒนาการและค่าที่วัดได้",
+            lockNowBtn = "ล็อกแอปและคลังภาพทันที",
+            lockVaultDesc = "ล็อกคลังภาพ",
+            enrollRequiredTitle = "ยังไม่ได้ตั้งค่าการล็อกอุปกรณ์",
+            enrollRequiredBody = "โปรดตั้งค่าลายนิ้วมือ ปลดล็อกด้วยใบหน้า หรือรหัส PIN/รูปแบบหน้าจอในการตั้งค่าความปลอดภัยของ Android ก่อนเปิดใช้งานการปกป้อง",
+            openDeviceSecurityBtn = "เปิดการตั้งค่าความปลอดภัย",
+            hardwareUnavailableMessage = "ฮาร์ดแวร์ชีวมิติหรือการยืนยันตัวตนของอุปกรณ์ไม่พร้อมใช้งานในขณะนี้",
+            promptAppTitle = "ปลดล็อก PlantHub",
+            promptAppSubtitle = "ยืนยันตัวตนของคุณเพื่อเข้าถึงข้อมูลพืชส่วนตัว",
+            promptVaultTitle = "ปลดล็อกคลังภาพ",
+            promptVaultSubtitle = "ยืนยันตัวตนของคุณเพื่อดูภาพพัฒนาการพันธุ์พืชส่วนตัว",
+            promptVerifyTitle = "ยืนยันตัวตน",
+            promptVerifySubtitle = "ยืนยันตัวตนเพื่ออัปเดตการตั้งค่าล็อกความเป็นส่วนตัวของ PlantHub",
+            promptNegativeCancel = "ยกเลิก",
+            lockScreenAppTitle = "ข้อมูลพืชถูกล็อกอยู่",
+            lockScreenAppBody = "ข้อมูลสายพันธุ์ ตารางดูแล บันทึก และไฟล์สำรองในเครื่องได้รับการปกป้อง ยืนยันด้วยลายนิ้วมือ ใบหน้า หรือ PIN",
+            lockScreenVaultTitle = "คลังภาพถูกล็อกอยู่",
+            lockScreenVaultBody = "ภาพความคืบหน้าและการวัดความสูงทรงพุ่มถูกปิดผนึกไว้ ยืนยันด้วยลายนิ้วมือ ใบหน้า หรือ PIN เพื่อรับชม",
+            unlockWithBiometricsBtn = "ปลดล็อกด้วยชีวมิติ",
+            authCancelledMessage = "ยกเลิกการยืนยันตัวตนแล้ว แตะด้านล่างเมื่อคุณพร้อมที่จะปลดล็อก",
+            authFailedFormat = "ไม่สามารถยืนยันตัวตนได้สำเร็จ: %1\$s",
+            protectedBadge = "ปกป้องด้วยชีวมิติ",
+            screenPrivacyBadge = "บล็อกการจับภาพหน้าจอและตัวอย่างในแอปล่าสุดขณะล็อก"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "อาหรับ",

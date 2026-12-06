@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.ui.components
 
 import androidx.compose.material.icons.Icons
@@ -26,6 +31,9 @@ data class BotanicalIconOption(
 
 /**
  * Registry of botanical icons shared across Android, Desktop, and iOS Compose UI targets.
+ *
+ * Exists mostly so we can render the official Material Symbols botanical vector cross-platform
+ * without duplicating raw XML drawables into three platform source sets.
  */
 object PlantIconHelper {
 
@@ -140,6 +148,7 @@ object PlantIconHelper {
             return _cannabisVector!!
         }
 
+    /** Ordered list of botanical icon presets offered when creating or editing a plant record. */
     val options: List<BotanicalIconOption> = listOf(
         BotanicalIconOption(key = "bonsai", label = "Bonsai", icon = Icons.Filled.Park),
         BotanicalIconOption(key = "cannabis", label = "Cannabis", icon = OfficialCannabisIcon),
@@ -149,6 +158,7 @@ object PlantIconHelper {
         BotanicalIconOption(key = "tropical", label = "Tropical", icon = Icons.Filled.Forest)
     )
 
+    /** Resolves a persisted icon [key] back to an [ImageVector], defaulting to [OfficialCannabisIcon]. */
     fun getPlantIcon(key: String): ImageVector {
         return options.find { it.key.equals(key, ignoreCase = true) }?.icon ?: OfficialCannabisIcon
     }

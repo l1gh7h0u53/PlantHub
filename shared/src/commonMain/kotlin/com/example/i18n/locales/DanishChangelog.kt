@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Danish release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val DanishChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "Udgivelsesnoter",
@@ -18,8 +29,41 @@ val DanishChangelog: ChangelogStrings by lazy {
         statusFoundation = "GRUNDLAG",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "28-sprogs lokalisering, ægte RTL, biometrisk boks-lås og rene pilleknapper",
+                date = "December 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Fuld lokalisering på 28 sprog",
+                        description = "Alle skærme, notifikationer, live-chip, rundvisning, privatliv og udgivelsesnoter oversat med automatisk enhedssprog, lokal sortering og 0–9 dato-/talformatering."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Ægte RTL og beskyttelse af sammenhængende skrift",
+                        description = "Live RTL-synkronisering for arabisk og persisk, spejlede lysmålere og boksgrafer, Bidi-isolering af blandet telemetri samt universelt afspilningsikon."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Biometrisk lås til app og fotoboks",
+                        description = "Beskyt fotoboksen og hele appen med fingeraftryk, ansigtsgenkendelse eller enhedskode, automatisk baggrundslås og FLAG_SECURE-skærmbeskyttelse."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Fjedrende pilleknapper uden ydre ramme",
+                        description = "Valg for tema, Monet, alarmer og live-chip bruger fuldt afrundede piller med fjederanimation og farveskift uden forstyrrende ydre kant."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Stabil oprydning og automatiske tilladelser",
+                        description = "Beta-testalarmer og startplanter er fjernet for en helt ren begyndelse, og notifikationstilladelse anmodes automatisk ved aktivering."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Fejlrettelser, noter og stille påskeæg",
+                        description = "Rettet nedlukningskapløb i databasen og trykkoordinater i RTL-grafer, udvidet kodekommentarer og gemt et par diskrete hemmeligheder under overfladen."
+                    )
+                ),
+                architecturalSummary = "28-sprogs KMP i18n • Ægte RTL & Bidi • BiometricPrompt & FLAG_SECURE • Rammefri M3-piller • Ren opstart • Appversion 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Nødredigering, Fuld Ydeevne & Stabilitet",
                 date = "November 2026",
                 highlights = listOf(

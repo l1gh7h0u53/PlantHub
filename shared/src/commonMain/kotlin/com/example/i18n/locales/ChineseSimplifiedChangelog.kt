@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * ChineseSimplified release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val ChineseSimplifiedChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "发行说明",
@@ -18,8 +29,41 @@ val ChineseSimplifiedChangelog: ChangelogStrings by lazy {
         statusFoundation = "基础架构",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "28 种语言全球化、真 RTL 布局、生物识别保险库锁与灵动胶囊升级",
+                date = "2026 年 12 月",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "全套 28 种语言本地化",
+                        description = "覆盖全部界面、通知、实时状态芯片、导览、隐私声明与更新日志，支持系统语言自动匹配、按当前语言排序及 0–9 本地化日期数字格式。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "端到端真 RTL 与连笔字体保护",
+                        description = "为阿拉伯语与波斯语实现实时 RTL 布局与系统同步、镜像光周期仪表与相册曲线、Bidi 混排隔离、零字距连笔保护及统一播放图标方向。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "生物识别应用锁与照片保险库保护",
+                        description = "通过指纹、面部解锁或设备凭据锁定照片保险库与整个应用，支持后台自动锁定及 FLAG_SECURE 防截屏保护。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "无外框弹跳胶囊设置控件",
+                        description = "将主题、Monet、提醒与实时芯片选项升级为具备弹簧回弹与色彩渐变的完整胶囊按钮，并移除外层边框使设置页更清爽。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "正式版精简与自动权限请求",
+                        description = "移除 Beta 测试提醒与预设示例植株，全新安装保持空白并引导添加第一株植物；开启提醒或实时芯片时自动申请通知权限。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "缺陷修复、源码注释与隐藏彩蛋",
+                        description = "修复协程与数据库关闭竞态及 RTL 图表点击定位问题，完善全库工程注释，并在角落悄悄藏入了几处未公开的小秘密。"
+                    )
+                ),
+                architecturalSummary = "28 语言 KMP 本地化 • 真 RTL 与 Bidi • 生物识别与 FLAG_SECURE • 无边框 M3 胶囊 • 空白初始状态 • 应用版本 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "紧急植物编辑、全栈引擎性能优化与稳定性打磨",
                 date = "2026年11月",
                 highlights = listOf(

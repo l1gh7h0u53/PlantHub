@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete Turkish localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val TurkishStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.TURKISH,
@@ -450,13 +462,13 @@ val TurkishStrings: AppStrings by lazy {
             reloadStarterBtn = "Başlangıç Çeşitlerini ve 60 Günlük Kaydı Yeniden Yükle",
             changelogSectionTitle = "Sürüm Notları ve Değişiklik Günlüğü",
             changelogSectionSubtitle = "Sürüm notları, arayüz gelişimleri ve motor yükseltmeleri",
-            changelogPreviewVersion = "v1.9.0 Güncel",
+            changelogPreviewVersion = "v2.0.0 Güncel",
             changelogPreviewBadge = "Acil Düzenleme ve Performans",
             viewFullReleaseNotesBtn = "Tam Sürüm Notlarını ve Mimari Geçmişini Görüntüle",
             replayTourBtn = "Özellik ve İşlev Turunu Tekrar Oynat",
             privacySectionTitle = "Gizlilik ve Felsefe",
             privacySectionSubtitle = "Bağımsız geliştirici manifestosu, cihaz içi politika ve mimari",
-            privacyBadgeActive = "v1.9.0 Etkin",
+            privacyBadgeActive = "v2.0.0 Etkin",
             privacyHighlightBadge = "Sıfır Bulut Garantisi",
             privacySummary = "%100 cihaz içi SQLite depolama. İzleme veya hesap yok.",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val TurkishStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Gizlilik ve Felsefe",
-            subtitle = "v1.9.0 Tek Kişilik Vibecoder Açıklaması ve Koşulları",
+            subtitle = "v2.0.0 Tek Kişilik Vibecoder Açıklaması ve Koşulları",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "TEK KİŞİLİK GELİŞTİRİCİ",
@@ -701,12 +713,42 @@ val TurkishStrings: AppStrings by lazy {
         ),
         changelog = TurkishChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform ve Room KMP Motoru • v1.9.0",
+            engineSubtitle = "Compose Multiplatform ve Room KMP Motoru • v2.0.0",
             tourAndPhilosophyTitle = "Tur ve Felsefe",
             focusButton = "Odaklan",
             featureTourButton = "Özellik Turu",
             addCultivarButton = "Çeşit Ekle",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "Biyometrik Kilit ve Gizlilik",
+            settingsSubtitle = "Kişisel bitki verilerini ve Fotoğraf Kasasını parmak izi, yüz tanıma veya cihaz PIN'i ile koru",
+            appLockTitle = "Uygulama Kilidi (Tüm Bitki Verileri)",
+            appLockSubtitle = "Uygulama açılırken veya arka plandan dönerken biyometrik ya da cihaz kilidi doğrulaması iste",
+            vaultLockTitle = "Fotoğraf Kasası Kilidi",
+            vaultLockSubtitle = "Gelişim fotoğraflarını ve ölçümleri görüntülemeden önce biyometrik ya da cihaz doğrulaması iste",
+            lockNowBtn = "Uygulamayı ve Kasayı Şimdi Kilitle",
+            lockVaultDesc = "Fotoğraf Kasasını Kilitle",
+            enrollRequiredTitle = "Cihaz Kilidi Ayarlanmamış",
+            enrollRequiredBody = "Korumayı açmadan önce Android Güvenlik ayarlarından parmak izi, yüz tanıma veya ekran PIN'i/deseni tanımlayın.",
+            openDeviceSecurityBtn = "Güvenlik Ayarlarını Aç",
+            hardwareUnavailableMessage = "Biyometrik donanım veya cihaz kimlik doğrulaması şu anda bu cihazda kullanılamıyor.",
+            promptAppTitle = "PlantHub Kilidini Aç",
+            promptAppSubtitle = "Kişisel bitki verilerine erişmek için kimliğini doğrula",
+            promptVaultTitle = "Fotoğraf Kasasını Aç",
+            promptVaultSubtitle = "Özel çeşit gelişim fotoğraflarını görmek için kimliğini doğrula",
+            promptVerifyTitle = "Kimliği Doğrula",
+            promptVerifySubtitle = "PlantHub gizlilik kilidi ayarlarını güncellemek için kimliğini doğrula",
+            promptNegativeCancel = "İptal",
+            lockScreenAppTitle = "Bitki Verileri Kilitli",
+            lockScreenAppBody = "Çeşitlerin, bakım planların, günlüklerin ve yerel yedeklerin korunuyor. Parmak izi, yüz veya cihaz PIN'i ile doğrula.",
+            lockScreenVaultTitle = "Fotoğraf Kasası Kilitli",
+            lockScreenVaultBody = "Dönüm noktası fotoğrafların ve taç ölçümlerin mühürlü. Görüntülemek için parmak izi, yüz veya cihaz PIN'i ile doğrula.",
+            unlockWithBiometricsBtn = "Biyometri ile Kilidi Aç",
+            authCancelledMessage = "Kimlik doğrulama iptal edildi. Kilidi açmaya hazır olduğunda aşağıya dokun.",
+            authFailedFormat = "Kimlik doğrulama tamamlanamadı: %1\$s",
+            protectedBadge = "Biyometrik Korumalı",
+            screenPrivacyBadge = "Kilitliyken ekran görüntüsü ve Son Uygulamalar önizlemesi engellenir"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "Arapça",

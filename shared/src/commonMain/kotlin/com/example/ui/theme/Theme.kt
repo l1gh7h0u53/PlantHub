@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -57,7 +62,7 @@ val PlantLightColorScheme = lightColorScheme(
 
 /**
  * Resolves a platform-specific dynamic color scheme (e.g. Android 12+ Monet wallpaper palette
- * wrapped with high-contrast text guarantees) or returns null to use PlantHub baseline palettes.
+ * sanitized so someone's neon pink lockscreen doesn't make white text unreadable) or returns null.
  */
 @Composable
 expect fun platformDynamicColorScheme(darkTheme: Boolean): ColorScheme?
@@ -65,13 +70,13 @@ expect fun platformDynamicColorScheme(darkTheme: Boolean): ColorScheme?
 /**
  * Root Material 3 Expressive theme for PlantHub across Android, Desktop, and iOS.
  *
- * Automatically integrates the OS-synchronized [AccessibilitySuiteTokens] layer via
- * [rememberSystemAccessibilityState]:
+ * Automatically wires the OS-synchronized [AccessibilitySuiteTokens] layer via
+ * [rememberSystemAccessibilityState]—because good accessibility shouldn't require a PhD in
+ * nested Settings toggles:
  * - When system Color Correction is OFF, uses sanitized Monet dynamic theming (if enabled)
  *   or PlantHub's baseline emerald/amber high-contrast schemes.
  * - When system Color Correction is ON (Protan, Deutan, Tritan, Monochromacy), automatically
- *   bypasses dynamic wallpaper tints to guarantee non-collapsing semantic separation, and injects
- *   vision-calibrated tokens into [LocalAccessibilitySuite].
+ *   bypasses wallpaper tints so daltonization doesn't flatten status colors into beige soup.
  * - When OS High Contrast Text is ON, tightens foreground ink and border contrast across all roles.
  */
 @Composable

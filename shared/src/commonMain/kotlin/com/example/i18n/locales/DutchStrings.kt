@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete Dutch localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val DutchStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.DUTCH,
@@ -450,13 +462,13 @@ val DutchStrings: AppStrings by lazy {
             reloadStarterBtn = "Voorbeeldplanten Herladen (60 Dagen)",
             changelogSectionTitle = "Releaseopmerkingen & Changelog",
             changelogSectionSubtitle = "Versienotities, UI-updates & engine-verbeteringen",
-            changelogPreviewVersion = "v1.9.0 Huidig",
+            changelogPreviewVersion = "v2.0.0 Huidig",
             changelogPreviewBadge = "Noodbewerking & Prestaties",
             viewFullReleaseNotesBtn = "Volledige Versiegeschiedenis Bekijken",
             replayTourBtn = "Rondleiding Opnieuw Afspelen",
             privacySectionTitle = "Privacy & Filosofie",
             privacySectionSubtitle = "Vibecoded manifest, lokaal beleid & architectuur",
-            privacyBadgeActive = "v1.9.0 Actief",
+            privacyBadgeActive = "v2.0.0 Actief",
             privacyHighlightBadge = "Geen-Cloud Garantie",
             privacySummary = "100% lokale SQLite-opslag. Geen tracking of accounts.",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val DutchStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Privacy & Filosofie",
-            subtitle = "Solo Vibecoder Verklaring v1.9.0",
+            subtitle = "Solo Vibecoder Verklaring v2.0.0",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -701,12 +713,42 @@ val DutchStrings: AppStrings by lazy {
         ),
         changelog = DutchChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v1.9.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.0",
             tourAndPhilosophyTitle = "Tour & Filosofie",
             focusButton = "Focus",
             featureTourButton = "Rondleiding",
             addCultivarButton = "Plant Toevoegen",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "Biometrisch slot en privacy",
+            settingsSubtitle = "Bescherm persoonlijke plantgegevens en je Fotokluis met vingerafdruk, gezichtsontgrendeling of apparaatpincode",
+            appLockTitle = "App-vergrendeling (alle plantgegevens)",
+            appLockSubtitle = "Vereis biometrische of apparaatontgrendeling bij openen of terugkeren naar de app",
+            vaultLockTitle = "Fotokluis-vergrendeling",
+            vaultLockSubtitle = "Vereis biometrische of apparaatontgrendeling voordat groeifoto's en metingen worden getoond",
+            lockNowBtn = "App en kluis nu vergrendelen",
+            lockVaultDesc = "Fotokluis vergrendelen",
+            enrollRequiredTitle = "Apparaatvergrendeling niet ingesteld",
+            enrollRequiredBody = "Stel vingerafdruk, gezichtsontgrendeling of een pincode/patroon in bij de Android-beveiligingsinstellingen voordat je bescherming inschakelt.",
+            openDeviceSecurityBtn = "Beveiligingsinstellingen openen",
+            hardwareUnavailableMessage = "Biometrische hardware of apparaatbeveiliging is momenteel niet beschikbaar op dit apparaat.",
+            promptAppTitle = "PlantHub ontgrendelen",
+            promptAppSubtitle = "Verifieer je identiteit om toegang te krijgen tot je persoonlijke plantgegevens",
+            promptVaultTitle = "Fotokluis ontgrendelen",
+            promptVaultSubtitle = "Verifieer je identiteit om privé groeifoto's van cultivars te bekijken",
+            promptVerifyTitle = "Identiteit bevestigen",
+            promptVerifySubtitle = "Verifieer om de privacyvergrendeling van PlantHub bij te werken",
+            promptNegativeCancel = "Annuleren",
+            lockScreenAppTitle = "Plantgegevens vergrendeld",
+            lockScreenAppBody = "Je cultivars, verzorgingsschema's, logboeken en lokale back-ups zijn beschermd. Verifieer met vingerafdruk, gezicht of pincode.",
+            lockScreenVaultTitle = "Fotokluis vergrendeld",
+            lockScreenVaultBody = "Je mijlpaalfoto's en hoogtemetingen zijn vergrendeld. Verifieer met vingerafdruk, gezicht of pincode om ze te bekijken.",
+            unlockWithBiometricsBtn = "Ontgrendelen met biometrie",
+            authCancelledMessage = "Verificatie geannuleerd. Tik hieronder wanneer je klaar bent om te ontgrendelen.",
+            authFailedFormat = "Verificatie kon niet worden voltooid: %1\$s",
+            protectedBadge = "Biometrisch beschermd",
+            screenPrivacyBadge = "Schermafbeeldingen en recente-apps-voorbeeld geblokkeerd tijdens vergrendeling"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "Arabisch",

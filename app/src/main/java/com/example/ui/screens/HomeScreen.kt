@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.example.ui.screens
@@ -77,6 +81,8 @@ import com.example.data.model.GrowthStage
 import com.example.data.model.Plant
 import com.example.i18n.LocalAppLanguage
 import com.example.i18n.LocalAppStrings
+import com.example.i18n.bidiIsolateAuto
+import com.example.i18n.bidiIsolateLtr
 import com.example.i18n.fmt
 import com.example.i18n.formatNativeInt
 import com.example.ui.components.AddCareLogDialog
@@ -89,6 +95,13 @@ import com.example.ui.viewmodel.HeatmapViewMode
 import com.example.ui.viewmodel.PlantViewModel
 import com.example.util.LightCycleEngine
 
+/**
+ * Main garden overview screen.
+ *
+ * Shows a deliberately calm collapsible fleet activity heatmap, either an honest empty-garden
+ * onboarding prompt (because clean installs no longer conjure fake plants) or spacious cultivar
+ * cards with live photoperiod HUD pills and quick-care sheets.
+ */
 @Composable
 fun HomeScreen(
     viewModel: PlantViewModel,
@@ -370,6 +383,10 @@ fun HomeScreen(
     }
 }
 
+/**
+ * Spacious per-cultivar summary card balancing status telemetry, stage editing, quick care,
+ * and deep navigation into the real-time tracker without turning into a cramped spreadsheet.
+ */
 @Composable
 private fun SpaciousPlantCard(
     plant: Plant,
@@ -437,7 +454,7 @@ private fun SpaciousPlantCard(
 
                     Column {
                         Text(
-                            text = plant.name,
+                            text = bidiIsolateAuto(plant.name, activeLanguage),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             maxLines = 2,
@@ -448,7 +465,7 @@ private fun SpaciousPlantCard(
                         Text(
                             text = fmt(
                                 strings.home.strainDayFormat,
-                                plant.strain,
+                                bidiIsolateAuto(plant.strain, activeLanguage),
                                 formatNativeInt(daysInGrow, activeLanguage)
                             ),
                             style = MaterialTheme.typography.bodyMedium,
@@ -643,6 +660,7 @@ private fun SpaciousPlantCard(
                                 .fillMaxWidth()
                                 .testTag("btn_resume_maintenance_${plant.id}")
                         ) {
+                            // Keep PlayArrow unmirrored: play icons are universal even in RTL scripts
                             Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(strings.home.resumeLightCycle, fontWeight = FontWeight.Bold)
@@ -665,6 +683,7 @@ private fun SpaciousPlantCard(
                         .fillMaxWidth()
                         .testTag("btn_card_start_timer_${plant.id}")
                 ) {
+                    // Universal play triangle intentionally remains unmirrored in RTL
                     Icon(
                         imageVector = Icons.Filled.PlayArrow,
                         contentDescription = null,
@@ -853,7 +872,10 @@ private fun SpaciousPlantCard(
                                     )
                                 ) {
                                     Text(
-                                        text = fmt(strings.home.hoursOnOffFormat, onStr, offStr),
+                                        text = bidiIsolateLtr(
+                                            fmt(strings.home.hoursOnOffFormat, onStr, offStr),
+                                            activeLanguage
+                                        ),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = if (isSelected) a11y.stageBadgeBg else MaterialTheme.colorScheme.onSurface,

@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.util
 
 import java.text.SimpleDateFormat
@@ -6,7 +11,8 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-// Thread-safe reusable formatters/calendars (API 24+ compatible; avoids ThreadLocal.withInitial)
+// Thread-safe reusable formatters/calendars (API 24+ compatible; avoids ThreadLocal.withInitial
+// so Android lint doesn't glare at us over minSdk 24)
 private val time12hFormatThreadLocal = object : ThreadLocal<SimpleDateFormat>() {
     override fun initialValue(): SimpleDateFormat = SimpleDateFormat("h:mm a", Locale.US)
 }
@@ -41,17 +47,22 @@ private fun formatWithCached(
     return formatter.format(date)
 }
 
+/** Current epoch millis via standard JVM wall clock. */
 actual fun currentTimeMillis(): Long = System.currentTimeMillis()
 
+/** Formats epoch time as US 12-hour string for internal/legacy logs. */
 actual fun formatTime12h(epochMillis: Long): String =
     formatWithCached(time12hFormatThreadLocal, epochMillis)
 
+/** Formats epoch millis into a canonical local `yyyy-MM-dd` heatmap bucket key. */
 actual fun formatDateKey(epochMillis: Long): String =
     formatWithCached(dateKeyFormatThreadLocal, epochMillis)
 
+/** Formats epoch millis into a human-readable English fallback display date. */
 actual fun formatDisplayDate(epochMillis: Long): String =
     formatWithCached(displayDateFormatThreadLocal, epochMillis)
 
+/** Computes local-timezone Saturday-aligned calendar bounds for a [weeksCount]-week heatmap. */
 actual fun calculateHeatmapGridBounds(weeksCount: Int): HeatmapCalendarBounds {
     val cal = reusableCalendarThreadLocal.get()!!.apply {
         timeZone = TimeZone.getDefault()
@@ -79,6 +90,7 @@ actual fun calculateHeatmapGridBounds(weeksCount: Int): HeatmapCalendarBounds {
     )
 }
 
+/** Adds [days] calendar days via `Calendar` so Daylight Saving jumps don't drift by an hour. */
 actual fun addDaysMillis(epochMillis: Long, days: Int): Long {
     val cal = reusableCalendarThreadLocal.get()!!.apply {
         timeZone = TimeZone.getDefault()

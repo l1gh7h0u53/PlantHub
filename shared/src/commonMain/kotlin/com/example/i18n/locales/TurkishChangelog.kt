@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Turkish release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val TurkishChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "Sürüm Notları",
@@ -18,8 +29,41 @@ val TurkishChangelog: ChangelogStrings by lazy {
         statusFoundation = "TEMEL",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "28 Dilde Yerelleştirme, Gerçek RTL, Biyometrik Kasa Kilidi ve Çerçevesiz Hap Seçiciler",
+                date = "Aralık 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "28 Dilde Tam Yerelleştirme Paketi",
+                        description = "Tüm ekranlar, bildirimler, canlı çip, tur, gizlilik metinleri ve sürüm notları cihaz dili algılama, yerel sıralama ve 0–9 biçimleriyle 28 dile çevrildi."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Uçtan Uca Gerçek RTL ve Bitişik Yazı Koruması",
+                        description = "Arapça ve Farsça için canlı RTL sistem uyumu, aynalanmış ışık göstergeleri ve kasa grafikleri, Bidi metin izolasyonu ve evrensel oynat simgesi."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Biyometrik Uygulama ve Fotoğraf Kasası Kilidi",
+                        description = "Fotoğraf kasasını ve tüm uygulamayı parmak izi, yüz tanıma veya cihaz şifresiyle arka plan kilidi ve FLAG_SECURE ekran korumasıyla güvenceye alır."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Dış Çerçevesiz Yaylı Hap Ayarları",
+                        description = "Tema, Monet, Uyarılar ve Canlı Çip seçicileri yaylı sıçrama ve renk geçişli tam hap butonlara yükseltildi ve daha sade görünüm için dış çerçeve kaldırıldı."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Kararlı Sürüm Temizliği ve Otomatik İzinler",
+                        description = "Beta test uyarıları ve başlangıç bitkileri temiz bir başlangıç için kaldırıldı; uyarılar açıldığında bildirim izni otomatik istenir."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Hata Düzeltmeleri, Notlar ve Sessiz Sürprizler",
+                        description = "Veritabanı kapanış yarışları ve RTL grafik dokunma noktaları düzeltildi, kod açıklamaları genişletildi ve meraklı gözler için birkaç küçük sır gizlendi."
+                    )
+                ),
+                architecturalSummary = "28 Dil KMP i18n • Gerçek RTL & Bidi • BiometricPrompt & FLAG_SECURE • Çerçevesiz M3 Haplar • Temiz Başlangıç • Sürüm 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Acil Bitki Düzenleme, Tam Yığın Motor Performansı ve Kararlılık İyileştirmeleri",
                 date = "Kasım 2026",
                 highlights = listOf(

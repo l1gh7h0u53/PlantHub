@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
@@ -59,9 +63,9 @@ import com.example.i18n.formatNativeInt
 import com.example.i18n.sortLanguagesAlphabetically
 
 /**
- * Full-screen Material 3 Expressive language selector with live search bar
- * and active-locale alphabetical collation across all 28 supported languages.
- * Displays clean localized language names only (no flag emojis).
+ * Full-screen Material 3 Expressive language selector with live search and active-locale
+ * alphabetical sorting across all 28 supported languages. Keeps rows strictly flag-emoji-free
+ * because geopolitics and botanical timers mix about as well as bleach and nutrients.
  */
 @Composable
 fun LanguageSelectorScreen(
@@ -91,7 +95,8 @@ fun LanguageSelectorScreen(
             sortedLanguages
         } else {
             sortedLanguages.filter { lang ->
-                strings.languageName(lang).contains(query, ignoreCase = true)
+                strings.languageName(lang).contains(query, ignoreCase = true) ||
+                    lang.nativeName.contains(query, ignoreCase = true)
             }
         }
     }
@@ -332,18 +337,31 @@ fun LanguageSelectorScreen(
                                         }
                                     }
 
-                                    Text(
-                                        text = localizedName,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSelected) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface
-                                        },
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = language.nativeName,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                                            color = if (isSelected) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurface
+                                            },
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = localizedName,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = if (isSelected) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
                                 }
 
                                 if (isSelected) {

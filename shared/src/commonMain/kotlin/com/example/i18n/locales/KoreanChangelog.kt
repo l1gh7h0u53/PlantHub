@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Korean release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val KoreanChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "릴리스 노트",
@@ -18,8 +29,41 @@ val KoreanChangelog: ChangelogStrings by lazy {
         statusFoundation = "기반",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "28개 언어 현지화, 완전한 RTL, 생체 인식 잠금 및 테두리 없는 필 UI 개선",
+                date = "2026년 12월",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "28개 언어 완전 현지화 패키지",
+                        description = "모든 화면, 알림, 라이브 칩, 둘러보기, 개인정보 안내 및 변경 로그를 28개 언어로 번역하고 기기 언어 자동 감지, 정렬 및 0–9 형식을 적용했습니다."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "완전한 RTL 지원 및 필기체 보호",
+                        description = "아랍어와 페르시아어 실시간 RTL 동기화, 광주기 게이지·보관함 차트 반전, Bidi 혼합 텍스트 격리 및 재생 아이콘 방향 유지를 구현했습니다."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "생체 인식 앱 및 사진 보관함 잠금",
+                        description = "지문·얼굴 인식·기기 잠금으로 사진 보관함과 앱 전체를 보호하며 백그라운드 자동 잠금과 FLAG_SECURE 화면 캡처 차단을 지원합니다."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "외부 테두리 없는 탄성 필 설정 버튼",
+                        description = "테마·Monet·알림·라이브 칩 선택기에 스프링 바운스와 색상 전환이 적용된 완전한 필 형태를 도입하고 외부 테두리를 제거해 깔끔하게 다듬었습니다."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "안정화 정리 및 자동 알림 권한 요청",
+                        description = "베타 테스트 알림과 기본 샘플 식물을 제거해 깨끗한 빈 화면으로 시작하며, 알림이나 라이브 칩을 켤 때 자동으로 알림 권한을 요청합니다."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "버그 수정, 코드 주석 및 숨은 비밀 요소",
+                        description = "DB 종료 경합과 RTL 차트 터치 좌표를 수정하고 코드 주석을 보강했으며, 호기심 많은 사용자를 위해 눈에 띄지 않는 작은 비밀들을 조용히 숨겨두었습니다."
+                    )
+                ),
+                architecturalSummary = "28개 언어 KMP i18n • 완전 RTL & Bidi • BiometricPrompt & FLAG_SECURE • 테두리 없는 M3 필 • 빈 초기 시작 • 앱 버전 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "긴급 식물 수정, 전체 스택 성능 향상 및 안정성 다듬기",
                 date = "2026년 11월",
                 highlights = listOf(

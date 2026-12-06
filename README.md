@@ -4,7 +4,7 @@
 
 PlantHub is a vibe coded zero-trust, local-first Android application designed for craft growers and plant enthusiasts. It operates with zero network permissions, storing all records, care metrics, telemetry, and high-resolution photos strictly inside the device's local sandbox.
 
-[![Version](https://img.shields.io/badge/version-1.9.0-blue.svg)](https://github.com/l1gh7h0u53/planthub/releases/tag/v1.9.0)
+[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/l1gh7h0u53/planthub/releases/tag/v2.0.0)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF.svg)](https://kotlinlang.org/)
 [![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4.svg)](https://developer.android.com/jetpack/compose)
 [![Material 3](https://img.shields.io/badge/Material%20Design-M3%20Expressive-7B1FA2.svg)](https://m3.material.io/)
@@ -80,7 +80,7 @@ In creating this Kotlin Application, I collaborated with Gemini to assist with C
 
 ## 🌍 Implemented Languages (28)
 
-PlantHub includes full localization across all UI screens, notifications, Live Timer Status Chips, the Feature Tour, Privacy disclosures, reports, and all historical release notes (`v0.8`–`v1.9.0`), featuring instant in-app switching, device-locale auto-detection, active-locale alphabetical sorting, full RTL layout mirroring for Arabic and Persian, and locale-aware date, 12h/24h time, and decimal formatting with standard `0–9` digits.
+PlantHub includes full localization across all UI screens, notifications, Live Timer Status Chips, the Feature Tour, Privacy disclosures, reports, and all historical release notes (`v0.8`–`v2.0.0`), featuring instant in-app switching, device-locale auto-detection, active-locale alphabetical sorting, full RTL layout mirroring for Arabic and Persian, and locale-aware date, 12h/24h time, and decimal formatting with standard `0–9` digits.
 
 * 🇦🇪 / 🇸🇦 Arabic (العربية) — `ar` *(RTL)*
 * 🇧🇩 Bengali (বাংলা) — `bn`

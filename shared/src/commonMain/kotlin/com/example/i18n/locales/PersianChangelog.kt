@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Persian release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val PersianChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "یادداشت‌های انتشار",
@@ -18,8 +29,41 @@ val PersianChangelog: ChangelogStrings by lazy {
         statusFoundation = "پایه",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "بومی‌سازی ۲۸ زبانه، پشتیبانی واقعی RTL، قفل بیومتریک و طراحی تمیزتر دکمه‌های کپسولی",
+                date = "دسامبر ۲۰۲۶",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "بومی‌سازی کامل در ۲۸ زبان",
+                        description = "ترجمه تمامی صفحات، اعلان‌ها، تراشه زنده، راهنما، حریم خصوصی و تاریخچه نسخه‌ها به ۲۸ زبان همراه با تشخیص خودکار زبان دستگاه و قالب‌بندی ارقام 0–9."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "پشتیبانی واقعی RTL و محافظت از خط شکسته",
+                        description = "همگام‌سازی زنده راست‌به‌چپ برای فارسی و عربی، آینه‌سازی سنجه‌ها و نمودارهای خزانه، جداسازی متون ترکیبی Bidi و حفظ جهت یکسان آیکون پخش."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "قفل بیومتریک برنامه و خزانه تصاویر",
+                        description = "محافظت از خزانه تصاویر و کل برنامه با اثر انگشت، چهره یا رمز دستگاه همراه با قفل خودکار در پس‌زمینه و سپر ضداسکرین‌شات FLAG_SECURE."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "دکمه‌های کپسولی فنری بدون قاب بیرونی",
+                        description = "گزینه‌های پوسته، Monet، هشدارها و تراشه زنده به کپسول‌های تمام‌گرد با انیمیشن فنری ارتقا یافتند و مرز بیرونی برای ظاهری تمیزتر حذف شد."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "پاک‌سازی نسخه پایدار و مجوز خودکار",
+                        description = "هشدارهای آزمایشی بتا و گیاهان نمونه اولیه حذف شدند تا نصب تازه کاملاً خالی آغاز شود و مجوز اعلان هنگام فعال‌سازی خودکار درخواست گردد."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "رفع خطاها، مستندات و رازهای پنهان",
+                        description = "رفع تداخل بسته شدن پایگاه داده و لمس نمودارهای RTL، تکمیل توضیحات کد و پنهان کردن چند راز کوچک در گوشه‌وکنار برنامه برای کنجکاوها."
+                    )
+                ),
+                architecturalSummary = "بومی‌سازی ۲۸ زبانه KMP • RTL واقعی و Bidi • BiometricPrompt و FLAG_SECURE • کپسول M3 بدون مرز • شروع تمیز • نسخه 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "ویرایش اضطراری گیاه، بهینه‌سازی کارایی سراسری و پایداری",
                 date = "نوامبر 2026",
                 highlights = listOf(

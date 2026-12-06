@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Bengali release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val BengaliChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "রিলিজ নোট",
@@ -18,8 +29,41 @@ val BengaliChangelog: ChangelogStrings by lazy {
         statusFoundation = "ভিত্তি",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "২৮-ভাষা লোকালাইজেশন, সম্পূর্ণ RTL, বায়োমেট্রিক ভল্ট লক ও পিল UI পলিশ",
+                date = "ডিসেম্বর ২০২৬",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "২৮টি ভাষায় সম্পূর্ণ লোকালাইজেশন",
+                        description = "ডিভাইসের লোকেল শনাক্তকরণ, সক্রিয় ভাষায় বর্ণানুক্রমিক সাজানো এবং ০–৯ স্থানীয় তারিখ/সময়/দশমিক ফরম্যাটসহ সব স্ক্রিন, বিজ্ঞপ্তি ও চেঞ্জলগ ২৮ ভাষায় অনূদিত।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "প্রকৃত RTL ও কার্সিভ টাইপোগ্রাফি সুরক্ষা",
+                        description = "আরবি ও ফার্সির জন্য লাইভ ডান-থেকে-বাম লেআউট ও ওএস সিঙ্ক, মিরর করা লাইট গেজ ও ভল্ট চার্ট, Bidi টেক্সট আইসোলেশন এবং সার্বজনীন প্লে আইকন।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "বায়োমেট্রিক অ্যাপ ও ফটো ভল্ট লক",
+                        description = "ফিঙ্গারপ্রিন্ট, ফেস আনলক বা ডিভাইস পিনের মাধ্যমে ফটো ভল্ট ও সম্পূর্ণ অ্যাপ সুরক্ষা, ব্যাকগ্রাউন্ড অটো-লক এবং FLAG_SECURE স্ক্রিন সুরক্ষা।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "আউটার ব্যারিয়ারমুক্ত বাউন্সি পিল সেটিংস",
+                        description = "থিম, মনেট, অ্যালার্ট ও লাইভ চিপ বাটনগুলোকে স্প্রিং বাউন্স ও রঙ পরিবর্তনের পূর্ণ পিল আকারে আপগ্রেড করে বাইরের বর্ডার সরানো হয়েছে।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "স্থিতিশীল ক্লিনআপ ও স্বয়ংক্রিয় অনুমতি",
+                        description = "বেটা টেস্ট অ্যালার্ট ও স্টার্টার বীজ ডেটা সরিয়ে নতুন ইনস্টল সম্পূর্ণ খালি রাখা হয়েছে এবং অ্যালার্ট চালুর সময় স্বয়ংক্রিয়ভাবে নোটিফিকেশন অনুমতি চাওয়া হয়।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "বাগ ফিক্স, ডকুমেন্টেশন ও গোপন চমক",
+                        description = "ডাটাবেস ক্লোজিং রেস ও RTL চার্ট টাচ নির্ভুলতা ঠিক করা হয়েছে, কোড কমেন্ট বাড়ানো হয়েছে এবং অন্বেষকদের জন্য নীরবে কিছু গোপন বিষয় লুকানো হয়েছে।"
+                    )
+                ),
+                architecturalSummary = "২৮-ভাষা KMP i18n • প্রকৃত RTL ও Bidi • BiometricPrompt ও FLAG_SECURE • ব্যারিয়ারমুক্ত M3 পিল • সংস্করণ ২.০.০"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "জরুরি গাছ সম্পাদনা, ফুল-স্ট্যাক ইঞ্জিন পারফরম্যান্স ও স্থিতিশীলতা উন্নতি",
                 date = "নভেম্বর 2026",
                 highlights = listOf(

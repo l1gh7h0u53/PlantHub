@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete Czech localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val CzechStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.CZECH,
@@ -450,13 +462,13 @@ val CzechStrings: AppStrings by lazy {
             reloadStarterBtn = "Znovu načíst ukázkové rostliny (60 dní)",
             changelogSectionTitle = "Poznámky k vydání & Změny",
             changelogSectionSubtitle = "Novinky, vylepšení UI a aktualizace jádra",
-            changelogPreviewVersion = "v1.9.0 Aktuální",
+            changelogPreviewVersion = "v2.0.0 Aktuální",
             changelogPreviewBadge = "Nouzová úprava & Výkon",
             viewFullReleaseNotesBtn = "Zobrazit celou historii verzí",
             replayTourBtn = "Znovu přehrát průvodce funkcemi",
             privacySectionTitle = "Soukromí & Filozofie",
             privacySectionSubtitle = "Vibecoded manifest, lokální politika & architektura",
-            privacyBadgeActive = "v1.9.0 Aktivní",
+            privacyBadgeActive = "v2.0.0 Aktivní",
             privacyHighlightBadge = "Záruka nulového cloudu",
             privacySummary = "100% lokální úložiště SQLite. Žádné sledování ani účty.",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val CzechStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Soukromí & Filozofie",
-            subtitle = "Prohlášení Solo Vibecoder v1.9.0",
+            subtitle = "Prohlášení Solo Vibecoder v2.0.0",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -701,12 +713,42 @@ val CzechStrings: AppStrings by lazy {
         ),
         changelog = CzechChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Engine Compose Multiplatform & Room KMP • v1.9.0",
+            engineSubtitle = "Engine Compose Multiplatform & Room KMP • v2.0.0",
             tourAndPhilosophyTitle = "Průvodce & Filozofie",
             focusButton = "Fokus",
             featureTourButton = "Průvodce",
             addCultivarButton = "Přidat rostlinu",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "Biometrický zámek a soukromí",
+            settingsSubtitle = "Chraňte osobní data rostlin a trezor fotografií otiskem prstu, obličejem nebo PINem zařízení",
+            appLockTitle = "Zámek aplikace (všechna data rostlin)",
+            appLockSubtitle = "Vyžadovat biometrické odemčení nebo kód zařízení při otevření aplikace a návratu z pozadí",
+            vaultLockTitle = "Zámek trezoru fotografií",
+            vaultLockSubtitle = "Vyžadovat biometrické ověření nebo kód zařízení před zobrazením fotek a měření",
+            lockNowBtn = "Zamknout aplikaci a trezor",
+            lockVaultDesc = "Zamknout trezor fotografií",
+            enrollRequiredTitle = "Zámek zařízení není nastaven",
+            enrollRequiredBody = "Před zapnutím ochrany nastavte v zabezpečení Androidu otisk prstu, odemčení obličejem nebo PIN/gesto.",
+            openDeviceSecurityBtn = "Otevřít nastavení zabezpečení",
+            hardwareUnavailableMessage = "Biometrický senzor nebo ověření zařízení není na tomto zařízení momentálně dostupné.",
+            promptAppTitle = "Odemknout PlantHub",
+            promptAppSubtitle = "Ověřte svou totožnost pro přístup k osobním datům rostlin",
+            promptVaultTitle = "Odemknout trezor fotografií",
+            promptVaultSubtitle = "Ověřte svou totožnost pro zobrazení soukromých fotografií vývoje",
+            promptVerifyTitle = "Potvrdit totožnost",
+            promptVerifySubtitle = "Ověřte se pro změnu nastavení zámku soukromí PlantHub",
+            promptNegativeCancel = "Zrušit",
+            lockScreenAppTitle = "Data rostlin jsou zamčena",
+            lockScreenAppBody = "Vaše kultivary, plány péče, záznamy a místní zálohy jsou chráněny. Ověřte se otiskem prstu, obličejem nebo PINem.",
+            lockScreenVaultTitle = "Trezor fotografií je zamčen",
+            lockScreenVaultBody = "Vaše milníkové fotografie a měření výšky jsou uzamčeny. Ověřte se otiskem prstu, obličejem nebo PINem.",
+            unlockWithBiometricsBtn = "Odemknout biometrií",
+            authCancelledMessage = "Ověření bylo zrušeno. Až budete připraveni, klepněte níže.",
+            authFailedFormat = "Ověření se nepodařilo dokončit: %1\$s",
+            protectedBadge = "Chráněno biometrií",
+            screenPrivacyBadge = "Snímky obrazovky a náhled v přehledu aplikací jsou při zamčení blokovány"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "Arabština",

@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.ui.components
 
 import androidx.compose.ui.graphics.Color
@@ -10,7 +14,8 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
 /**
- * Official Google Material Symbols Outlined 24dp Cannabis icon
+ * Official Google Material Symbols Outlined 24dp Cannabis vector asset baked directly into Kotlin
+ * so we don't pay XML inflation tax just to render a leaf.
  * Source: https://fonts.gstatic.com/render/v1/Material+Symbols+Outlined/24dp/cannabis.kt?var=opsz,wght,FILL,GRAD,ROND@24,400,0,0,50
  */
 public val CannabisSymbol: ImageVector

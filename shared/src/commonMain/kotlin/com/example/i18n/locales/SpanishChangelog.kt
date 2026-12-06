@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Spanish release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val SpanishChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "Notas de la Versión",
@@ -18,8 +29,41 @@ val SpanishChangelog: ChangelogStrings by lazy {
         statusFoundation = "BASE",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Localización en 28 idiomas, RTL real, bloqueo biométrico y píldoras sin borde externo",
+                date = "Diciembre de 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Suite completa en 28 idiomas",
+                        description = "Todas las pantallas, notificaciones, chip en vivo, recorrido, privacidad e historial traducidos a 28 idiomas con detección de idioma, orden alfabético y formatos 0–9."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "RTL real integral y protección cursiva",
+                        description = "Sincronización RTL para árabe y persa, medidores y gráficos invertidos, aislamiento Bidi para métricas mixtas e icono de reproducción universal conservado."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Bloqueo biométrico de la app y bóveda",
+                        description = "Protege la bóveda de fotos y toda la app con huella, rostro o PIN del dispositivo con autobloqueo en segundo plano y escudo FLAG_SECURE."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Selectores en píldora elásticos sin barrera externa",
+                        description = "Tema, Monet, Alertas y Chip en Vivo ahora usan píldoras con rebote elástico y cambio de color, eliminando el contorno exterior para un diseño más limpio."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Limpieza estable y permisos automáticos",
+                        description = "Se retiraron las alertas de prueba Beta y plantas de ejemplo para un inicio vacío limpio, pidiendo permiso de notificaciones automáticamente al activarlas."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Correcciones, documentación y secretos sutiles",
+                        description = "Corregidas carreras al cerrar la base y toques en gráficos RTL, ampliados los comentarios de código y escondidos con discreción un par de secretos."
+                    )
+                ),
+                architecturalSummary = "i18n KMP 28 idiomas • RTL Real y Bidi • BiometricPrompt y FLAG_SECURE • Píldoras M3 sin borde • Inicio vacío • Versión 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Edición de Emergencia, Rendimiento Integral y Estabilidad",
                 date = "Noviembre 2026",
                 highlights = listOf(

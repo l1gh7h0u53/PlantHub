@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete Icelandic localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val IcelandicStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.ICELANDIC,
@@ -450,13 +462,13 @@ val IcelandicStrings: AppStrings by lazy {
             reloadStarterBtn = "Endurhlaða Byrjunarplöntum (60 Dagar)",
             changelogSectionTitle = "Útgáfupunktar & Breytingaskrá",
             changelogSectionSubtitle = "Útgáfupunktar, viðmótsbætur & vélaruppfærslur",
-            changelogPreviewVersion = "v1.9.0 Núverandi",
+            changelogPreviewVersion = "v2.0.0 Núverandi",
             changelogPreviewBadge = "Neyðarbreyting & Afköst",
             viewFullReleaseNotesBtn = "Skoða Alla Útgáfusögu",
             replayTourBtn = "Endurtaka Kynningu",
             privacySectionTitle = "Persónuvernd & Heimspeki",
             privacySectionSubtitle = "Vibecoded stefnuyfirlýsing, staðbundin stefna & högun",
-            privacyBadgeActive = "v1.9.0 Virk",
+            privacyBadgeActive = "v2.0.0 Virk",
             privacyHighlightBadge = "Engin-Ský Trygging",
             privacySummary = "100% staðbundin SQLite-geymsla. Engin rakning eða aðgangar.",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val IcelandicStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Persónuvernd & Heimspeki",
-            subtitle = "Solo Vibecoder Yfirlýsing v1.9.0",
+            subtitle = "Solo Vibecoder Yfirlýsing v2.0.0",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -701,12 +713,42 @@ val IcelandicStrings: AppStrings by lazy {
         ),
         changelog = IcelandicChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v1.9.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.0",
             tourAndPhilosophyTitle = "Kynning & Heimspeki",
             focusButton = "Fókus",
             featureTourButton = "Kynning",
             addCultivarButton = "Bæta Við Plöntu",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "Líffræðileg læsing og persónuvernd",
+            settingsSubtitle = "Verndaðu persónuleg plöntugögn og myndageymslu með fingrafari, andlitsgreiningu eða PIN-númeri tækis",
+            appLockTitle = "Forritalæsing (öll plöntugögn)",
+            appLockSubtitle = "Krefjast líffræðilegrar eða tækjalæsingar þegar forritið er opnað eða snúið til baka úr bakgrunni",
+            vaultLockTitle = "Læsing myndageymslu",
+            vaultLockSubtitle = "Krefjast líffræðilegrar eða tækjalæsingar áður en þróunarmyndir og mælingar eru skoðaðar",
+            lockNowBtn = "Læsa forriti og geymslu núna",
+            lockVaultDesc = "Læsa myndageymslu",
+            enrollRequiredTitle = "Tækjalæsing ekki uppsett",
+            enrollRequiredBody = "Settu upp fingrafar, andlitsgreiningu eða PIN/mynstur í öryggisstillingum Android áður en vernd er virkjuð.",
+            openDeviceSecurityBtn = "Opna öryggisstillingar",
+            hardwareUnavailableMessage = "Líffræðilegur vélbúnaður eða auðkenning tækis er ekki tiltæk á þessu tæki eins og er.",
+            promptAppTitle = "Opna PlantHub",
+            promptAppSubtitle = "Staðfestu auðkenni þitt til að fá aðgang að persónulegum plöntugögnum",
+            promptVaultTitle = "Opna myndageymslu",
+            promptVaultSubtitle = "Staðfestu auðkenni þitt til að skoða einkamyndir af vexti",
+            promptVerifyTitle = "Staðfesta auðkenni",
+            promptVerifySubtitle = "Auðkenndu þig til að uppfæra persónuverndarlæsingar í PlantHub",
+            promptNegativeCancel = "Hætta við",
+            lockScreenAppTitle = "Plöntugögn læst",
+            lockScreenAppBody = "Afbrigðin þín, umhirðuáætlanir, færslur og staðbundin afrit eru varin. Auðkenndu þig með fingrafari, andliti eða PIN.",
+            lockScreenVaultTitle = "Myndageymsla læst",
+            lockScreenVaultBody = "Áfangamyndir og hæðarmælingar eru innsiglaðar. Auðkenndu þig með fingrafari, andliti eða PIN til að skoða.",
+            unlockWithBiometricsBtn = "Opna með líffræðilegri auðkenningu",
+            authCancelledMessage = "Auðkenningu hætt við. Ýttu hér fyrir neðan þegar þú ert tilbúinn að opna.",
+            authFailedFormat = "Ekki tókst að ljúka auðkenningu: %1\$s",
+            protectedBadge = "Líffræðilega varið",
+            screenPrivacyBadge = "Skjámyndir og forskoðun í nýlegum forritum eru lokaðar meðan læst er"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "Arabíska",

@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Ukrainian release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val UkrainianChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "Примітки до випуску",
@@ -18,8 +29,41 @@ val UkrainianChangelog: ChangelogStrings by lazy {
         statusFoundation = "ОСНОВА",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Локалізація 28 мовами, справжній RTL, біометричний замок і капсули без рамки",
+                date = "Грудень 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Повна локалізація 28 мовами",
+                        description = "Усі екрани, сповіщення, живий чип, тур, приватність та історія змін перекладені на 28 мов з автовизначенням, локальним сортуванням і цифрами 0–9."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Справжній RTL та захист курсивного письма",
+                        description = "Жива синхронізація RTL для арабської та перської мов, віддзеркалені шкали та графіки сховища, ізоляція Bidi й універсальна іконка відтворення."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Біометричний захист додатку та фотосховища",
+                        description = "Захист фотосховища і всього додатку відбитком, обличчям або паролем пристрою з автоблокуванням у фоні та щитом екрана FLAG_SECURE."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Пружні капсули налаштувань без зовнішньої рамки",
+                        description = "Перемикачі теми, Monet, сповіщень і живого чипа отримали пружну анімацію капсул зі зміною кольору та позбулися зовнішнього контуру для чистішого вигляду."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Очищення стабільного релізу й автодозволи",
+                        description = "Прибрано бета-тести сповіщень і стартові рослини для чистого порожнього запуску, а дозвіл на сповіщення запитується автоматично при ввімкненні."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Виправлення, документація та тихі секрети",
+                        description = "Виправлено стани гонитви закриття БД і натискань на RTL-графіках, розширено коментарі коду та непомітно приховано кілька маленьких таємниць."
+                    )
+                ),
+                architecturalSummary = "KMP i18n 28 мов • Справжній RTL & Bidi • BiometricPrompt & FLAG_SECURE • Капсули M3 без рамки • Чистий старт • Версія 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Екстрене редагування рослини, продуктивність усього стека та полірування стабільності",
                 date = "Листопад 2026",
                 highlights = listOf(

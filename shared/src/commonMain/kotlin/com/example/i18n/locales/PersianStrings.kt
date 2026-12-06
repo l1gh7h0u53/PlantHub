@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete Persian localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val PersianStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.PERSIAN,
@@ -450,13 +462,13 @@ val PersianStrings: AppStrings by lazy {
             reloadStarterBtn = "بارگذاری مجدد ارقام اولیه و تاریخچه 60 روزه",
             changelogSectionTitle = "یادداشت‌های انتشار و تاریخچه تغییرات",
             changelogSectionSubtitle = "توضیحات نسخه‌ها، تحولات رابط و ارتقای موتور",
-            changelogPreviewVersion = "v1.9.0 فعلی",
+            changelogPreviewVersion = "v2.0.0 فعلی",
             changelogPreviewBadge = "ویرایش اضطراری و کارایی",
             viewFullReleaseNotesBtn = "مشاهده کامل یادداشت‌های انتشار و تاریخچه معماری",
             replayTourBtn = "پخش مجدد تور ویژگی‌ها و قابلیت‌ها",
             privacySectionTitle = "حریم خصوصی و فلسفه",
             privacySectionSubtitle = "بیانیه توسعه‌دهنده مستقل، سیاست آفلاین و معماری",
-            privacyBadgeActive = "v1.9.0 فعال",
+            privacyBadgeActive = "v2.0.0 فعال",
             privacyHighlightBadge = "تضمین بدون ابر",
             privacySummary = "ذخیره‌سازی 100% محلی SQLite. بدون ردیابی یا حساب کاربری.",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val PersianStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "حریم خصوصی و فلسفه",
-            subtitle = "افشاگری و شرایط نسخه v1.9.0",
+            subtitle = "افشاگری و شرایط نسخه v2.0.0",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "توسعه‌دهنده مستقل",
@@ -701,12 +713,42 @@ val PersianStrings: AppStrings by lazy {
         ),
         changelog = PersianChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "موتور Compose Multiplatform و Room KMP • v1.9.0",
+            engineSubtitle = "موتور Compose Multiplatform و Room KMP • v2.0.0",
             tourAndPhilosophyTitle = "تور و فلسفه",
             focusButton = "تمرکز",
             featureTourButton = "تور ویژگی‌ها",
             addCultivarButton = "افزودن رقم",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "قفل بیومتریک و حریم خصوصی",
+            settingsSubtitle = "از داده‌های شخصی گیاهان و گاوصندوق عکس خود با اثر انگشت، تشخیص چهره یا پین دستگاه محافظت کنید",
+            appLockTitle = "قفل برنامه (همه داده‌های گیاهان)",
+            appLockSubtitle = "درخواست تأیید بیومتریک یا قفل دستگاه هنگام باز کردن برنامه یا بازگشت از پس‌زمینه",
+            vaultLockTitle = "قفل گاوصندوق عکس",
+            vaultLockSubtitle = "درخواست تأیید بیومتریک یا قفل دستگاه پیش از نمایش عکس‌های پیشرفت و اندازه‌گیری‌ها",
+            lockNowBtn = "قفل کردن برنامه و گاوصندوق",
+            lockVaultDesc = "قفل گاوصندوق عکس",
+            enrollRequiredTitle = "قفل دستگاه تنظیم نشده است",
+            enrollRequiredBody = "پیش از فعال‌سازی محافظت، اثر انگشت، تشخیص چهره یا پین/الگوی صفحه را در تنظیمات امنیتی Android تنظیم کنید.",
+            openDeviceSecurityBtn = "باز کردن تنظیمات امنیتی",
+            hardwareUnavailableMessage = "سخت‌افزار بیومتریک یا احراز هویت دستگاه در حال حاضر در دسترس نیست.",
+            promptAppTitle = "باز کردن قفل PlantHub",
+            promptAppSubtitle = "هویت خود را برای دسترسی به داده‌های شخصی گیاهان تأیید کنید",
+            promptVaultTitle = "باز کردن گاوصندوق عکس",
+            promptVaultSubtitle = "هویت خود را برای مشاهده عکس‌های خصوصی پیشرفت ارقام تأیید کنید",
+            promptVerifyTitle = "تأیید هویت",
+            promptVerifySubtitle = "برای تغییر تنظیمات قفل حریم خصوصی PlantHub احراز هویت کنید",
+            promptNegativeCancel = "لغو",
+            lockScreenAppTitle = "داده‌های گیاهان قفل شده است",
+            lockScreenAppBody = "ارقام، برنامه‌های مراقبت، گزارش‌ها و پشتیبان‌های محلی شما محافظت می‌شوند. با اثر انگشت، چهره یا پین دستگاه تأیید کنید.",
+            lockScreenVaultTitle = "گاوصندوق عکس قفل شده است",
+            lockScreenVaultBody = "عکس‌های مراحل و اندازه‌گیری‌های تاج محافظت شده‌اند. برای مشاهده با اثر انگشت، چهره یا پین دستگاه تأیید کنید.",
+            unlockWithBiometricsBtn = "باز کردن با بیومتریک",
+            authCancelledMessage = "احراز هویت لغو شد. هر زمان آماده باز کردن بودید زیر را لمس کنید.",
+            authFailedFormat = "احراز هویت تکمیل نشد: %1\$s",
+            protectedBadge = "محافظت‌شده با بیومتریک",
+            screenPrivacyBadge = "ثبت تصویر صفحه و پیش‌نمایش برنامه‌های اخیر در زمان قفل مسدود است"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "عربی",

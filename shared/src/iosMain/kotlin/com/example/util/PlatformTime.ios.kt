@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.util
 
 import platform.Foundation.NSCalendar
@@ -15,6 +20,7 @@ import platform.Foundation.NSLocale
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.timeIntervalSince1970
 
+/** Current wall-clock epoch milliseconds translated from iOS `NSDate` seconds. */
 actual fun currentTimeMillis(): Long {
     return (NSDate().timeIntervalSince1970 * 1000.0).toLong()
 }
@@ -34,18 +40,22 @@ private val iosDisplayDateFormatter = NSDateFormatter().apply {
     dateFormat = "EEE, MMM d, yyyy"
 }
 
+/** Formats epoch millis into POSIX 12h US time notation. */
 actual fun formatTime12h(epochMillis: Long): String {
     return iosTime12hFormatter.stringFromDate(NSDate.dateWithTimeIntervalSince1970(epochMillis / 1000.0))
 }
 
+/** Formats epoch millis into a canonical local `yyyy-MM-dd` bucket key. */
 actual fun formatDateKey(epochMillis: Long): String {
     return iosDateKeyFormatter.stringFromDate(NSDate.dateWithTimeIntervalSince1970(epochMillis / 1000.0))
 }
 
+/** Formats epoch millis into a legible iOS fallback tooltip date string. */
 actual fun formatDisplayDate(epochMillis: Long): String {
     return iosDisplayDateFormatter.stringFromDate(NSDate.dateWithTimeIntervalSince1970(epochMillis / 1000.0))
 }
 
+/** Computes Saturday-aligned calendar bounds for a [weeksCount]-week heatmap using `NSCalendar`. */
 actual fun calculateHeatmapGridBounds(weeksCount: Int): HeatmapCalendarBounds {
     val calendar = NSCalendar.currentCalendar
     val now = NSDate()
@@ -74,6 +84,7 @@ actual fun calculateHeatmapGridBounds(weeksCount: Int): HeatmapCalendarBounds {
     )
 }
 
+/** Advances [epochMillis] by [days] calendar days safely across DST boundaries via `NSCalendar`. */
 actual fun addDaysMillis(epochMillis: Long, days: Int): Long {
     val calendar = NSCalendar.currentCalendar
     val date = NSDate.dateWithTimeIntervalSince1970(epochMillis / 1000.0)

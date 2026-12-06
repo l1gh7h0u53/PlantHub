@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
@@ -37,7 +41,8 @@ import com.example.i18n.fmt
 import com.example.i18n.formatNativeDecimal
 
 /**
- * AddCareLogDialog provides a Material 3 dialog for recording agronomic maintenance events.
+ * Material 3 dialog for logging agronomic maintenance events with exact measurements (mL, pH,
+ * EC/PPM) so "I swear I watered it yesterday" stops being an empirical guess.
  */
 @Composable
 fun AddCareLogDialog(

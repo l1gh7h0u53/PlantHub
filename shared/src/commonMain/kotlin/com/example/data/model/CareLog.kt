@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.data.model
 
 import androidx.room.Entity
@@ -6,6 +10,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.example.util.currentTimeMillis
 
+/** Supported maintenance actions; covers everything from watering to writing passive-aggressive notes. */
 enum class CareActionType(val displayName: String, val shortCode: String) {
     WATER("Watering", "H2O"),
     MIST("Misting & Foliar", "MIST"),
@@ -15,6 +20,7 @@ enum class CareActionType(val displayName: String, val shortCode: String) {
     NOTE("Observation Note", "LOG")
 }
 
+/** Room entity recording one care event tied via cascading foreign key to a parent [Plant]. */
 @Entity(
     tableName = "care_logs",
     foreignKeys = [

@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example
 
 import android.content.Context
@@ -45,6 +50,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+/**
+ * Verifies OS-driven daltonizer detection, high-contrast ink escalation, Okabe-Ito/Tol palettes,
+ * and TalkBack semantics without exposing gimmicky in-app accessibility toggles.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class AccessibilitySuiteTest {
@@ -59,6 +68,7 @@ class AccessibilitySuiteTest {
         context = ApplicationProvider.getApplicationContext()
     }
 
+    /** Confirms Android `Settings.Secure` daltonizer & high-contrast values map cleanly without blowing up. */
     @Test
     fun `readAndroidAccessibilityState maps OS daltonizer and high contrast text automatically`() {
         val resolver = context.contentResolver

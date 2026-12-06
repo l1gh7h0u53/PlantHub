@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete German localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val GermanStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.GERMAN,
@@ -450,13 +462,13 @@ val GermanStrings: AppStrings by lazy {
             reloadStarterBtn = "Beispielsorten & 60-Tage-Verlauf neu laden",
             changelogSectionTitle = "Versionshinweise & Änderungsprotokoll",
             changelogSectionSubtitle = "Versionsnotizen, UI-Updates & Engine-Verbesserungen",
-            changelogPreviewVersion = "v1.9.0 Aktuell",
+            changelogPreviewVersion = "v2.0.0 Aktuell",
             changelogPreviewBadge = "Notfall-Edit & Performance",
             viewFullReleaseNotesBtn = "Vollständige Versionshistorie anzeigen",
             replayTourBtn = "Funktionstour erneut abspielen",
             privacySectionTitle = "Datenschutz & Philosophie",
             privacySectionSubtitle = "Vibecoded-Manifest, Offline-Richtlinie & Architektur",
-            privacyBadgeActive = "v1.9.0 Aktiv",
+            privacyBadgeActive = "v2.0.0 Aktiv",
             privacyHighlightBadge = "Null-Cloud-Garantie",
             privacySummary = "100% lokale SQLite-Speicherung. Kein Tracking, keine Konten.",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val GermanStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Datenschutz & Philosophie",
-            subtitle = "Solo-Vibecoder-Hinweis v1.9.0",
+            subtitle = "Solo-Vibecoder-Hinweis v2.0.0",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -701,12 +713,42 @@ val GermanStrings: AppStrings by lazy {
         ),
         changelog = GermanChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v1.9.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.0",
             tourAndPhilosophyTitle = "Tour & Philosophie",
             focusButton = "Fokus",
             featureTourButton = "Funktionstour",
             addCultivarButton = "Pflanze hinzufügen",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "Biometrische Sperre & Datenschutz",
+            settingsSubtitle = "Schütze persönliche Pflanzendaten und deinen Fototresor per Fingerabdruck, Gesichtserkennung oder Geräte-PIN",
+            appLockTitle = "App-Sperre (alle Pflanzendaten)",
+            appLockSubtitle = "Biometrie oder Geräteentsperrung beim Öffnen und beim Zurückkehren aus dem Hintergrund anfordern",
+            vaultLockTitle = "Fototresor-Sperre",
+            vaultLockSubtitle = "Biometrie oder Geräteentsperrung vor dem Anzeigen von Verlaufsfotos und Messwerten anfordern",
+            lockNowBtn = "App & Tresor jetzt sperren",
+            lockVaultDesc = "Fototresor sperren",
+            enrollRequiredTitle = "Gerätesperre nicht eingerichtet",
+            enrollRequiredBody = "Richte vor dem Aktivieren des Schutzes in den Android-Sicherheitseinstellungen einen Fingerabdruck, eine Gesichtserkennung oder eine PIN/ein Muster ein.",
+            openDeviceSecurityBtn = "Sicherheitseinstellungen öffnen",
+            hardwareUnavailableMessage = "Biometrie- oder Gerätesperr-Hardware ist auf diesem Gerät derzeit nicht verfügbar.",
+            promptAppTitle = "PlantHub entsperren",
+            promptAppSubtitle = "Bestätige deine Identität, um auf deine persönlichen Pflanzendaten zuzugreifen",
+            promptVaultTitle = "Fototresor entsperren",
+            promptVaultSubtitle = "Bestätige deine Identität, um private Verlaufsfotos anzuzeigen",
+            promptVerifyTitle = "Identität bestätigen",
+            promptVerifySubtitle = "Authentifiziere dich, um die PlantHub-Sperreinstellungen zu ändern",
+            promptNegativeCancel = "Abbrechen",
+            lockScreenAppTitle = "Pflanzendaten gesperrt",
+            lockScreenAppBody = "Deine Pflanzen, Pflegepläne, Protokolle und lokalen Backups sind geschützt. Authentifiziere dich per Fingerabdruck, Gesichtserkennung oder Geräte-PIN.",
+            lockScreenVaultTitle = "Fototresor gesperrt",
+            lockScreenVaultBody = "Deine Meilensteinfotos und Kronenmessungen sind geschützt. Authentifiziere dich per Fingerabdruck, Gesichtserkennung oder Geräte-PIN.",
+            unlockWithBiometricsBtn = "Biometrisch entsperren",
+            authCancelledMessage = "Authentifizierung abgebrochen. Tippe unten, sobald du bereit zum Entsperren bist.",
+            authFailedFormat = "Authentifizierung konnte nicht abgeschlossen werden: %1\$s",
+            protectedBadge = "Biometrisch geschützt",
+            screenPrivacyBadge = "Screenshots & Vorschau in den letzten Apps im gesperrten Zustand blockiert"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "Arabisch",

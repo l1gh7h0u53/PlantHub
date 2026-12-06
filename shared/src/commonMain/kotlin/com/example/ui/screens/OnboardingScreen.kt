@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 
 package com.example.ui.screens
@@ -69,8 +74,9 @@ import kotlinx.coroutines.launch
 /**
  * Multiplatform Material 3 Expressive Feature & Functions Tour.
  *
- * Uses scrollable step content, properly weighted text columns, and generous spacing
- * so titles, bullet points, icons, and buttons never overlap or clip across screen sizes.
+ * The polite onboarding walkthrough explaining how PlantHub works before the user hits "Skip"
+ * and guesses the buttons anyway. Uses scrollable step content, properly weighted text columns,
+ * and generous spacing so titles and badges never collide on narrow phones or huge tablets.
  */
 @Composable
 fun OnboardingScreen(
@@ -304,6 +310,7 @@ fun OnboardingScreen(
     }
 }
 
+/** Renders a single onboarding slide split into an Everyday Guide card and a Technical Details card. */
 @Composable
 private fun OnboardingStepContent(
     step: LocalizedOnboardingStep,
@@ -532,6 +539,7 @@ private fun OnboardingStepContent(
     }
 }
 
+/** Single bullet line with an aligned indicator dot inside onboarding feature/spec cards. */
 @Composable
 private fun TourBulletRow(
     text: String,

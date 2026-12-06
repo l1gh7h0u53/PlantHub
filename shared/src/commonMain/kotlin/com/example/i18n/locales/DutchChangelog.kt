@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Dutch release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val DutchChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "Releaseopmerkingen",
@@ -18,8 +29,41 @@ val DutchChangelog: ChangelogStrings by lazy {
         statusFoundation = "BASIS",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "28 talen i18n, echte RTL, biometrische kluisvergrendeling & strakkere pill-knoppen",
+                date = "December 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Volledige lokalisatie in 28 talen",
+                        description = "Elke pagina, melding, Live Chip, rondleiding, privacytekst en changelog vertaald met automatische taaldetectie, actieve taalsortering en 0–9 datum-/decimaalnotatie."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Echte RTL-ondersteuning en cursieve bescherming",
+                        description = "Live RTL- en OS-sync voor Arabisch en Perzisch, gespiegelde lichtmeters en kluisgrafieken, Bidi-isolatie en behoud van het universele afspeelicoon."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Biometrische app- en fotokluisbeveiliging",
+                        description = "Beveilig de fotokluis en de hele app met vingerafdruk, gezichtsherkenning of pincode met automatische achtergrondvergrendeling en FLAG_SECURE-afscherming."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Verende pill-knoppen zonder buitenrand",
+                        description = "Thema-, Monet-, meldings- en Live Chip-keuzes gebruiken ronde pillen met veerkrachtige animatie zonder buitenste kaderrand voor een rustiger ontwerp."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Stabiele opschoning & slimme rechten",
+                        description = "Bèta-testmeldingen en startplanten verwijderd zodat nieuwe installaties leeg beginnen; meldingsrechten worden automatisch gevraagd bij inschakelen."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Bugfixes, documentatie & stille extra's",
+                        description = "Database-afsluitraces en RTL-grafiektaps opgelost, codecommentaar uitgebreid en stilletjes een paar onbenoemde geheimpjes voor speurneuzen verstopt."
+                    )
+                ),
+                architecturalSummary = "28-talige KMP i18n • Echte RTL & Bidi • BiometricPrompt & FLAG_SECURE • Randloze M3-pillen • Schone start • Appversie 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Noodbewerking, Volledige Prestaties & Stabiliteit",
                 date = "November 2026",
                 highlights = listOf(

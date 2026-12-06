@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.util
 
 import android.content.Context
@@ -16,8 +20,13 @@ import com.example.i18n.formatNativeDecimal
 import com.example.i18n.formatNativeInt
 import com.example.i18n.locales.EnglishStrings
 
+/**
+ * Formats localized plain-text grow dossiers and hands them off to the Android share sheet for
+ * growers who still enjoy reading logs like field notes from an expedition.
+ */
 object GrowExportUtil {
 
+    /** Renders a complete localized text summary of cultivar metrics, care timeline, and Photo Vault entries. */
     fun generateGrowReport(
         plant: Plant,
         careLogs: List<CareLog>,
@@ -144,6 +153,7 @@ object GrowExportUtil {
         }
     }
 
+    /** Opens Android's plain-text share chooser with the generated grow report ready to paste anywhere. */
     fun shareReport(
         context: Context,
         report: String,

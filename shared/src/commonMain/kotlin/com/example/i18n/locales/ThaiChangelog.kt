@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Thai release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val ThaiChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "บันทึกประจำรุ่น",
@@ -18,8 +29,41 @@ val ThaiChangelog: ChangelogStrings by lazy {
         statusFoundation = "รากฐาน",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "รองรับ 28 ภาษาเต็มรูปแบบ, RTL แท้, ล็อกชีวมิติ และปุ่มแคปซูลไร้ขอบนอก",
+                date = "ธันวาคม 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "ชุดภาษาท้องถิ่นครบ 28 ภาษา",
+                        description = "แปลทุกหน้าจอ การแจ้งเตือน ชิปสถานะสด ทัวร์ นโยบายความเป็นส่วนตัว และบันทึกเวอร์ชันเป็น 28 ภาษา พร้อมตรวจจับภาษาเครื่องและเลข 0–9"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "RTL แท้ทั้งระบบและปกป้องตัวอักษรเชื่อม",
+                        description = "ซิงค์ทิศทางขวาไปซ้ายสำหรับอาหรับและเปอร์เซีย กลับด้านเกจแสงและกราฟคลังภาพ แยกสคริปต์ผสม Bidi และคงทิศไอคอนเล่นแบบสากล"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "ล็อกแอปและคลังภาพด้วยชีวมิติ",
+                        description = "ปกป้องคลังภาพและทั้งแอปด้วยลายนิ้วมือ ใบหน้า หรือรหัสเครื่อง พร้อมล็อกอัตโนมัติเมื่อย่อแอปและเกราะป้องกันหน้าจอ FLAG_SECURE"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "ปุ่มแคปซูลเด้งดึ๋งแบบไร้กรอบนอก",
+                        description = "อัปเกรดตัวเลือกธีม Monet การแจ้งเตือน และชิปสดเป็นแคปซูลเด้งแบบสปริงพร้อมเปลี่ยนสี โดยนำกรอบล้อมด้านนอกออกให้ดูสะอาดตายิ่งขึ้น"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "เก็บกวาดรุ่นเสถียรและขอสิทธิ์อัตโนมัติ",
+                        description = "นำปุ่มทดสอบ Beta และพันธุ์ไม้ตัวอย่างออกเพื่อให้เริ่มต้นแบบว่างสะอาด พร้อมขอสิทธิ์แจ้งเตือนอัตโนมัติเมื่อเปิดใช้งาน"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "แก้บั๊ก เพิ่มคำอธิบายโค้ด และความลับเล็กๆ",
+                        description = "แก้ปัญหาปิดฐานข้อมูลชนกันและจุดแตะกราฟ RTL เพิ่มคำอธิบายโค้ดทั่วระบบ พร้อมซ่อนความลับเล็กๆ ไว้อย่างแนบเนียนสำหรับนักสำรวจ"
+                    )
+                ),
+                architecturalSummary = "KMP i18n 28 ภาษา • RTL แท้ & Bidi • BiometricPrompt & FLAG_SECURE • แคปซูล M3 ไร้ขอบ • เริ่มต้นสะอาด • เวอร์ชัน 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "แก้ไขต้นไม้ฉุกเฉิน ประสิทธิภาพเครื่องยนต์เต็มรูปแบบ และความเสถียร",
                 date = "พฤศจิกายน 2026",
                 highlights = listOf(

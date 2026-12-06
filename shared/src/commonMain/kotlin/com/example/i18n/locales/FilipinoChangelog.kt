@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Filipino release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val FilipinoChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "Mga Tala ng Paglabas",
@@ -18,8 +29,41 @@ val FilipinoChangelog: ChangelogStrings by lazy {
         statusFoundation = "PUNDASYON",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "28-Wikang Lokal, Totoong RTL, Biometric Vault Lock at Mas Malinis na Pill UI",
+                date = "Disyembre 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Kumpletong 28-Wikang Lokalisasyon",
+                        description = "Isinalin ang lahat ng screen, notification, Live Timer Chip, tour, privacy at changelog sa 28 wika na may awtomatikong pagtukoy ng wika at 0–9 na petsa/numero."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Totoong RTL Layout at Proteksyon sa Kurso",
+                        description = "Live na RTL sync para sa Arabic at Persian, salamin na gauge at chart ng Vault, Bidi telemetry isolation, at unibersal na Play icon."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Biometric App at Photo Vault Lock",
+                        description = "Protektado ang Photo Vault at buong app gamit ang fingerprint, face unlock, o device PIN na may auto-lock sa background at FLAG_SECURE shield."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Malayang Bouncy Pill Settings na Walang Panlabas na Balangkas",
+                        description = "Ginawang full-pill na may spring bounce at kulay ang Theme, Monet, Alerts, at Live Chip habang inalis ang panlabas na border para sa mas malinis na Settings."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Malinis na Bersyon at Kusang Pahintulot",
+                        description = "Inalis ang Beta Test Alerts at paunang halimbawang halaman para magsimula nang blangko, at kusang humihingi ng notification permission kapag binuksan ang alerts."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Mga Pag-aayos, Komento at Tahimik na Sikreto",
+                        description = "Inayos ang coroutine/SQLite teardown race at RTL chart tap, dinagdagan ang dokumentasyon ng code, at tahimik na nagtago ng ilang lihim sa ilalim ng sistema."
+                    )
+                ),
+                architecturalSummary = "28-Wika KMP i18n • Totoong RTL & Bidi • BiometricPrompt & FLAG_SECURE • Barrier-Free M3 Pills • Malinis na Simula • Bersyon 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Pang-emerhensiyang Pag-edit ng Halaman, Bilis ng Engine at Katatagan",
                 date = "Nobyembre 2026",
                 highlights = listOf(

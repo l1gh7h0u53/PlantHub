@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.data.model
 
 import androidx.room.Entity
@@ -6,6 +10,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.example.util.currentTimeMillis
 
+/** Scheduled alert interval record stored per cultivar so reminders outlive app restarts. */
 @Entity(
     tableName = "reminder_settings",
     foreignKeys = [

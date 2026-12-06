@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
@@ -37,8 +42,9 @@ import com.example.ui.theme.LocalAccessibilitySuite
 /**
  * Horizontal quick care action ribbon shared across Android, Desktop, and iOS.
  *
- * Adapts action icon tints and border contrast dynamically via [LocalAccessibilitySuite] and
- * provides descriptive TalkBack labels for each one-tap care action.
+ * Exists for the realistic majority who cannot be bothered to fill out a 6-field nutrient form
+ * every time they pour 250 mL of water. Adapts icon tints and border contrast dynamically via
+ * [LocalAccessibilitySuite] and keeps all touch targets at least 48dp tall.
  */
 @Composable
 fun QuickCareBar(

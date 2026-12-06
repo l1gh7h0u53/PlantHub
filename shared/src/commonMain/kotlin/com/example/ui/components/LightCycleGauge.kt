@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.ui.components
 
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -59,16 +63,19 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.LightCycleStatus
 import com.example.i18n.LocalAppLanguage
 import com.example.i18n.LocalAppStrings
+import com.example.i18n.bidiIsolateLtr
 import com.example.i18n.fmt
 import com.example.i18n.formatNativeInt
 import com.example.ui.theme.LocalAccessibilitySuite
@@ -79,11 +86,14 @@ import kotlin.math.sin
 /**
  * Multiplatform real-time photoperiod HUD gauge and M3 Expressive undulating wave indicator.
  *
- * Adapts automatically via [LocalAccessibilitySuite]:
- * - Uses vision-safe ON/OFF/Maintenance palette contrasts when OS Color Correction is active.
- * - Renders a dashed waveform path for non-active/OFF states alongside phase iconography so
- *   lighting states remain distinct without color perception.
- * - Merges countdown telemetry into unified TalkBack semantics.
+ * Designed to keep indoor growers from accidentally blasting flowering plants with light at
+ * 3 AM because they misread a timer:
+ * - Adapts automatically via [LocalAccessibilitySuite] for color-vision deficiency and contrast.
+ * - Renders a dashed waveform in non-active/OFF states so lighting states don't depend on hue.
+ * - Flows progress left-to-right in LTR and genuinely right-to-left in RTL (instead of ignoring
+ *   reading direction like most custom Compose Canvas bars do).
+ * - Intentionally keeps [Icons.Filled.PlayArrow] unmirrored because media play triangles are
+ *   universal worldwide.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -192,8 +202,9 @@ fun LightCycleGauge(
                 ) {
                     val onHoursText = formatNativeInt(status.totalOnHours.toLong(), activeLanguage) + strings.common.hoursShortUnit
                     val offHoursText = formatNativeInt(status.totalOffHours.toLong(), activeLanguage) + strings.common.hoursShortUnit
+                    val ratioIsolated = bidiIsolateLtr("$onHoursText / $offHoursText", activeLanguage)
                     Text(
-                        text = "${status.presetName} ($onHoursText / $offHoursText)",
+                        text = "${status.presetName} ($ratioIsolated)",
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.SemiBold,
@@ -205,10 +216,13 @@ fun LightCycleGauge(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            val formattedRemaining = formatHms(
-                hours = status.hoursRemainingInPhase,
-                minutes = status.minutesRemainingInPhase,
-                seconds = status.secondsRemainingInPhase
+            val formattedRemaining = bidiIsolateLtr(
+                formatHms(
+                    hours = status.hoursRemainingInPhase,
+                    minutes = status.minutesRemainingInPhase,
+                    seconds = status.secondsRemainingInPhase
+                ),
+                activeLanguage
             )
             val percentInt = (status.phaseProgressPercent * 100).toInt()
             val percentFormatted = formatNativeInt(percentInt.toLong(), activeLanguage)
@@ -291,7 +305,10 @@ fun LightCycleGauge(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                 ) {
                     Text(
-                        text = fmt(strings.tracker.kickoffFormat, status.startTimeFormatted),
+                        text = fmt(
+                            strings.tracker.kickoffFormat,
+                            bidiIsolateLtr(status.startTimeFormatted, activeLanguage)
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -304,7 +321,10 @@ fun LightCycleGauge(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                 ) {
                     Text(
-                        text = fmt(strings.tracker.nextSwitchFormat, status.nextSwitchTimeFormatted),
+                        text = fmt(
+                            strings.tracker.nextSwitchFormat,
+                            bidiIsolateLtr(status.nextSwitchTimeFormatted, activeLanguage)
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -333,6 +353,7 @@ fun LightCycleGauge(
                             .heightIn(min = 48.dp)
                             .testTag("btn_start_light_cycle")
                     ) {
+                        // Universal media play triangle: intentionally not mirrored in RTL
                         Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(strings.tracker.startLightCycleNow, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -386,6 +407,7 @@ fun LightCycleGauge(
                             .heightIn(min = 48.dp)
                             .testTag("btn_resume_light_cycle")
                     ) {
+                        // Universal media play triangle: stays pointing right across LTR and RTL scripts
                         Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
@@ -451,7 +473,74 @@ fun LightCycleGauge(
 }
 
 /**
+ * Computes normalized `[0..width]` start/end geometry for [ExpressiveWavyProgressIndicator]
+ * so unit tests and Canvas drawing agree on how LTR vs. RTL progress flows.
+ */
+data class WavyGaugeGeometry(
+    val isRtl: Boolean,
+    val waveOriginX: Float,
+    val waveTipX: Float,
+    val trackStartX: Float,
+    val trackEndX: Float,
+    val stopDotX: Float,
+    val hasActiveWave: Boolean
+)
+
+/**
+ * Pure geometry solver for the wavy progress indicator so RTL progress actually sweeps
+ * right-to-left instead of stubbornly growing left-to-right like an unlocalized prototype.
+ */
+fun computeWavyGaugeGeometry(
+    width: Float,
+    progress: Float,
+    strokeWidthPx: Float,
+    gapPx: Float,
+    stopDotRadiusPx: Float,
+    stopDotInsetPx: Float,
+    isRtl: Boolean
+): WavyGaugeGeometry {
+    val clamped = progress.coerceIn(0f, 1f)
+    val filledWidth = (width * clamped).coerceIn(0f, width)
+    val halfStroke = strokeWidthPx / 2f
+    val hasActiveWave = filledWidth > halfStroke
+
+    return if (!isRtl) {
+        val stopDotX = width - stopDotRadiusPx - stopDotInsetPx
+        val trackStart = if (hasActiveWave) (filledWidth + gapPx).coerceAtMost(width) else halfStroke
+        val trackEnd = (stopDotX - stopDotRadiusPx - gapPx).coerceAtLeast(trackStart)
+        WavyGaugeGeometry(
+            isRtl = false,
+            waveOriginX = halfStroke,
+            waveTipX = filledWidth,
+            trackStartX = trackStart,
+            trackEndX = trackEnd,
+            stopDotX = stopDotX,
+            hasActiveWave = hasActiveWave
+        )
+    } else {
+        val stopDotX = stopDotRadiusPx + stopDotInsetPx
+        val originX = width - halfStroke
+        val tipX = (width - filledWidth).coerceIn(0f, width)
+        val trackEnd = if (hasActiveWave) (tipX - gapPx).coerceAtLeast(0f) else originX
+        val trackStart = (stopDotX + stopDotRadiusPx + gapPx).coerceAtMost(trackEnd)
+        WavyGaugeGeometry(
+            isRtl = true,
+            waveOriginX = originX,
+            waveTipX = tipX,
+            trackStartX = trackStart,
+            trackEndX = trackEnd,
+            stopDotX = stopDotX,
+            hasActiveWave = hasActiveWave
+        )
+    }
+}
+
+/**
  * Material 3 Expressive Wavy Linear Progress Indicator compiled across Android, Desktop, and iOS.
+ *
+ * Unlike Compose's naive Canvas coordinate system that stays permanently left-to-right, this bar
+ * queries [LocalLayoutDirection] and routes through [computeWavyGaugeGeometry] so RTL locales
+ * genuinely advance from right to left.
  */
 @Composable
 fun ExpressiveWavyProgressIndicator(
@@ -463,9 +552,10 @@ fun ExpressiveWavyProgressIndicator(
     trackColor: Color = MaterialTheme.colorScheme.surfaceVariant
 ) {
     val a11y = LocalAccessibilitySuite.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val clampedProgress = progress.coerceIn(0f, 1f)
 
-    // Only register an infinite choreographer animation while the timer is actively running
+    // Register an infinite choreographer animation only while the timer is actively ticking
     val wavePhase = if (isRunning) {
         val transition = rememberInfiniteTransition(label = "m3_wavy_progress_transition")
         val animatedPhase by transition.animateFloat(
@@ -487,7 +577,7 @@ fun ExpressiveWavyProgressIndicator(
         label = "m3_wave_amplitude"
     )
 
-    // Reusable Canvas objects eliminate 60fps per-frame heap allocations
+    // Reuse Canvas buffers to keep 60fps frames boring for the GC
     val activeWavePath = remember { Path() }
     val dashedStrokeEffect = remember { PathEffect.dashPathEffect(floatArrayOf(14f, 8f), 0f) }
     val gradientColors = remember(
@@ -530,52 +620,69 @@ fun ExpressiveWavyProgressIndicator(
             val wavelength = 30.dp.toPx()
             val frequency = (2.0 * PI / wavelength).toFloat()
 
-            val activeEnd = (width * clampedProgress).coerceIn(0f, width)
+            val geometry = computeWavyGaugeGeometry(
+                width = width,
+                progress = clampedProgress,
+                strokeWidthPx = strokeWidth,
+                gapPx = gap,
+                stopDotRadiusPx = stopDotRadius,
+                stopDotInsetPx = 1.dp.toPx(),
+                isRtl = isRtl
+            )
 
-            val stopDotCenterX = width - stopDotRadius - 1.dp.toPx()
             drawCircle(
                 color = trackColor.copy(alpha = 0.85f),
                 radius = stopDotRadius,
-                center = Offset(stopDotCenterX, centerY)
+                center = Offset(geometry.stopDotX, centerY)
             )
 
-            val trackStart = if (activeEnd > strokeWidth / 2f) {
-                (activeEnd + gap).coerceAtMost(width)
-            } else {
-                strokeWidth / 2f
-            }
-            val trackEnd = (stopDotCenterX - stopDotRadius - gap).coerceAtLeast(trackStart)
-            if (trackEnd > trackStart) {
+            if (geometry.trackEndX > geometry.trackStartX) {
                 drawLine(
                     color = trackColor.copy(alpha = 0.55f),
-                    start = Offset(trackStart, centerY),
-                    end = Offset(trackEnd, centerY),
+                    start = Offset(geometry.trackStartX, centerY),
+                    end = Offset(geometry.trackEndX, centerY),
                     strokeWidth = trackStrokeWidth,
                     cap = StrokeCap.Round
                 )
             }
 
-            if (activeEnd > strokeWidth / 2f) {
+            if (geometry.hasActiveWave) {
                 activeWavePath.reset()
-                val startX = strokeWidth / 2f
-                val startY = centerY + sin(startX * frequency + wavePhase) * targetAmplitude
-                activeWavePath.moveTo(startX, startY)
-
                 val step = 2.dp.toPx()
-                var x = startX + step
-                while (x < activeEnd) {
-                    val y = centerY + sin(x * frequency + wavePhase) * targetAmplitude
-                    activeWavePath.lineTo(x, y)
-                    x += step
-                }
-                val endY = centerY + sin(activeEnd * frequency + wavePhase) * targetAmplitude
-                activeWavePath.lineTo(activeEnd, endY)
+                val startX = geometry.waveOriginX
+                val tipX = geometry.waveTipX
 
-                val waveBrush = Brush.horizontalGradient(
-                    colors = gradientColors,
-                    startX = 0f,
-                    endX = activeEnd.coerceAtLeast(1f)
-                )
+                if (!geometry.isRtl) {
+                    activeWavePath.moveTo(startX, centerY + sin(startX * frequency + wavePhase) * targetAmplitude)
+                    var x = startX + step
+                    while (x < tipX) {
+                        activeWavePath.lineTo(x, centerY + sin(x * frequency + wavePhase) * targetAmplitude)
+                        x += step
+                    }
+                    activeWavePath.lineTo(tipX, centerY + sin(tipX * frequency + wavePhase) * targetAmplitude)
+                } else {
+                    activeWavePath.moveTo(startX, centerY + sin((width - startX) * frequency + wavePhase) * targetAmplitude)
+                    var x = startX - step
+                    while (x > tipX) {
+                        activeWavePath.lineTo(x, centerY + sin((width - x) * frequency + wavePhase) * targetAmplitude)
+                        x -= step
+                    }
+                    activeWavePath.lineTo(tipX, centerY + sin((width - tipX) * frequency + wavePhase) * targetAmplitude)
+                }
+
+                val waveBrush = if (!geometry.isRtl) {
+                    Brush.horizontalGradient(
+                        colors = gradientColors,
+                        startX = 0f,
+                        endX = tipX.coerceAtLeast(1f)
+                    )
+                } else {
+                    Brush.horizontalGradient(
+                        colors = gradientColors.asReversed(),
+                        startX = tipX.coerceAtMost(width - 1f),
+                        endX = width
+                    )
+                }
 
                 // Under OS Color Correction, differentiate Lights OFF/paused via dashed stroke geometry
                 val strokeEffect = if (a11y.useNonColorPatterns && !isLightsOn) {
@@ -599,6 +706,10 @@ fun ExpressiveWavyProgressIndicator(
     }
 }
 
+/**
+ * Pulsing status dot next to the phase badge that looks reassuringly alive while a timer runs
+ * and sits completely still when paused so nobody wastes battery animating an idle dot.
+ */
 @Composable
 private fun WavyActiveDotIndicator(
     isRunning: Boolean,

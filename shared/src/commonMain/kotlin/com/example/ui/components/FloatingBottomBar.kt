@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.ui.components
 
 import androidx.compose.animation.animateColorAsState
@@ -59,8 +64,9 @@ import com.example.ui.viewmodel.NavTab
 /**
  * High-contrast floating bottom navigation bar shared across Android, Desktop, and iOS.
  *
- * Automatically strengthens container borders when OS High Contrast Text or Color Correction
- * is active, and emits full [Role.Tab] selection semantics for TalkBack screen readers.
+ * Basically the pill bar whose spring physics people liked so much we cloned its personality into
+ * Settings segmented controls too. Automatically thickens borders when OS High Contrast Text or
+ * Color Correction is active, and emits [Role.Tab] semantics for TalkBack.
  */
 @Composable
 fun FloatingBottomBar(
@@ -111,6 +117,10 @@ fun FloatingBottomBar(
     }
 }
 
+/**
+ * Single destination pill inside [FloatingBottomBar] pairing a springy `1.14f` bounce with
+ * container color morphing so switching tabs feels deliberately tactile rather than flat.
+ */
 @Composable
 private fun FloatingNavItem(
     tab: NavTab,

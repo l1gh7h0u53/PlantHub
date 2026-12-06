@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.ui.theme
 
 import android.os.Build
@@ -8,6 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
+/**
+ * Supplies Android 12+ Material You dynamic wallpaper colors with sanitized dark-mode ink overrides,
+ * because Monet occasionally extracts muddy low-contrast text colors from moody lockscreens.
+ */
 @Composable
 actual fun platformDynamicColorScheme(darkTheme: Boolean): ColorScheme? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null

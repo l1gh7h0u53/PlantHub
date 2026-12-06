@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.data.local
 
 import androidx.room.Dao
@@ -9,6 +13,7 @@ import androidx.room.Update
 import com.example.data.model.ReminderSetting
 import kotlinx.coroutines.flow.Flow
 
+/** DAO for per-plant reminder intervals, surviving backup/restore roundtrips cleanly. */
 @Dao
 interface ReminderSettingDao {
     @Query("SELECT * FROM reminder_settings WHERE plantId = :plantId")

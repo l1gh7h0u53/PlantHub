@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Italian release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val ItalianChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "Note di Rilascio",
@@ -18,8 +29,41 @@ val ItalianChangelog: ChangelogStrings by lazy {
         statusFoundation = "BASE",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Localizzazione in 28 lingue, vero RTL, blocco biometrico e pillole senza bordi",
+                date = "Dicembre 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Suite completa in 28 lingue",
+                        description = "Ogni schermata, notifica, chip live, tour, privacy e changelog tradotti in 28 lingue con rilevamento lingua, ordinamento locale e formati 0–9."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Vero RTL end-to-end e protezione corsiva",
+                        description = "Sincronizzazione RTL per arabo e persiano, indicatori e grafici specchiati, isolamento Bidi e conservazione dell'icona Play universale."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Blocco biometrico App e Cassaforte Foto",
+                        description = "Protezione con impronta, volto o PIN di sistema per l'app e la cassaforte con blocco in background e schermatura FLAG_SECURE."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Selettori a pillola elastici senza cornice esterna",
+                        description = "Tema, Monet, Avvisi e Chip Live usano pillole arrotondate con rimbalzo elastico e cambio colore senza barriera esterna per impostazioni più pulite."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Pulizia stabile e permessi automatici",
+                        description = "Rimossi avvisi di test Beta e piante iniziali per un avvio vuoto e ordinato; richiesta automatica del permesso notifiche all'attivazione."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Correzioni, commenti e piccoli segreti",
+                        description = "Risolte race condition di chiusura DB e tocchi su grafici RTL, ampliati i commenti nel codice e nascosti in silenzio alcuni piccoli segreti."
+                    )
+                ),
+                architecturalSummary = "i18n KMP 28 lingue • Vero RTL & Bidi • BiometricPrompt & FLAG_SECURE • Pillole M3 senza bordi • Avvio pulito • Versione 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Modifica Emergenza, Prestazioni Complete & Stabilità",
                 date = "Novembre 2026",
                 highlights = listOf(

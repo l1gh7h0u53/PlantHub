@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.ui.theme
 
 import androidx.compose.material3.ColorScheme
@@ -16,11 +21,10 @@ import androidx.compose.ui.unit.dp
  * Color and motion -> Color correction / Daltonizer).
  *
  * DESIGN PHILOSOPHY:
- * PlantHub does not expose an in-app colorblindness switch or promote accessibility as a
- * marketing headline. Instead, the suite stays invisible under normal system settings and
- * automatically activates the matching scientifically calibrated palette, non-color geometric
- * pattern markers, high-contrast strokes, and enriched screen-reader semantics whenever the
- * user has configured accessibility preferences at the OS level.
+ * PlantHub does not shove an in-app colorblind toggle into Settings just to brag about it in a
+ * changelog. Instead, the suite stays invisible under normal system settings and quietly swaps in
+ * Okabe-Ito / Tol palettes, geometric patterns, high-contrast strokes, and richer TalkBack hints
+ * whenever the OS says the user actually needs them.
  */
 enum class ColorVisionMode {
     /** Standard PlantHub visual styling and sanitized Monet dynamic colors. */

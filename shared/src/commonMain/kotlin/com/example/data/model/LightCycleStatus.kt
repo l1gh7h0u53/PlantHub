@@ -1,5 +1,10 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.data.model
 
+/** Immutable snapshot computed by [com.example.util.LightCycleEngine] so gauges and notifications agree on reality. */
 data class LightCycleStatus(
     val isLightOn: Boolean,
     val currentPhaseName: String, // "LIGHTS ON", "LIGHTS OFF", "WAITING TO START", "PAUSED"

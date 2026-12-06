@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
@@ -31,9 +35,11 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.GridOn
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
@@ -45,6 +51,7 @@ import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.Waves
@@ -69,7 +76,9 @@ import com.example.i18n.LocalAppStrings
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/** Maps each release version to a vaguely flattering hero icon so patch notes feel celebratory. */
 private fun heroIconForVersion(version: String): ImageVector = when (version) {
+    "v2.0.0" -> Icons.Filled.AutoAwesome
     "v1.9.0" -> Icons.Filled.Speed
     "v1.8.0" -> Icons.Filled.Code
     "v1.7" -> Icons.Filled.Spa
@@ -86,6 +95,14 @@ private fun heroIconForVersion(version: String): ImageVector = when (version) {
 }
 
 private val highlightIconsByVersion: Map<String, List<ImageVector>> = mapOf(
+    "v2.0.0" to listOf(
+        Icons.Filled.Language,
+        Icons.Filled.Translate,
+        Icons.Filled.Fingerprint,
+        Icons.Filled.Palette,
+        Icons.Filled.NotificationsActive,
+        Icons.Filled.AutoAwesome
+    ),
     "v1.9.0" to listOf(
         Icons.Filled.Edit,
         Icons.Filled.Storage,
@@ -179,11 +196,13 @@ private val highlightIconsByVersion: Map<String, List<ImageVector>> = mapOf(
     )
 )
 
+/** Looks up the bullet icon for a highlight index, falling back to a leaf when we forgot to update the map. */
 private fun highlightIconFor(version: String, index: Int): ImageVector {
     val icons = highlightIconsByVersion[version]
     return icons?.getOrNull(index) ?: Icons.Filled.Eco
 }
 
+/** Displays the localized release chronicle so users can verify what actually changed in this update. */
 @Composable
 fun ChangelogScreen(
     modifier: Modifier = Modifier
@@ -251,6 +270,7 @@ fun ChangelogScreen(
     }
 }
 
+/** Card presenting one localized version release, its pill-shaped status badge, and bullet highlights. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ExpressiveReleaseCard(release: LocalizedReleaseStrings) {
@@ -410,6 +430,7 @@ fun ExpressiveReleaseCard(release: LocalizedReleaseStrings) {
     }
 }
 
+/** Modal dialog wrapper hosting the full localized release history from inside Settings. */
 @Composable
 fun ChangelogDialog(
     onDismiss: () -> Unit

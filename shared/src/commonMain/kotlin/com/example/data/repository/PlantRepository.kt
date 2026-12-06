@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.data.repository
 
 import com.example.data.local.AppDatabase
@@ -8,12 +12,8 @@ import com.example.data.model.ReminderSetting
 import kotlinx.coroutines.flow.Flow
 
 /**
- * PlantRepository serves as the unified multiplatform data access gateway for PlantHub.
- *
- * Responsibilities:
- * - Mediates between platform presenters/ViewModels and Room KMP DAOs (Plant, CareLog, PhotoEntry, ReminderSetting).
- * - Exposes hot reactive [Flow] streams for real-time Compose Multiplatform UI updates.
- * - Provides asynchronous coroutine [suspend] methods for single-shot reads and transactional writes.
+ * Unified multiplatform repository wrapping the four Room DAOs so presenters don't write SQLite
+ * choreography directly inside UI composables.
  */
 class PlantRepository(private val database: AppDatabase) {
     private val plantDao = database.plantDao()
@@ -65,9 +65,7 @@ class PlantRepository(private val database: AppDatabase) {
     suspend fun deleteAllPhotos() = photoEntryDao.deleteAllPhotos()
     suspend fun deleteAllReminders() = reminderSettingDao.deleteAllReminders()
 
-    /**
-     * Clears all tables in the SQLite database (respecting child-before-parent order).
-     */
+    /** Nukes every row in child-before-parent order for clean backup restores without FK tantrums. */
     suspend fun clearAllData() {
         careLogDao.deleteAllCareLogs()
         photoEntryDao.deleteAllPhotos()

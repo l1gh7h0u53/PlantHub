@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * ChineseTraditional release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val ChineseTraditionalChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "版本發行說明",
@@ -18,8 +29,41 @@ val ChineseTraditionalChangelog: ChangelogStrings by lazy {
         statusFoundation = "基礎架構",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "28 種語言在地化、真 RTL 排版、生物辨識保險庫鎖與靈動膠囊升級",
+                date = "2026 年 12 月",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "完整 28 種語言在地化套件",
+                        description = "全介面、通知、即時狀態晶片、導覽、隱私聲明與更新日誌全面支援 28 語言，具備裝置語系自動偵測、依目前語言排序與 0–9 在地日期數字格式。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "端對端真 RTL 與連筆字型防護",
+                        description = "提供阿拉伯語與波斯語即時 RTL 排版與系統同步、鏡像光週期儀表與相簿圖表、Bidi 混排隔離、零字距防斷裂與統一播放圖示方向。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "生物辨識應用程式與相片保險庫鎖",
+                        description = "透過指紋、臉部解鎖或裝置密碼保護相片保險庫與整個應用程式，支援背景自動上鎖與 FLAG_SECURE 防截圖遮罩。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "無外框彈跳膠囊設定選項",
+                        description = "將主題、Monet、提醒與即時晶片升級為具備彈簧回彈與色彩漸變的完整膠囊切換鈕，並移除外層邊框讓設定頁面更俐落。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "穩定版精簡與自動權限提示",
+                        description = "移除 Beta 測試提醒與初始範例植栽，全新安裝維持乾淨空白並引導新增首株植物；啟用提醒時自動請求通知權限。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "錯誤修復、文件注釋與低調彩蛋",
+                        description = "修復協程與資料庫關閉競態及 RTL 圖表點擊判定，補充完整程式碼說明，並在角落悄悄藏入幾項未公開的小秘密。"
+                    )
+                ),
+                architecturalSummary = "28 語言 KMP 在地化 • 真 RTL 與 Bidi • 生物辨識與 FLAG_SECURE • 無外框 M3 膠囊 • 潔淨初始安裝 • 版本 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "緊急植物編輯、全堆疊引擎效能優化與穩定性打磨",
                 date = "2026年11月",
                 highlights = listOf(

@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
@@ -67,6 +71,7 @@ import com.example.i18n.AppStringsRegistry
 import com.example.i18n.LocalAppLanguage
 import com.example.i18n.LocalAppStrings
 import com.example.i18n.ProvideAppLocalization
+import com.example.i18n.bidiIsolateAuto
 import com.example.i18n.detectDeviceAppLanguage
 import com.example.i18n.fmt
 import com.example.i18n.formatNativeInt
@@ -89,8 +94,9 @@ import kotlinx.coroutines.launch
 
 /**
  * Shared Compose Multiplatform root shell consumed by Desktop JVM and iOS hosts.
- * Demonstrates full Room KMP persistence, LightCycleEngine real-time updates,
- * HeatmapCalculator grids, and the redesigned Material 3 Expressive Tour.
+ *
+ * Proves that Room KMP, [LightCycleEngine], [HeatmapCalculator], localized formatting, and our
+ * Material 3 Expressive tour actually run off-Android instead of merely pretending to in slides.
  */
 @Composable
 fun PlantHubSharedHost(
@@ -532,14 +538,14 @@ fun PlantHubSharedHost(
                                         ) {
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
-                                                    text = plant.name,
+                                                    text = bidiIsolateAuto(plant.name, currentLang),
                                                     style = MaterialTheme.typography.titleMedium,
                                                     fontWeight = FontWeight.Bold
                                                 )
                                                 Text(
                                                     text = fmt(
                                                         strings.sharedHost.strainStageFormat,
-                                                        plant.strain,
+                                                        bidiIsolateAuto(plant.strain, currentLang),
                                                         strings.stageLabel(plant.stage)
                                                     ),
                                                     style = MaterialTheme.typography.bodySmall,
@@ -550,6 +556,7 @@ fun PlantHubSharedHost(
                                                 onClick = { selectedPlantId = plant.id },
                                                 shape = CircleShape
                                             ) {
+                                                // Universal play triangle remains unmirrored in RTL scripts
                                                 Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                                                 Spacer(Modifier.size(4.dp))
                                                 Text(strings.sharedHost.focusButton, fontWeight = FontWeight.Bold)
@@ -570,6 +577,10 @@ fun PlantHubSharedHost(
     }
 }
 
+/**
+ * Multiplatform language picker mirror for Desktop/iOS sorted alphabetically in the active locale
+ * with zero flag emojis and native names upfront.
+ */
 @Composable
 private fun SharedLanguageSelectorScreen(
     onSelectLanguage: (AppLanguage) -> Unit,
@@ -590,7 +601,10 @@ private fun SharedLanguageSelectorScreen(
     val filteredLanguages = remember(sortedLanguages, searchQuery, strings) {
         val q = searchQuery.trim()
         if (q.isEmpty()) sortedLanguages
-        else sortedLanguages.filter { strings.languageName(it).contains(q, ignoreCase = true) }
+        else sortedLanguages.filter {
+            strings.languageName(it).contains(q, ignoreCase = true) ||
+                it.nativeName.contains(q, ignoreCase = true)
+        }
     }
 
     Surface(
@@ -678,11 +692,22 @@ private fun SharedLanguageSelectorScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text(
-                                    text = strings.languageName(lang),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = lang.nativeName,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        text = strings.languageName(lang),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (isSelected) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
+                                    )
+                                }
                                 if (isSelected) {
                                     Icon(
                                         imageVector = Icons.Filled.CheckCircle,

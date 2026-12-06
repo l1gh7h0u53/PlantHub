@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.receiver
 
 import android.content.BroadcastReceiver
@@ -14,14 +18,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * BroadcastReceiver responsible for exact background Light Cycle phase transitions
- * and battery-conscious 1-minute progress sync for the Android 16 live status notification.
- *
- * Ensures the notification never ticks down into negative numbers and transitions
- * immediately between Lights ON and Lights OFF even when the app is closed.
+ * BroadcastReceiver wired to AlarmManager for exact background Light Cycle phase transitions
+ * and 1-minute sync ticks. Exists solely because modern Android will freeze timers in Doze mode
+ * the second you stop aggressively reminding it not to.
  */
 class LightCycleAlarmReceiver : BroadcastReceiver() {
 
+    /** Resolves the active cultivar off the main thread and flips Lights ON/OFF or syncs the live chip. */
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent == null) return
         val action = intent.action ?: return

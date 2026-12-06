@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 @file:OptIn(
     androidx.compose.material3.ExperimentalMaterial3Api::class,
     androidx.compose.foundation.layout.ExperimentalLayoutApi::class
@@ -67,7 +71,9 @@ import com.example.i18n.formatNativeInt
 import com.example.ui.theme.LocalAccessibilitySuite
 
 /**
- * AddPlantDialog displays a Material 3 dialog form for onboarding a new cultivar.
+ * Material 3 form dialog for onboarding a new cultivar: name, genetics, stage, photoperiod
+ * schedule, lights-on alarm minute, substrate mix, container volume, and initial grower notes.
+ * Auto-adjusts suggested light hours per stage because nobody remembers 18/6 vs 12/12 on a Monday.
  */
 @Composable
 fun AddPlantDialog(

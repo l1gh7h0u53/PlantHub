@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.example.ui.screens
@@ -66,6 +70,8 @@ import com.example.data.model.CareLog
 import com.example.data.model.Plant
 import com.example.i18n.LocalAppLanguage
 import com.example.i18n.LocalAppStrings
+import com.example.i18n.bidiIsolateAuto
+import com.example.i18n.bidiIsolateLtr
 import com.example.i18n.fmt
 import com.example.i18n.formatNativeDateTime
 import com.example.i18n.formatNativeDecimal
@@ -80,6 +86,10 @@ import com.example.ui.components.QuickCareBottomSheet
 import com.example.ui.theme.LocalAccessibilitySuite
 import com.example.ui.viewmodel.PlantViewModel
 
+/**
+ * Detailed cultivar control center: live photoperiod gauge, quick-care logging, contribution
+ * matrix, emergency override editor, and chronological care timeline.
+ */
 @Composable
 fun PlantDetailScreen(
     viewModel: PlantViewModel,
@@ -223,14 +233,14 @@ fun PlantDetailScreen(
 
                             Column {
                                 Text(
-                                    text = selectedPlant.name,
+                                    text = bidiIsolateAuto(selectedPlant.name, activeLanguage),
                                     style = MaterialTheme.typography.headlineMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "${selectedPlant.strain} • ${fmt(strings.common.dayTitleFormat, formatNativeInt(daysInGrow, activeLanguage))} • ${strings.stageLabel(selectedPlant.stage)}",
+                                    text = "${bidiIsolateAuto(selectedPlant.strain, activeLanguage)} • ${fmt(strings.common.dayTitleFormat, formatNativeInt(daysInGrow, activeLanguage))} • ${strings.stageLabel(selectedPlant.stage)}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -297,17 +307,26 @@ fun PlantDetailScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        SpecPill(label = strings.tracker.mediumLabel, value = selectedPlant.medium)
+                        SpecPill(
+                            label = strings.tracker.mediumLabel,
+                            value = bidiIsolateAuto(selectedPlant.medium, activeLanguage)
+                        )
                         SpecPill(
                             label = strings.tracker.potSizeLabel,
-                            value = "${formatNativeDecimal(selectedPlant.potSizeLiters, 1, activeLanguage)} ${strings.common.litersUnit}"
+                            value = bidiIsolateLtr(
+                                "${formatNativeDecimal(selectedPlant.potSizeLiters, 1, activeLanguage)} ${strings.common.litersUnit}",
+                                activeLanguage
+                            )
                         )
                         SpecPill(
                             label = strings.tracker.photoperiodLabel,
-                            value = fmt(
-                                strings.home.hoursOnOffFormat,
-                                formatNativeInt(selectedPlant.lightOnHours.toLong(), activeLanguage),
-                                formatNativeInt(selectedPlant.lightOffHours.toLong(), activeLanguage)
+                            value = bidiIsolateLtr(
+                                fmt(
+                                    strings.home.hoursOnOffFormat,
+                                    formatNativeInt(selectedPlant.lightOnHours.toLong(), activeLanguage),
+                                    formatNativeInt(selectedPlant.lightOffHours.toLong(), activeLanguage)
+                                ),
+                                activeLanguage
                             )
                         )
                     }
@@ -344,7 +363,8 @@ fun PlantDetailScreen(
                         text = strings.tracker.careLogsActionsHeader,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        letterSpacing = 1.sp
+                        // Positive letterSpacing fractures cursive Arabic/Persian glyphs, so turn it off in RTL
+                        letterSpacing = if (activeLanguage.isRtl) 0.sp else 1.sp
                     )
 
                     TextButton(onClick = { showCareSheet = true }) {
@@ -540,6 +560,9 @@ fun PlantDetailScreen(
     }
 }
 
+/**
+ * Compact `label: value` spec pill used for medium, pot volume, and light cycle summaries.
+ */
 @Composable
 private fun SpecPill(label: String, value: String) {
     Surface(
@@ -568,6 +591,10 @@ private fun SpecPill(label: String, value: String) {
     }
 }
 
+/**
+ * Isolated observer scope for the 1-second photoperiod gauge so ticking countdowns don't drag the
+ * rest of [PlantDetailScreen] through pointless recompositions every second.
+ */
 @Composable
 private fun LivePhotoperiodSection(
     viewModel: PlantViewModel,
@@ -582,6 +609,9 @@ private fun LivePhotoperiodSection(
     )
 }
 
+/**
+ * Individual timeline card summarizing a single logged care event with Bidi-safe telemetry.
+ */
 @Composable
 private fun ExpressiveCareTimelineItem(log: CareLog) {
     val strings = LocalAppStrings.current
@@ -627,18 +657,37 @@ private fun ExpressiveCareTimelineItem(log: CareLog) {
 
     val detailText = buildString {
         if (log.waterAmountMl != null) {
-            append("${formatNativeInt(log.waterAmountMl!!.toLong(), activeLanguage)} ${strings.common.mlUnit}  ")
+            append(
+                bidiIsolateLtr(
+                    "${formatNativeInt(log.waterAmountMl!!.toLong(), activeLanguage)} ${strings.common.mlUnit}",
+                    activeLanguage
+                )
+            )
+            append("  ")
         }
         if (log.phLevel != null) {
-            append("${fmt(strings.tracker.careItemPhFormat, formatNativeDecimal(log.phLevel!!, 1, activeLanguage))}  ")
+            append(
+                bidiIsolateLtr(
+                    fmt(strings.tracker.careItemPhFormat, formatNativeDecimal(log.phLevel!!, 1, activeLanguage)),
+                    activeLanguage
+                )
+            )
+            append("  ")
         }
         if (log.fertilizerName != null) {
-            append("${log.fertilizerName} (${log.fertilizerDose ?: strings.common.standardDose})  ")
+            append(bidiIsolateAuto("${log.fertilizerName} (${log.fertilizerDose ?: strings.common.standardDose})", activeLanguage))
+            append("  ")
         }
         if (log.ecPpm != null) {
-            append("${fmt(strings.tracker.careItemEcFormat, formatNativeInt(log.ecPpm!!.toLong(), activeLanguage))}  ")
+            append(
+                bidiIsolateLtr(
+                    fmt(strings.tracker.careItemEcFormat, formatNativeInt(log.ecPpm!!.toLong(), activeLanguage)),
+                    activeLanguage
+                )
+            )
+            append("  ")
         }
-        if (log.notes.isNotBlank()) append(log.notes)
+        if (log.notes.isNotBlank()) append(bidiIsolateAuto(log.notes, activeLanguage))
     }
 
     Surface(

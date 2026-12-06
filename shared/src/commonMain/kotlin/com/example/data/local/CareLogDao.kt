@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.data.local
 
 import androidx.room.Dao
@@ -9,19 +13,8 @@ import com.example.data.model.CareLog
 import kotlinx.coroutines.flow.Flow
 
 /**
- * CareLogDao manages the agronomic telemetry and maintenance event ledger in Room KMP.
- *
- * DESIGN DECISIONS & TECHNICAL LOGIC:
- * 1. Chronological Sorting Strategies:
- *    - Feed queries use `ORDER BY timestamp DESC` so the most recent irrigation, nutrient mixing,
- *      pruning, or IPM spray appears immediately at the top of the event timeline.
- *    - Range-based heatmap queries use `ORDER BY timestamp ASC` so the HeatmapCalculator can iterate
- *      sequentially forward through 16-week or 52-week time buckets without index backtracking.
- * 2. Plant Isolation & Foreign Key Coupling:
- *    - `WHERE plantId = :plantId` scopes maintenance history strictly to the selected cultivar.
- * 3. Latest-Log Optimization:
- *    - `getLatestLogForPlant(plantId)` executes `ORDER BY timestamp DESC LIMIT 1` for O(1) index-backed
- *      dry-back checks without materializing older rows.
+ * CareLogDao manages the watering, nutrient, and maintenance ledger in Room KMP so growers can't
+ * blame memory loss when they double-feed nitrogen on a Friday night.
  */
 @Dao
 interface CareLogDao {

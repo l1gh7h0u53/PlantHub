@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.ui.theme
 
 import android.content.Context
@@ -18,8 +23,8 @@ import androidx.compose.ui.platform.LocalContext
 /**
  * Android Settings.Secure key names for Display Color Correction (Daltonizer) and High Contrast Text.
  *
- * Kept as explicit constants rather than `@hide` platform symbols so queries remain cleanly
- * supported across all Android API 24–36 builds without reflection or restricted APIs.
+ * Kept as explicit string literals rather than `@hide` platform symbols because Google loves
+ * locking internal constants away while apps still need to respect user accessibility preferences.
  */
 private const val SECURE_DALTONIZER_ENABLED = "accessibility_display_daltonizer_enabled"
 private const val SECURE_DALTONIZER_MODE = "accessibility_display_daltonizer"

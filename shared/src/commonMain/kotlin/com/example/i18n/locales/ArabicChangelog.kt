@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Arabic release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val ArabicChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "ملاحظات الإصدار",
@@ -18,8 +29,41 @@ val ArabicChangelog: ChangelogStrings by lazy {
         statusFoundation = "الأساس",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "توطين عالمي لـ 28 لغة، دعم RTL الحقيقي، قفل بصمة الخزنة وتحسينات التصميم",
+                date = "ديسمبر 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "حزمة التوطين الكاملة لـ 28 لغة",
+                        description = "ترجمة كل الشاشات والإشعارات وشريحة المؤقت والجولة والخصوصية وسجل الإصدارات لـ 28 لغة مع الكشف التلقائي للغة الجهاز والفرز الأبجدي وتنسيق التواريخ والأرقام 0–9."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "دعم RTL حقيقي وحماية الخط العربي",
+                        description = "مزامنة فورية للغة والاتجاه من اليمين لليسار، عكس المقاييس والرسوم البيانية في الخزنة، عزل النصوص المختلطة Bidi، وتصفير تباعد الحروف المتصلة مع إبقاء أيقونة التشغيل موحدة."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "القفل البيومتري للتطبيق وخزنة الصور",
+                        description = "تأمين التطبيق وخزنة الصور ببصمة الإصبع أو الوجه أو رمز الجهاز مع القفل التلقائي بالخلفية وحماية FLAG_SECURE ضد لقطات الشاشة."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "أزرار كبسولية مرنة بلا حواجز خارجية",
+                        description = "ترقية خيارات المظهر والألوان والتنبيهات والشريحة الحية إلى كبسولات مستديرة بقفزة زنبركية وتحول لوني دون إطار خارجي لمظهر أنظف في الإعدادات."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "تنظيف الإصدار المستقر والأذونات الذكية",
+                        description = "إزالة تنبيهات الاختبار التجريبية والبيانات الأولية لتبدأ الحدائق الجديدة فارغة تماماً، مع طلب إذن الإشعارات تلقائياً عند تفعيل التنبيهات."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "إصلاح الأخطاء ولمسات خفية",
+                        description = "إصلاح سباقات إغلاق قاعدة البيانات ودقة لمس الرسوم البيانية في RTL، وإثراء التوثيق مع إخفاء بضعة أسرار صغيرة للمستكشفين."
+                    )
+                ),
+                architecturalSummary = "توطين 28 لغة KMP • RTL حقيقي و Bidi • BiometricPrompt و FLAG_SECURE • كبسولات M3 بلا حدود • بداية نظيفة • الإصدار 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "تعديل النبات الطارئ، أداء المحرك الشامل وتحسينات الاستقرار",
                 date = "نوفمبر 2026",
                 highlights = listOf(

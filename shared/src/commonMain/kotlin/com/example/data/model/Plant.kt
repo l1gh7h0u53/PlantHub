@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.data.model
 
 import androidx.room.Entity
@@ -5,11 +9,8 @@ import androidx.room.PrimaryKey
 import com.example.util.currentTimeMillis
 
 /**
- * GrowthStage represents the botanical phenological phase of the cultivar.
- *
- * DESIGN DECISIONS:
- * - Each stage encapsulates default photoperiod ratios (e.g. 18h light for Vegetative, 12h for Flowering, 0h for Drying).
- * - Changing growth stage automatically synchronizes recommended lighting presets and schedules.
+ * Phenological growth stage driving default light ratios so nobody has to Google 18/6 vs 12/12
+ * mid-repotting.
  */
 enum class GrowthStage(val label: String, val defaultOnHours: Int, val defaultOffHours: Int) {
     GERMINATION("Germination", 18, 6),
@@ -23,22 +24,9 @@ enum class GrowthStage(val label: String, val defaultOnHours: Int, val defaultOf
 }
 
 /**
- * Plant entity represents a distinct cultivar in the grower's garden.
- *
- * TECHNICAL LOGIC & PHOTOPERIOD TIMER STATE MANAGEMENT:
- * 1. Mathematical Time Derivation vs. Battery Drain:
- *    - Instead of running a battery-draining background thread that ticks every second in persistent storage,
- *      the timer's active state is represented purely as an epoch reference: [timerStartedAt].
- *    - When the app is active, [LightCycleEngine] calculates current phase and remaining seconds on-the-fly
- *      by computing: `(currentTimeMillis - timerStartedAt) % (lightOnHours + lightOffHours)`.
- * 2. Pause & Resume Drift Protection:
- *    - When the grower pauses the timer, the exact remaining phase duration is captured into [timerPausedRemainingSec].
- *    - When resumed, [PlantViewModel] adjusts [timerStartedAt] backwards so the resumed timer continues from the
- *      exact second it was paused, completely preventing time loss or clock drift.
- * 3. Maintenance Lockout ([isPausedForMaintenance]):
- *    - When a full 24-hour cycle completes (both ON and OFF intervals elapsed), the system sets
- *      `isPausedForMaintenance = true`. This prevents the light from turning back on unexpectedly while
- *      the grower is inspecting the tent, inspecting root dry-back, or performing night-cycle maintenance.
+ * Core cultivar Room entity. Photoperiod timers store an epoch [timerStartedAt] and pause
+ * remainder [timerPausedRemainingSec] instead of pounding SQLite every second, because burning
+ * through flash storage for a countdown clock would be deeply embarrassing.
  */
 @Entity(tableName = "plants")
 data class Plant(

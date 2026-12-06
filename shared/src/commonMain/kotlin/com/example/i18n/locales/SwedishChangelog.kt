@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Swedish release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val SwedishChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "Versionsnoter",
@@ -18,8 +29,41 @@ val SwedishChangelog: ChangelogStrings by lazy {
         statusFoundation = "GRUND",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "28-språkslokalisering, äkta RTL, biometriskt valv och renare pillerknappar",
+                date = "December 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Full lokalisering på 28 språk",
+                        description = "Alla vyer, aviseringar, live-bricka, rundtur, integritet och ändringslogg på 28 språk med automatiskt enhetsspråk, aktiv sortering och 0–9-format."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Äkta RTL och skydd för sammanhängande skrift",
+                        description = "Direktsynkad RTL för arabiska och persiska, speglade ljusmätare och valvgrafer, Bidi-isolering samt oförändrad universell uppspelningsikon."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Biometriskt lås för app och fotovalv",
+                        description = "Skydda fotovalvet och hela appen med fingeravtryck, ansiktsigenkänning eller enhetskod med automatisk bakgrundslåsning och FLAG_SECURE-skärmskydd."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Fjädrande pillerval utan yttre ram",
+                        description = "Reglagen för tema, Monet, aviseringar och live-bricka använder rundade piller med fjäderstuds och färgskift utan störande yttre kantlinje."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Stabil städning och automatiska behörigheter",
+                        description = "Beta-testvarningar och startplantor togs bort för en helt tom start, medan aviseringsbehörighet efterfrågas automatiskt vid aktivering."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Buggfixar, kodkommentarer och tysta hemligheter",
+                        description = "Rättade avstängningsrace i databasen och RTL-diagramtryck, utökade kodkommentarer och gömde diskret ett par odokumenterade hemligheter för nyfikna."
+                    )
+                ),
+                architecturalSummary = "28-språks KMP i18n • Äkta RTL & Bidi • BiometricPrompt & FLAG_SECURE • Ramfria M3-piller • Tom nystart • Appversion 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Nödredigering, Full Prestanda & Stabilitet",
                 date = "November 2026",
                 highlights = listOf(

@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.example.ui.screens
@@ -78,6 +82,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import com.example.ui.components.PlantIconHelper
 import com.example.ui.components.VaultElapsedDaysAnalyticsCard
 import androidx.compose.runtime.Composable
@@ -111,18 +116,28 @@ import com.example.data.model.PhotoEntry
 import com.example.data.model.Plant
 import com.example.i18n.LocalAppLanguage
 import com.example.i18n.LocalAppStrings
+import com.example.i18n.bidiIsolateAuto
+import com.example.i18n.bidiIsolateLtr
 import com.example.i18n.fmt
 import com.example.i18n.formatNativeDate
 import com.example.i18n.formatNativeDecimal
 import com.example.i18n.formatNativeInt
 import com.example.ui.theme.LocalAccessibilitySuite
 import com.example.ui.viewmodel.PlantViewModel
+import com.example.util.BiometricAuthManager
+import com.example.util.BiometricAuthResult
+import com.example.util.BiometricAvailability
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 
+/**
+ * The private Progression Vault: locks away intermediate daily vanity shots behind a 7-day
+ * milestone gate so you actually look at weekly growth trends instead of obsessively zooming
+ * into the same leaf every four hours.
+ */
 @Composable
 fun PhotoVaultScreen(
     viewModel: PlantViewModel,
@@ -137,6 +152,7 @@ fun PhotoVaultScreen(
     val activeLanguage = LocalAppLanguage.current
     val photos by viewModel.selectedPlantPhotos.collectAsStateWithLifecycle()
     val isAnalyticsExpanded by viewModel.vaultAnalyticsExpanded.collectAsStateWithLifecycle()
+    val vaultLockEnabled by viewModel.biometricVaultLockEnabled.collectAsStateWithLifecycle()
     var showCaptureModal by remember { mutableStateOf(false) }
     var lightboxPhoto by remember { mutableStateOf<PhotoEntry?>(null) }
     var photoToDelete by remember { mutableStateOf<PhotoEntry?>(null) }
@@ -251,6 +267,7 @@ fun PhotoVaultScreen(
         }
     }
 
+    /** Fires the system camera pointed strictly at our private app sandbox so photos never leak to the public gallery. */
     fun launchDailyCamera() {
         val folder = File(context.filesDir, "growth_photos")
         if (!folder.exists()) folder.mkdirs()
@@ -262,6 +279,7 @@ fun PhotoVaultScreen(
                 photoFile
             )
             pendingCameraPhotoPath = photoFile.absolutePath
+            viewModel.suppressNextBackgroundLock()
             cameraLauncher.launch(photoUri)
         } catch (e: Exception) {
             Toast.makeText(
@@ -341,26 +359,102 @@ fun PhotoVaultScreen(
                             }
                         }
 
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = strings.vault.progressionVaultTitle,
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             val countText = formatNativeInt(milestonePhotos.size.toLong(), activeLanguage)
+                            val safePlantName = bidiIsolateAuto(selectedPlant.name, activeLanguage)
                             Text(
                                 text = if (isInitialWeek) {
-                                    fmt(strings.vault.headerSubtitleWeek1Format, selectedPlant.name, countText)
+                                    fmt(strings.vault.headerSubtitleWeek1Format, safePlantName, countText)
                                 } else {
-                                    fmt(strings.vault.headerSubtitleMilestonesFormat, selectedPlant.name, countText)
+                                    fmt(strings.vault.headerSubtitleMilestonesFormat, safePlantName, countText)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
                             )
+                        }
+
+                        Surface(
+                            shape = CircleShape,
+                            color = if (vaultLockEnabled) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+                            }
+                        ) {
+                            IconButton(
+                                onClick = {
+                                    if (vaultLockEnabled) {
+                                        viewModel.lockVaultNow()
+                                    } else {
+                                        when (BiometricAuthManager.checkAvailability(context)) {
+                                            BiometricAvailability.READY -> {
+                                                BiometricAuthManager.authenticate(
+                                                    context = context,
+                                                    title = strings.security.promptVerifyTitle,
+                                                    subtitle = strings.security.promptVerifySubtitle,
+                                                    negativeButtonText = strings.security.promptNegativeCancel,
+                                                    onBeforePrompt = { viewModel.suppressNextBackgroundLock() }
+                                                ) { result ->
+                                                    if (result is BiometricAuthResult.Success) {
+                                                        viewModel.setBiometricVaultLockEnabled(true)
+                                                    } else if (result is BiometricAuthResult.Error) {
+                                                        Toast.makeText(
+                                                            context,
+                                                            fmt(strings.security.authFailedFormat, result.message),
+                                                            Toast.LENGTH_SHORT
+                                                        ).show()
+                                                    }
+                                                }
+                                            }
+                                            BiometricAvailability.NONE_ENROLLED -> {
+                                                Toast.makeText(
+                                                    context,
+                                                    strings.security.enrollRequiredBody,
+                                                    Toast.LENGTH_LONG
+                                                ).show()
+                                                viewModel.suppressNextBackgroundLock()
+                                                try {
+                                                    context.startActivity(BiometricAuthManager.createEnrollIntent())
+                                                } catch (_: Exception) {
+                                                }
+                                            }
+                                            BiometricAvailability.NO_HARDWARE,
+                                            BiometricAvailability.HARDWARE_UNAVAILABLE -> {
+                                                Toast.makeText(
+                                                    context,
+                                                    strings.security.hardwareUnavailableMessage,
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
+                                        }
+                                    }
+                                },
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("btn_vault_lock_action")
+                            ) {
+                                Icon(
+                                    imageVector = if (vaultLockEnabled) Icons.Filled.Lock else Icons.Filled.LockOpen,
+                                    contentDescription = if (vaultLockEnabled) strings.security.lockVaultDesc else strings.security.vaultLockTitle,
+                                    tint = if (vaultLockEnabled) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
                         }
                     }
 
@@ -687,6 +781,7 @@ fun PhotoVaultScreen(
                                 indication = null
                             ) {
                                 isSpeedDialOpen = false
+                                viewModel.suppressNextBackgroundLock()
                                 photoPickerLauncher.launch(
                                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                                 )
@@ -712,6 +807,7 @@ fun PhotoVaultScreen(
                         SmallFloatingActionButton(
                             onClick = {
                                 isSpeedDialOpen = false
+                                viewModel.suppressNextBackgroundLock()
                                 photoPickerLauncher.launch(
                                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                                 )
@@ -825,7 +921,7 @@ fun PhotoVaultScreen(
                                 text = fmt(
                                     strings.vault.lightboxTitleFormat,
                                     formatNativeInt(photo.dayNumber.toLong(), activeLanguage),
-                                    photo.title
+                                    bidiIsolateAuto(photo.title, activeLanguage)
                                 ),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
@@ -867,7 +963,7 @@ fun PhotoVaultScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = photo.observation,
+                                text = bidiIsolateAuto(photo.observation, activeLanguage),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(12.dp)
@@ -922,7 +1018,7 @@ fun PhotoVaultScreen(
                     fmt(
                         strings.vault.deleteDialogBodyFormat,
                         formatNativeInt(photo.dayNumber.toLong(), activeLanguage),
-                        photo.title
+                        bidiIsolateAuto(photo.title, activeLanguage)
                     )
                 )
             },
@@ -994,10 +1090,15 @@ fun PhotoVaultScreen(
     }
 }
 
+/** Display mode for the weekly progress comparison card (both photos at once vs. before/after toggle). */
 enum class CompareMode {
     SIDE_BY_SIDE, FLIP_TOGGLE
 }
 
+/**
+ * Pairs milestones separated by at least 6 days to prove the plant actually grew instead of
+ * staying identical while you stared at it all week.
+ */
 @Composable
 private fun InteractiveWeeklyReviewModule(
     photos: List<PhotoEntry>,
@@ -1274,7 +1375,10 @@ private fun InteractiveWeeklyReviewModule(
                             ) {
                                 val sign = if (heightDiff >= 0.0) "+" else ""
                                 Text(
-                                    text = "$sign${formatNativeDecimal(heightDiff, 1, activeLanguage)} ${strings.common.cmUnit}",
+                                    text = bidiIsolateLtr(
+                                        "$sign${formatNativeDecimal(heightDiff, 1, activeLanguage)} ${strings.common.cmUnit}",
+                                        activeLanguage
+                                    ),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -1289,6 +1393,10 @@ private fun InteractiveWeeklyReviewModule(
     }
 }
 
+/**
+ * Renders a single weekly milestone card with day/stage badges, photo preview, canopy delta,
+ * and quick edit/delete controls in case you logged Tuesday's shot as Day 14 again.
+ */
 @Composable
 private fun ExpressiveMilestoneCard(
     entry: PhotoEntry,
@@ -1395,7 +1503,7 @@ private fun ExpressiveMilestoneCard(
                     }
 
                     Text(
-                        text = entry.title,
+                        text = bidiIsolateAuto(entry.title, activeLanguage),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         maxLines = 2,
@@ -1517,7 +1625,7 @@ private fun ExpressiveMilestoneCard(
             if (entry.observation.isNotBlank()) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = entry.observation,
+                    text = bidiIsolateAuto(entry.observation, activeLanguage),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -1526,6 +1634,10 @@ private fun ExpressiveMilestoneCard(
     }
 }
 
+/**
+ * Forces the grower to attach at least minimal context (day, title, optional height & notes)
+ * so six months later the Vault isn't full of mysterious unlabeled green blobs.
+ */
 @Composable
 private fun CapturePhotoDialog(
     imageUri: String,
@@ -1663,6 +1775,7 @@ private fun CapturePhotoDialog(
     )
 }
 
+/** Dialog for retroactively fixing the day number, canopy height, or notes on a saved milestone. */
 @Composable
 private fun EditPhotoCheckpointDialog(
     photo: PhotoEntry,
@@ -1775,6 +1888,7 @@ private fun EditPhotoCheckpointDialog(
     )
 }
 
+/** Copies a picked gallery URI into private app storage so OS gallery cleanups don't nuke our history. */
 private fun saveImageLocally(context: Context, uri: Uri): String {
     return try {
         val folder = File(context.filesDir, "growth_photos")
@@ -1791,6 +1905,7 @@ private fun saveImageLocally(context: Context, uri: Uri): String {
     }
 }
 
+/** Verifies whether a stored file, content, or resource URI is still readable without throwing in the UI layer. */
 fun isPhotoFileAvailable(context: Context, rawUri: String): Boolean {
     val trimmed = rawUri.trim()
     if (trimmed.isBlank() || trimmed.equals("null", ignoreCase = true)) return false
@@ -1817,6 +1932,7 @@ fun isPhotoFileAvailable(context: Context, rawUri: String): Boolean {
     }
 }
 
+/** Styled fallback card shown when an imported backup references a photo binary that didn't survive the trip. */
 @Composable
 fun BotanicalMilestonePlaceholder(
     entry: PhotoEntry,
@@ -1917,7 +2033,7 @@ fun BotanicalMilestonePlaceholder(
 
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
                     Text(
-                        text = entry.title.ifBlank { strings.vault.fallbackTitle },
+                        text = bidiIsolateAuto(entry.title.ifBlank { strings.vault.fallbackTitle }, activeLanguage),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -1952,7 +2068,7 @@ fun BotanicalMilestonePlaceholder(
                     if (entry.observation.isNotBlank()) {
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "\"${entry.observation}\"",
+                            text = "\"${bidiIsolateAuto(entry.observation, activeLanguage)}\"",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
@@ -1983,6 +2099,10 @@ fun BotanicalMilestonePlaceholder(
     }
 }
 
+/**
+ * Checks image readability on Dispatchers.IO before handing off to Coil, falling back to
+ * [BotanicalMilestonePlaceholder] instead of showing a sad broken-image icon.
+ */
 @Composable
 fun VaultPhotoMedia(
     photo: PhotoEntry,

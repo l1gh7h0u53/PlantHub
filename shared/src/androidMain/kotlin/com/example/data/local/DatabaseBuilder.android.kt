@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.data.local
 
 import android.content.Context
@@ -8,7 +13,12 @@ import kotlin.concurrent.Volatile
 @Volatile
 private var ANDROID_DB_INSTANCE: AppDatabase? = null
 
-/** Creates a Room KMP database builder backed by Android internal app storage. */
+/**
+ * Creates a Room KMP database builder backed by Android internal app storage.
+ *
+ * Notice we intentionally pass `applicationContext` because handing an Activity context to a
+ * singleton database is how memory leaks earn their rent.
+ */
 fun getAndroidDatabaseBuilder(context: Context): RoomDatabase.Builder<AppDatabase> {
     val appContext = context.applicationContext
     val dbFile = appContext.getDatabasePath(AppDatabase.DATABASE_NAME)
@@ -19,8 +29,8 @@ fun getAndroidDatabaseBuilder(context: Context): RoomDatabase.Builder<AppDatabas
 }
 
 /**
- * Thread-safe singleton accessor preserving backward compatibility for Android callers
- * and existing Robolectric database setups.
+ * Thread-safe double-checked singleton accessor preserving backward compatibility for Android
+ * callers and Robolectric suites that still expect `AppDatabase.getDatabase(context)`.
  */
 fun AppDatabase.Companion.getDatabase(context: Context): AppDatabase {
     return ANDROID_DB_INSTANCE ?: synchronized(this) {

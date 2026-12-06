@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.data.local
 
 import androidx.room.Dao
@@ -10,13 +14,8 @@ import com.example.data.model.PhotoEntry
 import kotlinx.coroutines.flow.Flow
 
 /**
- * PhotoEntryDao manages the visual milestone gallery and canopy height progression in Room KMP.
- *
- * DESIGN DECISIONS & TECHNICAL LOGIC:
- * 1. Progression Sorting (`ORDER BY timestamp ASC` for individual plants):
- *    - Allows timeline comparison views to render Day 1 -> Day 7 -> Day 14 chronologically.
- * 2. SQLite CursorWindow Protection:
- *    - Stores private sandbox URI paths instead of binary image BLOBs to avoid 2MB CursorWindow limits.
+ * PhotoEntryDao manages the Photo Vault timeline in Room KMP. Stores sandbox URI paths rather than
+ * raw JPEG BLOBs because Android's 2MB SQLite CursorWindow limit still behaves like it's 2011.
  */
 @Dao
 interface PhotoEntryDao {

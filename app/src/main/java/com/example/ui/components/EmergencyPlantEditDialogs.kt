@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
@@ -51,8 +55,8 @@ import com.example.i18n.formatNativeInt
 import com.example.ui.theme.LocalAccessibilitySuite
 
 /**
- * Step 1 of the emergency start-over flow in Tracker: a short, compact Material 3 Expressive
- * confirmation dialog verifying the user truly intends to override the plant's core record.
+ * Step 1 of the emergency start-over flow: a compact warning prompt making sure you actually
+ * want to rewrite history on a cultivar instead of casually poking buttons.
  */
 @Composable
 fun EmergencyEditWarningDialog(
@@ -170,8 +174,8 @@ fun EmergencyEditWarningDialog(
 }
 
 /**
- * Step 2 of the emergency start-over flow: a compact Material 3 Expressive three-field dialog
- * allowing direct updates to the Plant Identifier, Strain, and current Day Amount.
+ * Step 2 of the emergency start-over flow: lets you fix the Plant Identifier, Strain, or
+ * current Day counter without deleting care logs, Vault photos, or the active light timer.
  */
 @Composable
 fun EmergencyPlantEditDialog(

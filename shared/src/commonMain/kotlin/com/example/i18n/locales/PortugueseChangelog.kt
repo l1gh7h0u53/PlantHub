@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Portuguese release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val PortugueseChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "Notas de Lançamento",
@@ -18,8 +29,41 @@ val PortugueseChangelog: ChangelogStrings by lazy {
         statusFoundation = "BASE",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Localização em 28 idiomas, RTL real, bloqueio biométrico e pílulas sem borda externa",
+                date = "Dezembro de 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Localização completa em 28 idiomas",
+                        description = "Todas as telas, notificações, chip ao vivo, tour, privacidade e changelog traduzidos em 28 idiomas com detecção automática, ordenação local e formatos 0–9."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "RTL real ponta a ponta e proteção cursiva",
+                        description = "Sincronização ao vivo para árabe e persa, medidores e gráficos espelhados, isolamento Bidi para telemetria mista e ícone de play universal preservado."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Bloqueio biométrico do app e cofre de fotos",
+                        description = "Proteção por digital, rosto ou senha do dispositivo para o cofre de fotos e todo o app, com bloqueio automático em segundo plano e escudo FLAG_SECURE."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Seletores em pílula elásticos sem barreira externa",
+                        description = "Tema, Monet, Alertas e Chip ao Vivo agora usam pílulas arredondadas com mola e transição de cor, sem a borda externa para um visual mais limpo."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Limpeza de versão estável e permissões automáticas",
+                        description = "Removidos alertas de teste Beta e plantas iniciais para um começo vazio limpo, solicitando permissão de notificação automaticamente ao ativar alertas."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Correções, comentários e segredos discretos",
+                        description = "Corrigidas condições de corrida ao fechar o banco e toques em gráficos RTL, documentação ampliada e alguns segredinhos escondidos discretamente nos bastidores."
+                    )
+                ),
+                architecturalSummary = "i18n KMP 28 idiomas • RTL Real & Bidi • BiometricPrompt & FLAG_SECURE • Pílulas M3 sem borda • Início limpo • Versão 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Edição de Emergência, Desempenho Completo & Estabilidade",
                 date = "Novembro 2026",
                 highlights = listOf(

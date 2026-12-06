@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Finnish release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val FinnishChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "Julkaisutiedot",
@@ -18,8 +29,41 @@ val FinnishChangelog: ChangelogStrings by lazy {
         statusFoundation = "PERUSTA",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "28 kielen lokalisointi, aito RTL, biometrinen holvilukko ja selkeät pillerivalitsimet",
+                date = "Joulukuu 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Täysi 28 kielen lokalisointi",
+                        description = "Kaikki näkymät, ilmoitukset, live-siru, kierros, tietosuoja ja muutosloki käännetty 28 kielelle laitekohtaisella tunnistuksella, aakkostuksella ja 0–9-muotoiluilla."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Aito RTL-tuki ja kursiivisuojaus",
+                        description = "Reaaliaikainen RTL-synkronointi arabialle ja persialle, peilatut valojaksomittarit ja holvikaaviot, Bidi-eristys sekä yleinen toistokuvake."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Biometrinen sovellus- ja kuvaholvilukko",
+                        description = "Suojaa kuvaholvi ja koko sovellus sormenjäljellä, kasvojentunnistuksella tai pääsykoodilla taustalukituksella ja FLAG_SECURE-suojauksella."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Kehyksettömät joustavat pilleripainikkeet",
+                        description = "Teema-, Monet-, hälytys- ja live-siruvalinnat toimivat pyöristettyinä jousianimoituina pillereinä ilman ulkoreunaa selkeämmän ilmeen vuoksi."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Vakaan julkaisun siivous ja automaattiset luvat",
+                        description = "Beta-testihälytykset ja aloituskasvit poistettu puhtaan alun takaamiseksi; ilmoituslupaa pyydetään automaattisesti hälytyksiä otettaessa käyttöön."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Virheenkorjaukset, dokumentointi ja hiljaiset yllätykset",
+                        description = "Korjattu tietokannan sulkukilpailut ja RTL-kaavioiden kosketusosumat, laajennettu koodikommentteja ja piilotettu muutama salaisuus tarkkasilmäisille."
+                    )
+                ),
+                architecturalSummary = "28 kielen KMP i18n • Aito RTL & Bidi • BiometricPrompt & FLAG_SECURE • Kehyksettömät M3-pillerit • Puhdas alku • Versio 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Hätämuokkaus, Koko Pinon Suorituskyky & Vakaus",
                 date = "Marraskuu 2026",
                 highlights = listOf(

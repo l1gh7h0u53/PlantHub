@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Japanese release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val JapaneseChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "リリースノート",
@@ -18,8 +29,41 @@ val JapaneseChangelog: ChangelogStrings by lazy {
         statusFoundation = "基盤",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "28言語ローカライズ・完全RTL対応・生体認証ロック・枠なしピルUI刷新",
+                date = "2026年12月",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "全28言語の完全ローカライズ",
+                        description = "全画面・通知・ライブチップ・ツアー・プライバシー・更新履歴を28言語に翻訳し、端末言語の自動判定や各言語順ソート、0–9表記に対応。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "完全なRTLレイアウトと筆記体保護",
+                        description = "アラビア語・ペルシャ語向けのライブRTL同期、光周期ゲージや保管庫グラフの左右反転、Bidi混在制御、再生アイコン方向の統一を実装。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "生体認証によるアプリ＆写真保管庫ロック",
+                        description = "指紋・顔認証・端末パスコードで写真保管庫とアプリ全体を保護し、バックグラウンド自動ロックとFLAG_SECURE画面保護を搭載。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "外枠なしのスプリングピル設定UI",
+                        description = "テーマ・Monet・通知・ライブチップの選択肢をバネ弾みと色変化を備えたフルピル化し、外側の囲み枠を外してすっきり整理。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "安定版クリーンアップと自動権限要求",
+                        description = "ベータ用テスト通知と初期サンプル株を削除してクリーンな空状態から開始でき、通知有効化時に自動で権限をリクエスト。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "不具合修正・解説充実・密かな隠し要素",
+                        description = "DB終了時の競合やRTLグラフのタップ判定を修正し、コード解説を充実させつつ、探索者向けにいくつかの秘密をそっと忍ばせました。"
+                    )
+                ),
+                architecturalSummary = "28言語 KMP i18n • 完全RTL & Bidi • 生体認証 & FLAG_SECURE • 外枠なしM3ピル • クリーン初期起動 • バージョン 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "緊急植物編集、フルスタック高速化および安定性の向上",
                 date = "2026年11月",
                 highlights = listOf(

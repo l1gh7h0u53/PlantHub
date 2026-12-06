@@ -1,10 +1,16 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example
 
 import android.Manifest
+import android.app.Activity
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -18,95 +24,121 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.i18n.LocalAppStrings
 import com.example.i18n.ProvideAppLocalization
+import com.example.i18n.fmt
+import com.example.ui.components.BiometricLockGate
 import com.example.ui.components.FloatingBottomBar
-import com.example.ui.screens.ChangelogScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.LanguageSelectorScreen
 import com.example.ui.screens.OnboardingScreen
-import com.example.ui.screens.PlantDetailScreen
 import com.example.ui.screens.PhotoVaultScreen
+import com.example.ui.screens.PlantDetailScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.PlantHubTheme
 import com.example.ui.viewmodel.NavTab
 import com.example.ui.viewmodel.PlantViewModel
 import com.example.ui.viewmodel.ThemeMode
+import com.example.util.AndroidLocaleStore
+import com.example.util.BiometricAuthManager
+import com.example.util.BiometricAuthResult
+import com.example.util.BiometricAvailability
 import com.example.util.NotificationHelper
 
-import android.content.Intent
-
 /**
- * MainActivity serves as the single-activity entry point for the PlantHub application.
+ * Single-activity host for PlantHub.
  *
- * Responsibilities:
- * - Configures edge-to-edge window insets for modern edge-to-edge Android displays.
- * - Initializes system notification channels for care reminders and ongoing photoperiod live status chips.
- * - Schedules daily care alarm broadcasts via the Android AlarmManager.
- * - Handles deep-linking intents (e.g. tapping a notification status chip to navigate to the live light gauge).
- * - Observes user-selected theme settings (Light, Dark, System default, and Android 12+ Monet dynamic theming).
+ * Subclasses [FragmentActivity] instead of `ComponentActivity` solely because AndroidX
+ * `BiometricPrompt` stubbornly refuses to bind to anything less. Manages edge-to-edge chrome,
+ * notification channels, OS-level RTL/LTR synchronization, and incoming notification deep links.
  */
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
+    /**
+     * Initializes channels, pushes the persisted/detected locale into the Activity window before
+     * first frame draw, and mounts the Compose UI root.
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Enable edge-to-edge drawing so content gracefully flows behind status and navigation bars
+        // Push the active language into Locale.setDefault + decorView before any frame or Toast draws
+        AndroidLocaleStore.applyLocaleToActivity(this, AndroidLocaleStore.loadLanguage(this))
+
+        // Let the UI breathe behind system bars instead of boxing it in like it's 2016
         enableEdgeToEdge()
 
-        // Initialize Android notification channels
+        // Ensure high-priority care alerts and Android 16 ongoing live channels exist on cold boot
         NotificationHelper.createNotificationChannel(this)
         NotificationHelper.createLiveUpdateChannel(this)
 
-        // Schedule exact daily care alerts (watering, nutrients, environmental inspection)
+        // Arm the daily care reminder infrastructure right after channel registration
         NotificationHelper.scheduleDailyCareAlerts(this)
 
-        // Check if app was launched via deep-link intent from the photoperiod live status chip
+        // Check whether the user tapped the live photoperiod chip in the status bar
         val openGauge = intent?.getBooleanExtra("extra_open_light_gauge", false) == true
 
         setContent {
-            // Instantiate the root PlantViewModel managing state across all tabs
             val viewModel: PlantViewModel = viewModel()
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
             val dynamicColor by viewModel.dynamicColor.collectAsStateWithLifecycle()
             val selectedLanguage by viewModel.selectedLanguage.collectAsStateWithLifecycle()
 
-            // Navigate directly to the detailed Tracker screen if launched from the light status notification
+            // Synchronize Android's native window direction and resource config without clobbering
+            // LocalContext (if we swap LocalContext for a ContextThemeWrapper, BiometricPrompt dies).
+            val baseConfig = LocalConfiguration.current
+            val localizedConfig = remember(baseConfig, selectedLanguage) {
+                AndroidLocaleStore.buildLocalizedConfiguration(baseConfig, selectedLanguage)
+            }
+            LaunchedEffect(selectedLanguage) {
+                AndroidLocaleStore.applyLocaleToActivity(this@MainActivity, selectedLanguage)
+            }
+
+            // Deep-link straight to the light tracker when woken from the ongoing live timer chip
             LaunchedEffect(openGauge) {
                 if (openGauge) {
                     viewModel.selectTab(NavTab.DETAIL)
                 }
             }
 
-            // Determine effective dark/light theme state based on user preference and system configuration
             val isDark = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.DARK -> true
                 ThemeMode.LIGHT -> false
             }
 
-            // Apply centralized M3 theme and full Compose localization + RTL/LTR layout direction
             PlantHubTheme(
                 darkTheme = isDark,
                 dynamicColor = dynamicColor
             ) {
-                ProvideAppLocalization(language = selectedLanguage) {
-                    PlantHubApp(viewModel = viewModel)
+                CompositionLocalProvider(LocalConfiguration provides localizedConfig) {
+                    ProvideAppLocalization(language = selectedLanguage) {
+                        PlantHubApp(viewModel = viewModel)
+                    }
                 }
             }
         }
     }
 
     /**
-     * Handles incoming intents when the activity is already running in the background (single-top).
+     * Updates the stored intent on `SINGLE_TOP` launches so tapping notifications doesn't leave
+     * stale extras hanging around like uncollected dishes.
      */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -115,20 +147,172 @@ class MainActivity : ComponentActivity() {
 }
 
 /**
- * Primary UI coordinator for PlantHub.
+ * Root Compose coordinator for PlantHub.
  *
- * Responsibilities:
- * - Checks onboarding completion status; renders OnboardingScreen carousel if first launch.
- * - Manages runtime notification permission requests on Android 13+ (Tiramisu).
- * - Synchronizes photoperiod ticker state when the application resumes from background.
- * - Handles Android system back gestures, routing sub-screens back to the Home tab.
- * - Displays the Scaffold with floating bottom navigation and dynamically swaps between screens.
+ * Enforces App Lock and Photo Vault biometric gates, toggles `FLAG_SECURE` so the OS Recents
+ * switcher doesn't screenshot private botanical photos, re-locks protected surfaces when leaving
+ * the foreground (unless a legitimate system picker/prompt was explicitly exempted), and routes tabs.
  */
 @Composable
 fun PlantHubApp(viewModel: PlantViewModel) {
-    // Check if the user has completed or skipped the first-launch tutorial carousel
+    val strings = LocalAppStrings.current
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
     val hasSeenOnboarding by viewModel.hasSeenOnboarding.collectAsStateWithLifecycle()
+    val currentTab by viewModel.currentTab.collectAsStateWithLifecycle()
+    val plants by viewModel.allPlants.collectAsStateWithLifecycle()
+    val selectedPlant by viewModel.selectedPlant.collectAsStateWithLifecycle()
+
+    val biometricAppLockEnabled by viewModel.biometricAppLockEnabled.collectAsStateWithLifecycle()
+    val biometricVaultLockEnabled by viewModel.biometricVaultLockEnabled.collectAsStateWithLifecycle()
+    val isAppUnlocked by viewModel.isAppUnlocked.collectAsStateWithLifecycle()
+    val isVaultUnlocked by viewModel.isVaultUnlocked.collectAsStateWithLifecycle()
+
     var showLanguageSelector by rememberSaveable { mutableStateOf(false) }
+    var appLockStatusMessage by remember { mutableStateOf<String?>(null) }
+    var vaultLockStatusMessage by remember { mutableStateOf<String?>(null) }
+
+    // Block screenshots & Recents thumbnail previews while App Lock is armed or inside a locked Vault
+    val shouldSecureScreen = biometricAppLockEnabled || (biometricVaultLockEnabled && currentTab == NavTab.VAULT)
+    DisposableEffect(shouldSecureScreen, context) {
+        val window = (context as? Activity)?.window
+        if (window != null) {
+            if (shouldSecureScreen) {
+                window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            } else {
+                window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            }
+        }
+        onDispose { }
+    }
+
+    // Refresh photoperiod timers on resume and lock protected surfaces on true background transitions
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> viewModel.refreshTimerState()
+                Lifecycle.Event.ON_STOP -> {
+                    val activity = context as? Activity
+                    if (activity?.isChangingConfigurations != true && !viewModel.consumeBackgroundLockSuppression()) {
+                        viewModel.lockAllOnBackground()
+                    }
+                }
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    /** Launches the OS biometric/credential challenge gating the entire app shell. */
+    fun launchAppUnlockPrompt() {
+        when (BiometricAuthManager.checkAvailability(context)) {
+            BiometricAvailability.READY -> {
+                appLockStatusMessage = null
+                BiometricAuthManager.authenticate(
+                    context = context,
+                    title = strings.security.promptAppTitle,
+                    subtitle = strings.security.promptAppSubtitle,
+                    negativeButtonText = strings.security.promptNegativeCancel,
+                    onBeforePrompt = { viewModel.suppressNextBackgroundLock() }
+                ) { result ->
+                    when (result) {
+                        BiometricAuthResult.Success -> {
+                            appLockStatusMessage = null
+                            viewModel.markAppUnlocked()
+                        }
+                        BiometricAuthResult.Cancelled -> {
+                            appLockStatusMessage = strings.security.authCancelledMessage
+                        }
+                        is BiometricAuthResult.Error -> {
+                            appLockStatusMessage = fmt(strings.security.authFailedFormat, result.message)
+                        }
+                    }
+                }
+            }
+            BiometricAvailability.NONE_ENROLLED -> {
+                appLockStatusMessage = strings.security.enrollRequiredBody
+                viewModel.suppressNextBackgroundLock()
+                try {
+                    context.startActivity(BiometricAuthManager.createEnrollIntent())
+                } catch (_: Exception) {
+                }
+            }
+            BiometricAvailability.NO_HARDWARE,
+            BiometricAvailability.HARDWARE_UNAVAILABLE -> {
+                appLockStatusMessage = strings.security.hardwareUnavailableMessage
+            }
+        }
+    }
+
+    /** Launches the OS biometric/credential challenge gating the private Photo Vault tab. */
+    fun launchVaultUnlockPrompt() {
+        when (BiometricAuthManager.checkAvailability(context)) {
+            BiometricAvailability.READY -> {
+                vaultLockStatusMessage = null
+                BiometricAuthManager.authenticate(
+                    context = context,
+                    title = strings.security.promptVaultTitle,
+                    subtitle = strings.security.promptVaultSubtitle,
+                    negativeButtonText = strings.security.promptNegativeCancel,
+                    onBeforePrompt = { viewModel.suppressNextBackgroundLock() }
+                ) { result ->
+                    when (result) {
+                        BiometricAuthResult.Success -> {
+                            vaultLockStatusMessage = null
+                            viewModel.markVaultUnlocked()
+                        }
+                        BiometricAuthResult.Cancelled -> {
+                            vaultLockStatusMessage = strings.security.authCancelledMessage
+                        }
+                        is BiometricAuthResult.Error -> {
+                            vaultLockStatusMessage = fmt(strings.security.authFailedFormat, result.message)
+                        }
+                    }
+                }
+            }
+            BiometricAvailability.NONE_ENROLLED -> {
+                vaultLockStatusMessage = strings.security.enrollRequiredBody
+                viewModel.suppressNextBackgroundLock()
+                try {
+                    context.startActivity(BiometricAuthManager.createEnrollIntent())
+                } catch (_: Exception) {
+                }
+            }
+            BiometricAvailability.NO_HARDWARE,
+            BiometricAvailability.HARDWARE_UNAVAILABLE -> {
+                vaultLockStatusMessage = strings.security.hardwareUnavailableMessage
+            }
+        }
+    }
+
+    // Gate the entire app before any plant data, onboarding, or navigation renders when App Lock is enabled
+    if (biometricAppLockEnabled && !isAppUnlocked) {
+        LaunchedEffect(biometricAppLockEnabled, isAppUnlocked) {
+            if (BiometricAuthManager.checkAvailability(context) == BiometricAvailability.READY) {
+                launchAppUnlockPrompt()
+            } else if (BiometricAuthManager.checkAvailability(context) == BiometricAvailability.NONE_ENROLLED) {
+                appLockStatusMessage = strings.security.enrollRequiredBody
+            } else {
+                appLockStatusMessage = strings.security.hardwareUnavailableMessage
+            }
+        }
+
+        BiometricLockGate(
+            title = strings.security.lockScreenAppTitle,
+            body = strings.security.lockScreenAppBody,
+            badgeText = strings.security.protectedBadge,
+            unlockButtonText = strings.security.unlockWithBiometricsBtn,
+            statusMessage = appLockStatusMessage,
+            containerTestTag = "biometric_app_lock_screen",
+            unlockButtonTestTag = "btn_unlock_biometrics",
+            onUnlockClick = { launchAppUnlockPrompt() }
+        )
+        return
+    }
 
     if (!hasSeenOnboarding) {
         // Display full-screen interactive onboarding carousel
@@ -144,31 +328,9 @@ fun PlantHubApp(viewModel: PlantViewModel) {
         return
     }
 
-    // Active bottom navigation tab selection
-    val currentTab by viewModel.currentTab.collectAsStateWithLifecycle()
-    // Observable list of all cultivars currently persisted in Room SQLite
-    val plants by viewModel.allPlants.collectAsStateWithLifecycle()
-    // Currently highlighted or active cultivar
-    val selectedPlant by viewModel.selectedPlant.collectAsStateWithLifecycle()
-
-    val context = LocalContext.current
     val notificationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { /* Permission response handled by system */ }
-
-    // Lifecycle observer to recalculate exact photoperiod timer state upon returning to foreground
-    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
-        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                viewModel.refreshTimerState()
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
-    }
 
     // Request POST_NOTIFICATIONS permission for Android 13+ devices
     LaunchedEffect(Unit) {
@@ -178,7 +340,21 @@ fun PlantHubApp(viewModel: PlantViewModel) {
                     Manifest.permission.POST_NOTIFICATIONS
                 ) != PackageManager.PERMISSION_GRANTED
             ) {
+                viewModel.suppressNextBackgroundLock()
                 notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    // Auto-trigger biometric prompt once when navigating into a locked Photo Vault
+    LaunchedEffect(currentTab, biometricVaultLockEnabled, isVaultUnlocked) {
+        if (currentTab == NavTab.VAULT && biometricVaultLockEnabled && !isVaultUnlocked) {
+            if (BiometricAuthManager.checkAvailability(context) == BiometricAvailability.READY) {
+                launchVaultUnlockPrompt()
+            } else if (BiometricAuthManager.checkAvailability(context) == BiometricAvailability.NONE_ENROLLED) {
+                vaultLockStatusMessage = strings.security.enrollRequiredBody
+            } else {
+                vaultLockStatusMessage = strings.security.hardwareUnavailableMessage
             }
         }
     }
@@ -224,11 +400,24 @@ fun PlantHubApp(viewModel: PlantViewModel) {
                     )
                 }
                 NavTab.VAULT -> {
-                    PhotoVaultScreen(
-                        viewModel = viewModel,
-                        plants = plants,
-                        selectedPlant = selectedPlant
-                    )
+                    if (biometricVaultLockEnabled && !isVaultUnlocked) {
+                        BiometricLockGate(
+                            title = strings.security.lockScreenVaultTitle,
+                            body = strings.security.lockScreenVaultBody,
+                            badgeText = strings.security.protectedBadge,
+                            unlockButtonText = strings.security.unlockWithBiometricsBtn,
+                            statusMessage = vaultLockStatusMessage,
+                            containerTestTag = "biometric_vault_lock_screen",
+                            unlockButtonTestTag = "btn_unlock_vault_biometrics",
+                            onUnlockClick = { launchVaultUnlockPrompt() }
+                        )
+                    } else {
+                        PhotoVaultScreen(
+                            viewModel = viewModel,
+                            plants = plants,
+                            selectedPlant = selectedPlant
+                        )
+                    }
                 }
                 NavTab.SETTINGS -> {
                     SettingsScreen(

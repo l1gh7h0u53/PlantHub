@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.ui.theme
 
 import androidx.compose.runtime.Composable
@@ -7,8 +12,8 @@ import java.awt.Toolkit
 /**
  * Desktop JVM actual for [rememberSystemAccessibilityState].
  *
- * Checks JVM high-contrast desktop hints where supported and defaults to standard color vision
- * mode cleanly across Linux, macOS, and Windows Compose Desktop windows.
+ * Politely asks AWT if Windows High Contrast is enabled and avoids crashing on Linux/macOS where
+ * `win.highContrast.on` returns null like it doesn't care.
  */
 @Composable
 actual fun rememberSystemAccessibilityState(): SystemAccessibilityState {

@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.data.local
 
 import androidx.room.Dao
@@ -10,20 +14,8 @@ import com.example.data.model.Plant
 import kotlinx.coroutines.flow.Flow
 
 /**
- * PlantDao defines the multiplatform data access contract for cultivar lifecycle and photoperiod configurations.
- *
- * DESIGN DECISIONS & TECHNICAL LOGIC:
- * 1. Dual Access Patterns (Flow vs Suspend):
- *    - Reactive [Flow] queries hook directly into Room's InvalidationTracker to automatically re-emit
- *      the cultivar collection whenever underlying tables mutate (e.g. stage transition or timer toggle),
- *      eliminating the need for manual cache-invalidation or pull-to-refresh.
- *    - One-shot [suspend] queries are provided for background services, automated backups, and seed checks
- *      where keeping persistent active SQLite cursor subscriptions would cause memory and thread leaks.
- * 2. Chronological Ordering (ORDER BY plantedDate DESC):
- *    - Places the newest active germinations and seedling batches at the top of the grower's garden screen,
- *      matching agronomic priority.
- * 3. REPLACE Conflict Strategy:
- *    - Simplifies full-fidelity offline backup restoration and JSON/CSV imports without foreign key collisions.
+ * PlantDao defines Room queries for cultivar profiles — reactive [Flow] streams for Compose UI
+ * and one-shot `suspend` helpers so background services don't leak live cursors while asleep.
  */
 @Dao
 interface PlantDao {

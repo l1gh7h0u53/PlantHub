@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete Finnish localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val FinnishStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.FINNISH,
@@ -450,13 +462,13 @@ val FinnishStrings: AppStrings by lazy {
             reloadStarterBtn = "Lataa Aloituskasvit Uudelleen (60 Päivää)",
             changelogSectionTitle = "Julkaisutiedot & Muutosloki",
             changelogSectionSubtitle = "Versiotiedot, UI-uudistukset & moottoripäivitykset",
-            changelogPreviewVersion = "v1.9.0 Nykyinen",
+            changelogPreviewVersion = "v2.0.0 Nykyinen",
             changelogPreviewBadge = "Hätämuokkaus & Suorituskyky",
             viewFullReleaseNotesBtn = "Näytä Koko Versiohistoria",
             replayTourBtn = "Toista Ominaisuuskierros Uudelleen",
             privacySectionTitle = "Yksityisyys & Filosofia",
             privacySectionSubtitle = "Vibecoded manifesti, paikallinen linjaus & arkkitehtuuri",
-            privacyBadgeActive = "v1.9.0 Aktiivinen",
+            privacyBadgeActive = "v2.0.0 Aktiivinen",
             privacyHighlightBadge = "Nolla-Pilvi Takuu",
             privacySummary = "100% paikallinen SQLite-tallennus. Ei seurantaa tai tilejä.",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val FinnishStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Yksityisyys & Filosofia",
-            subtitle = "Solo Vibecoder Ilmoitus v1.9.0",
+            subtitle = "Solo Vibecoder Ilmoitus v2.0.0",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -701,12 +713,42 @@ val FinnishStrings: AppStrings by lazy {
         ),
         changelog = FinnishChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v1.9.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.0",
             tourAndPhilosophyTitle = "Kierros & Filosofia",
             focusButton = "Tarkenna",
             featureTourButton = "Kierros",
             addCultivarButton = "Lisää Kasvi",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "Biometrinen lukitus ja tietosuoja",
+            settingsSubtitle = "Suojaa henkilökohtaiset kasvitiedot ja kuvaholvi sormenjäljellä, kasvojentunnistuksella tai laitteen PIN-koodilla",
+            appLockTitle = "Sovelluslukitus (kaikki kasvitiedot)",
+            appLockSubtitle = "Vaadi biometrinen tai laitteen avaus sovellusta avattaessa tai taustalta palattaessa",
+            vaultLockTitle = "Kuvaholvin lukitus",
+            vaultLockSubtitle = "Vaadi biometrinen tai laitteen avaus ennen kehityskuvien ja mittausten katselua",
+            lockNowBtn = "Lukitse sovellus ja holvi nyt",
+            lockVaultDesc = "Lukitse kuvaholvi",
+            enrollRequiredTitle = "Laitteen lukitusta ei ole määritetty",
+            enrollRequiredBody = "Määritä sormenjälki, kasvojentunnistus tai näytön PIN/kuvio Androidin suojausasetuksissa ennen suojaamisen käyttöönottoa.",
+            openDeviceSecurityBtn = "Avaa suojausasetukset",
+            hardwareUnavailableMessage = "Biometrinen tunnistus tai laitteen lukituslaitteisto ei ole tällä hetkellä käytettävissä.",
+            promptAppTitle = "Avaa PlantHub",
+            promptAppSubtitle = "Vahvista henkilöllisyytesi päästäksesi henkilökohtaisiin kasvitietoihin",
+            promptVaultTitle = "Avaa kuvaholvi",
+            promptVaultSubtitle = "Vahvista henkilöllisyytesi nähdäksesi yksityiset kasvukuvat",
+            promptVerifyTitle = "Vahvista henkilöllisyys",
+            promptVerifySubtitle = "Tunnistaudu päivittääksesi PlantHubin tietosuojalukituksen asetukset",
+            promptNegativeCancel = "Peruuta",
+            lockScreenAppTitle = "Kasvitiedot lukittu",
+            lockScreenAppBody = "Lajikkeesi, hoitoaikataulusi, lokisi ja paikalliset varmuuskopiosi on suojattu. Tunnistaudu sormenjäljellä, kasvoilla tai PIN-koodilla.",
+            lockScreenVaultTitle = "Kuvaholvi lukittu",
+            lockScreenVaultBody = "Virstanpylväskuvasi ja latvusmittauksesi on suojattu. Tunnistaudu sormenjäljellä, kasvoilla tai PIN-koodilla katsoaksesi niitä.",
+            unlockWithBiometricsBtn = "Avaa biometriikalla",
+            authCancelledMessage = "Tunnistautuminen peruutettiin. Napauta alta, kun olet valmis avaamaan lukituksen.",
+            authFailedFormat = "Tunnistautumista ei voitu suorittaa: %1\$s",
+            protectedBadge = "Biometrisesti suojattu",
+            screenPrivacyBadge = "Kuvakaappaukset ja viimeisimpien sovellusten esikatselu estetty lukittuna"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "Arabia",

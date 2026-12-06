@@ -1,8 +1,16 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.util
 
 /**
  * Multiplatform calendar bounds describing the end of today and the starting Sunday
  * of a GitHub-style contribution heatmap matrix.
+ *
+ * Turns out Kotlin Common still doesn't ship a built-in calendar API without extra heavy
+ * dependencies, so here are our expect/actual time wrappers doing honest peasant work.
  */
 data class HeatmapCalendarBounds(
     val todayEndMillis: Long,

@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example
 
 import android.content.Context
@@ -32,6 +37,10 @@ import java.io.File
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 
+/**
+ * Guards performance optimizations against subtle regressions: heatmap out-of-window pruning,
+ * batched transactional DB restores without SharedPreferences bloat, and ThreadLocal date thread-safety.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class PerformanceOptimizationTest {
@@ -59,6 +68,7 @@ class PerformanceOptimizationTest {
             .commit()
     }
 
+    /** Confirms ancient logs don't slow down or pollute current heatmap metrics. */
     @Test
     fun `heatmap calculator preserves accuracy and excludes out-of-window historical logs`() {
         val now = currentTimeMillis()

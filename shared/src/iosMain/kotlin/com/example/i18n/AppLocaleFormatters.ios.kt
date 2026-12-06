@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n
 
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -26,10 +31,12 @@ import platform.Foundation.preferredLanguages
 private val iosDateFormatterCache = mutableMapOf<String, NSDateFormatter>()
 private val iosNumberFormatterCache = mutableMapOf<String, NSNumberFormatter>()
 
+/** Builds an [NSLocale] pinned to `-u-nu-latn` so iOS Arabic/Persian views keep readable Western digits. */
 private fun buildIosLocale(language: AppLanguage): NSLocale {
     return NSLocale("${language.bcp47Tag}-u-nu-latn")
 }
 
+/** Reads iOS preferred languages first, then falls back to `NSLocale.currentLocale`. */
 actual fun detectDeviceAppLanguage(): AppLanguage {
     val preferred = NSLocale.preferredLanguages.firstOrNull() as? String
     if (!preferred.isNullOrBlank()) {
@@ -38,6 +45,7 @@ actual fun detectDeviceAppLanguage(): AppLanguage {
     return AppLanguage.fromLocaleTag(NSLocale.currentLocale.localeIdentifier)
 }
 
+/** Sorts languages alphabetically using Foundation's locale-aware `NSString.compare` instead of naive ASCII sort. */
 @OptIn(ExperimentalForeignApi::class)
 actual fun sortLanguagesAlphabetically(
     languages: List<AppLanguage>,
@@ -58,6 +66,7 @@ actual fun sortLanguagesAlphabetically(
     }
 }
 
+/** Formats a medium calendar date via cached iOS `NSDateFormatter`. */
 actual fun formatNativeDate(epochMillis: Long, language: AppLanguage): String {
     val key = "${language.bcp47Tag}_date_med"
     val fmt = iosDateFormatterCache.getOrPut(key) {
@@ -71,6 +80,7 @@ actual fun formatNativeDate(epochMillis: Long, language: AppLanguage): String {
     return normalizeToAsciiDigits(fmt.stringFromDate(date))
 }
 
+/** Formats a compact month+day label via Foundation localized template resolution. */
 actual fun formatNativeShortDate(epochMillis: Long, language: AppLanguage): String {
     val key = "${language.bcp47Tag}_date_short"
     val fmt = iosDateFormatterCache.getOrPut(key) {
@@ -83,6 +93,7 @@ actual fun formatNativeShortDate(epochMillis: Long, language: AppLanguage): Stri
     return normalizeToAsciiDigits(fmt.stringFromDate(date))
 }
 
+/** Formats date + short time on iOS. */
 actual fun formatNativeDateTime(epochMillis: Long, language: AppLanguage): String {
     val key = "${language.bcp47Tag}_datetime"
     val fmt = iosDateFormatterCache.getOrPut(key) {
@@ -96,6 +107,7 @@ actual fun formatNativeDateTime(epochMillis: Long, language: AppLanguage): Strin
     return normalizeToAsciiDigits(fmt.stringFromDate(date))
 }
 
+/** Formats clock time on iOS using either `Hm` or `hm` per [AppLanguage.prefers24Hour]. */
 actual fun formatNativeTime(epochMillis: Long, language: AppLanguage): String {
     val key = "${language.bcp47Tag}_time"
     val fmt = iosDateFormatterCache.getOrPut(key) {
@@ -108,6 +120,7 @@ actual fun formatNativeTime(epochMillis: Long, language: AppLanguage): String {
     return normalizeToAsciiDigits(fmt.stringFromDate(date))
 }
 
+/** Builds temporary date components for [hour24]:[minute] and formats the wall-clock string. */
 actual fun formatNativeClockHourMinute(hour24: Int, minute: Int, language: AppLanguage): String {
     val cal = NSCalendar.currentCalendar
     val comps = NSDateComponents().apply {
@@ -123,6 +136,7 @@ actual fun formatNativeClockHourMinute(hour24: Int, minute: Int, language: AppLa
     return formatNativeTime(millis, language)
 }
 
+/** Formats fixed-precision decimal values via cached iOS `NSNumberFormatter`. */
 actual fun formatNativeDecimal(value: Double, decimals: Int, language: AppLanguage): String {
     val key = "${language.bcp47Tag}_dec_$decimals"
     val fmt = iosNumberFormatterCache.getOrPut(key) {
@@ -136,6 +150,7 @@ actual fun formatNativeDecimal(value: Double, decimals: Int, language: AppLangua
     return normalizeToAsciiDigits(fmt.stringFromNumber(NSNumber.numberWithDouble(value)) ?: value.toString())
 }
 
+/** Formats grouped integer counts via iOS `NSNumberFormatter`. */
 actual fun formatNativeInt(value: Long, language: AppLanguage): String {
     val key = "${language.bcp47Tag}_int"
     val fmt = iosNumberFormatterCache.getOrPut(key) {

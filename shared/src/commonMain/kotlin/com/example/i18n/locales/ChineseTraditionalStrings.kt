@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete ChineseTraditional localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val ChineseTraditionalStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.CHINESE_TRADITIONAL,
@@ -450,13 +462,13 @@ val ChineseTraditionalStrings: AppStrings by lazy {
             reloadStarterBtn = "重新載入範例品種與 60 天養護紀錄",
             changelogSectionTitle = "版本發行說明與更新日誌",
             changelogSectionSubtitle = "版本筆記、介面演進與引擎升級",
-            changelogPreviewVersion = "v1.9.0 目前版本",
+            changelogPreviewVersion = "v2.0.0 目前版本",
             changelogPreviewBadge = "緊急編輯與效能",
             viewFullReleaseNotesBtn = "檢視完整發行說明與架構歷史",
             replayTourBtn = "重播功能與特性導覽",
             privacySectionTitle = "隱私權與理念",
             privacySectionSubtitle = "獨立開發者宣言、裝置本機政策與架構",
-            privacyBadgeActive = "v1.9.0 生效中",
+            privacyBadgeActive = "v2.0.0 生效中",
             privacyHighlightBadge = "零雲端保證",
             privacySummary = "100% 裝置本機 SQLite 儲存。無追蹤或帳號。",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val ChineseTraditionalStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "隱私權與理念",
-            subtitle = "v1.9.0 獨立 Vibecoder 揭露與條款",
+            subtitle = "v2.0.0 獨立 Vibecoder 揭露與條款",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "獨立開發者",
@@ -701,12 +713,42 @@ val ChineseTraditionalStrings: AppStrings by lazy {
         ),
         changelog = ChineseTraditionalChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform 與 Room KMP 引擎 • v1.9.0",
+            engineSubtitle = "Compose Multiplatform 與 Room KMP 引擎 • v2.0.0",
             tourAndPhilosophyTitle = "導覽與理念",
             focusButton = "聚焦",
             featureTourButton = "功能導覽",
             addCultivarButton = "新增品種",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "生物辨識鎖與隱私",
+            settingsSubtitle = "使用指紋、臉部解鎖或裝置密碼保護個人植物資料與相片保險庫",
+            appLockTitle = "應用程式鎖（所有植物資料）",
+            appLockSubtitle = "開啟應用程式或從背景返回時，需要進行生物辨識或裝置解鎖",
+            vaultLockTitle = "相片保險庫鎖",
+            vaultLockSubtitle = "檢視生長進度相片與測量紀錄前，需要進行生物辨識或裝置解鎖",
+            lockNowBtn = "立即鎖定應用程式與保險庫",
+            lockVaultDesc = "鎖定相片保險庫",
+            enrollRequiredTitle = "尚未設定裝置鎖定",
+            enrollRequiredBody = "啟用保護前，請先在 Android 安全性設定中設定指紋、臉部解鎖或螢幕鎖定 PIN 碼/圖形。",
+            openDeviceSecurityBtn = "開啟安全性設定",
+            hardwareUnavailableMessage = "此裝置目前無法使用生物辨識或裝置憑證硬體。",
+            promptAppTitle = "解鎖 PlantHub",
+            promptAppSubtitle = "驗證您的身分以存取個人植物資料",
+            promptVaultTitle = "解鎖相片保險庫",
+            promptVaultSubtitle = "驗證您的身分以檢視私密品種生長進度相片",
+            promptVerifyTitle = "確認身分",
+            promptVerifySubtitle = "請進行身分驗證以更新 PlantHub 隱私鎖定設定",
+            promptNegativeCancel = "取消",
+            lockScreenAppTitle = "植物資料已鎖定",
+            lockScreenAppBody = "您的品種、養護排程、紀錄與本機備份皆已受保護。請使用指紋、臉部解鎖或裝置密碼驗證。",
+            lockScreenVaultTitle = "相片保險庫已鎖定",
+            lockScreenVaultBody = "您的里程碑相片與冠層測量紀錄已封存。請使用指紋、臉部解鎖或裝置密碼驗證檢視。",
+            unlockWithBiometricsBtn = "使用生物辨識解鎖",
+            authCancelledMessage = "已取消身分驗證。準備好解鎖時請點選下方按鈕。",
+            authFailedFormat = "無法完成身分驗證：%1\$s",
+            protectedBadge = "生物辨識受保護",
+            screenPrivacyBadge = "鎖定期間已阻擋螢幕截圖與最近使用預覽"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "阿拉伯文",

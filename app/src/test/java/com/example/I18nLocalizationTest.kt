@@ -1,9 +1,17 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example
 
 import android.app.Application
 import android.content.Context
+import android.content.res.Configuration
+import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -13,6 +21,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -21,8 +31,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.local.AppDatabase
@@ -30,6 +45,8 @@ import com.example.i18n.AppLanguage
 import com.example.i18n.AppStringsRegistry
 import com.example.i18n.LocalAppLanguage
 import com.example.i18n.ProvideAppLocalization
+import com.example.i18n.bidiIsolateAuto
+import com.example.i18n.bidiIsolateLtr
 import com.example.i18n.formatNativeClockHourMinute
 import com.example.i18n.formatNativeDate
 import com.example.i18n.formatNativeDateTime
@@ -42,6 +59,7 @@ import com.example.ui.screens.LanguageSelectorScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.PlantHubTheme
 import com.example.ui.viewmodel.PlantViewModel
+import com.example.util.AndroidLocaleStore
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -56,6 +74,10 @@ import org.robolectric.annotation.Config
 import java.text.Collator
 import java.util.Locale
 
+/**
+ * Audits all 28 localization dictionaries, flag-free autonyms, ICU collation, true RTL layout,
+ * cursive-safe RTL typography, Bidi isolation, and post-Beta Settings pill cleanup.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class I18nLocalizationTest {
@@ -65,9 +87,20 @@ class I18nLocalizationTest {
 
     private lateinit var context: Context
     private lateinit var database: AppDatabase
+    private val viewModelStore = ViewModelStore()
 
     private val flagEmojiRegex = Regex("[\uD83C][\uDDE6-\uDDFF]")
     private val nonAsciiDigitRegex = Regex("[\\u0660-\\u0669\\u06F0-\\u06F9\\u0966-\\u096F\\u09E6-\\u09EF\\u0E50-\\u0E59]")
+
+    @Suppress("UNCHECKED_CAST")
+    private fun createManagedViewModel(application: Application): PlantViewModel {
+        val factory = object : ViewModelProvider.Factory {
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return PlantViewModel(application, database) as T
+            }
+        }
+        return ViewModelProvider(viewModelStore, factory)["vm_${System.nanoTime()}", PlantViewModel::class.java]
+    }
 
     @Before
     fun setUp() {
@@ -80,6 +113,7 @@ class I18nLocalizationTest {
 
     @After
     fun tearDown() {
+        viewModelStore.clear()
         database.close()
     }
 
@@ -90,7 +124,7 @@ class I18nLocalizationTest {
         assertEquals(28, allPacks.size)
 
         val expectedVersions = listOf(
-            "v1.9.0", "v1.8.0", "v1.7", "v1.6.1", "v1.6", "v1.5",
+            "v2.0.0", "v1.9.0", "v1.8.0", "v1.7", "v1.6.1", "v1.6", "v1.5",
             "v1.4", "v1.3", "v1.2", "v1.0", "v0.9", "v0.8"
         )
 
@@ -107,15 +141,20 @@ class I18nLocalizationTest {
             assertEquals("$langTag tour steps count", 4, pack.tour.steps.size)
             assertEquals("$langTag privacy cards count", 5, pack.privacy.cards.size)
             assertEquals("$langTag substrates count", 7, pack.domain.substrates.size)
-            assertEquals("$langTag release count", 12, pack.changelog.releases.size)
+            assertEquals("$langTag release count", 13, pack.changelog.releases.size)
             assertEquals(
                 "$langTag release versions mismatch",
                 expectedVersions,
                 pack.changelog.releases.map { it.version }
             )
 
-            // Every pack must have localized display names for all 28 languages with zero flag emojis
+            // Every pack must have localized display names and non-blank native autonyms with zero flag emojis
             assertEquals("$langTag languageNames size", 28, pack.languageNames.size)
+            assertTrue("$langTag nativeName blank", pack.language.nativeName.isNotBlank())
+            assertFalse(
+                "$langTag contains flag emoji in nativeName: ${pack.language.nativeName}",
+                flagEmojiRegex.containsMatchIn(pack.language.nativeName)
+            )
             for (target in AppLanguage.entries) {
                 val localizedName = pack.languageName(target)
                 assertTrue("$langTag missing display name for ${target.bcp47Tag}", localizedName.isNotBlank())
@@ -123,6 +162,24 @@ class I18nLocalizationTest {
                     "$langTag contains flag emoji in ${target.bcp47Tag} name: $localizedName",
                     flagEmojiRegex.containsMatchIn(localizedName)
                 )
+            }
+
+            // Security & biometric lock strings must all be translated with zero flag emojis
+            val sec = pack.security
+            val secFields = listOf(
+                sec.settingsTitle, sec.settingsSubtitle, sec.appLockTitle, sec.appLockSubtitle,
+                sec.vaultLockTitle, sec.vaultLockSubtitle, sec.lockNowBtn, sec.lockVaultDesc,
+                sec.enrollRequiredTitle, sec.enrollRequiredBody, sec.openDeviceSecurityBtn,
+                sec.hardwareUnavailableMessage, sec.promptAppTitle, sec.promptAppSubtitle,
+                sec.promptVaultTitle, sec.promptVaultSubtitle, sec.promptVerifyTitle,
+                sec.promptVerifySubtitle, sec.promptNegativeCancel, sec.lockScreenAppTitle,
+                sec.lockScreenAppBody, sec.lockScreenVaultTitle, sec.lockScreenVaultBody,
+                sec.unlockWithBiometricsBtn, sec.authCancelledMessage, sec.authFailedFormat,
+                sec.protectedBadge, sec.screenPrivacyBadge
+            )
+            secFields.forEach { field ->
+                assertTrue("$langTag security string blank", field.isNotBlank())
+                assertFalse("$langTag security string contains flag emoji: $field", flagEmojiRegex.containsMatchIn(field))
             }
 
             // Ensure no flag emojis slipped into tours, privacy disclosures, or changelog entries
@@ -248,7 +305,7 @@ class I18nLocalizationTest {
     @Test
     fun `Settings pill above Alerts opens selector, switches to Arabic RTL live, and keeps A11Y silent`() {
         val application = ApplicationProvider.getApplicationContext<Application>()
-        val viewModel = PlantViewModel(application, database)
+        val viewModel = createManagedViewModel(application)
         viewModel.setAppLanguage(AppLanguage.ENGLISH)
 
         var observedLayoutDirection: LayoutDirection? = null
@@ -347,5 +404,119 @@ class I18nLocalizationTest {
         assertEquals(AppLanguage.ENGLISH, observedLanguage)
         assertEquals(LayoutDirection.Ltr, observedLayoutDirection)
         composeTestRule.onNodeWithText("Language").assertIsDisplayed()
+    }
+
+    @Test
+    fun `initial language matches device locale and selector shows native primary with localized subtitle`() {
+        val originalLocale = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("de-DE"))
+            assertEquals(AppLanguage.GERMAN, AndroidLocaleStore.loadLanguage(context))
+
+            Locale.setDefault(Locale.forLanguageTag("ar-SA"))
+            assertEquals(AppLanguage.ARABIC, AndroidLocaleStore.loadLanguage(context))
+        } finally {
+            Locale.setDefault(originalLocale)
+        }
+
+        composeTestRule.setContent {
+            PlantHubTheme(darkTheme = true, dynamicColor = false) {
+                ProvideAppLocalization(language = AppLanguage.ENGLISH) {
+                    LanguageSelectorScreen(
+                        onSelectLanguage = {},
+                        onClose = {}
+                    )
+                }
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        // Search by native autonym "Deutsch" while English UI is active -> displays native primary + English subtitle
+        composeTestRule.onNodeWithTag("input_language_search").performTextInput("Deutsch")
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("lang_item_de")
+            .assertIsDisplayed()
+            .assertTextContains("Deutsch")
+            .assertTextContains("German")
+    }
+
+    /** Verifies true RTL: Android Configuration layoutDirection, zero letterSpacing cursive protection, and Bidi isolates. */
+    @Test
+    fun `RTL configuration, cursive-safe typography, and Bidi isolates activate exclusively for RTL scripts`() {
+        val baseConfig = Configuration()
+        val arConfig = AndroidLocaleStore.buildLocalizedConfiguration(baseConfig, AppLanguage.ARABIC)
+        val faConfig = AndroidLocaleStore.buildLocalizedConfiguration(baseConfig, AppLanguage.PERSIAN)
+        val enConfig = AndroidLocaleStore.buildLocalizedConfiguration(baseConfig, AppLanguage.ENGLISH)
+
+        assertEquals(View.LAYOUT_DIRECTION_RTL, arConfig.layoutDirection)
+        assertEquals(View.LAYOUT_DIRECTION_RTL, faConfig.layoutDirection)
+        assertEquals(View.LAYOUT_DIRECTION_LTR, enConfig.layoutDirection)
+
+        // Bidi isolates only wrap RTL languages, leaving LTR strings untouched
+        assertEquals("18h / 6h", bidiIsolateLtr("18h / 6h", AppLanguage.ENGLISH))
+        assertEquals("\u206618h / 6h\u2069", bidiIsolateLtr("18h / 6h", AppLanguage.ARABIC))
+        assertEquals("OG Kush", bidiIsolateAuto("OG Kush", AppLanguage.GERMAN))
+        assertEquals("\u2068OG Kush\u2069", bidiIsolateAuto("OG Kush", AppLanguage.PERSIAN))
+
+        var rtlBodyLetterSpacing: androidx.compose.ui.unit.TextUnit? = null
+        var rtlBodyDirection: TextDirection? = null
+        var rtlHeadlineLetterSpacing: androidx.compose.ui.unit.TextUnit? = null
+
+        composeTestRule.setContent {
+            PlantHubTheme(darkTheme = true, dynamicColor = false) {
+                ProvideAppLocalization(language = AppLanguage.ARABIC) {
+                    rtlBodyLetterSpacing = MaterialTheme.typography.bodyLarge.letterSpacing
+                    rtlBodyDirection = MaterialTheme.typography.bodyLarge.textDirection
+                    rtlHeadlineLetterSpacing = MaterialTheme.typography.headlineLarge.letterSpacing
+                }
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        assertEquals(0.sp, rtlBodyLetterSpacing)
+        assertEquals(0.sp, rtlHeadlineLetterSpacing)
+        assertEquals(TextDirection.ContentOrRtl, rtlBodyDirection)
+    }
+
+    /** Verifies Settings pill controls for Theme/Alerts/Live Chip work and Beta Test Alerts + Seed Starter button are gone. */
+    @Test
+    fun `Settings displays pill selectors cleanly and omits Beta Test Alerts and Reload Starter Cultivars`() {
+        val application = ApplicationProvider.getApplicationContext<Application>()
+        val viewModel = createManagedViewModel(application)
+        viewModel.setAppLanguage(AppLanguage.ENGLISH)
+
+        composeTestRule.setContent {
+            PlantHubTheme(darkTheme = true, dynamicColor = false) {
+                ProvideAppLocalization(language = AppLanguage.ENGLISH) {
+                    SettingsScreen(viewModel = viewModel)
+                }
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        // Appearance pill selection (barrier-free bouncy full-pill segments)
+        composeTestRule.onNodeWithTag("theme_dark").assertIsDisplayed().assertIsSelected()
+        composeTestRule.onNodeWithTag("theme_system").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("theme_light").assertIsDisplayed().performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("theme_light").assertIsSelected()
+
+        // Alerts & Live Chip pills
+        composeTestRule.onNodeWithTag("settings_screen")
+            .performScrollToNode(SemanticsMatcher.expectValue(SemanticsProperties.TestTag, "btn_live_chip_on"))
+        composeTestRule.onNodeWithTag("btn_alerts_enabled").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("btn_alerts_disabled").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("btn_live_chip_on").assertIsDisplayed().assertIsSelected()
+        composeTestRule.onNodeWithTag("btn_live_chip_off").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("btn_live_chip_off").assertIsSelected()
+
+        // Ensure Beta Test Alerts and Reload Starter Cultivars are permanently removed
+        assertEquals(0, composeTestRule.onAllNodesWithTag("btn_test_watering_due").fetchSemanticsNodes().size)
+        assertEquals(0, composeTestRule.onAllNodesWithTag("btn_test_maintenance_alert").fetchSemanticsNodes().size)
+        assertEquals(0, composeTestRule.onAllNodesWithTag("btn_test_notification").fetchSemanticsNodes().size)
+        assertEquals(0, composeTestRule.onAllNodesWithTag("btn_test_live_update").fetchSemanticsNodes().size)
+        assertEquals(0, composeTestRule.onAllNodesWithTag("btn_seed_sample_data").fetchSemanticsNodes().size)
+        assertTrue(composeTestRule.onAllNodesWithText("Reload Starter Cultivars", substring = true, ignoreCase = true).fetchSemanticsNodes().isEmpty())
     }
 }

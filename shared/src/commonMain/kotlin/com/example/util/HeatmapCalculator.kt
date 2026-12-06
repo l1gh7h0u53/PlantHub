@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.util
 
 import com.example.data.model.CareActionType
@@ -9,6 +14,7 @@ import com.example.i18n.formatNativeInt
 import com.example.i18n.formatNativeShortDate
 import com.example.i18n.locales.EnglishStrings
 
+/** Single day cell inside the contribution heatmap grid, carrying both quantized intensity and raw logs. */
 data class HeatmapDay(
     val dateKey: String, // "yyyy-MM-dd"
     val dateMillis: Long,
@@ -19,6 +25,7 @@ data class HeatmapDay(
     val careLogs: List<CareLog>
 )
 
+/** Complete 2D calendar grid plus streak bragging metrics produced by [HeatmapCalculator]. */
 data class HeatmapGridData(
     val weeks: List<List<HeatmapDay>>,
     val totalContributions: Int,
@@ -31,10 +38,13 @@ data class HeatmapGridData(
  * HeatmapCalculator transforms raw [CareLog] database records into structured 2D contribution matrices
  * in pure Kotlin Multiplatform commonMain code.
  *
+ * Turns watering your houseplants into the exact same dopamine-driven green-square guilt loop
+ * software engineers use for Git commits.
+ *
  * Responsibilities:
  * - Aggregates care events into calendar day buckets ("yyyy-MM-dd").
  * - Builds 16-week or 52-week calendar grids (weeks as columns, days of week as rows 0..6).
- * - Assigns GitHub-style color intensity levels (0 = no activity, 1 = 1 log, 2 = 2 logs, 3 = 3 logs, 4 = 4+ logs).
+ * - Assigns color intensity levels (0 = neglected, 1..4 = increasingly attentive).
  * - Computes cultivation engagement metrics: total logged actions, current streak, longest streak, and weekly average.
  */
 object HeatmapCalculator {
@@ -61,6 +71,10 @@ object HeatmapCalculator {
         return calculateWeeksMatrix(logs, weeksCount = 52, language = language)
     }
 
+    /**
+     * Buckets [logs] across [weeksCount] local calendar weeks, computes streaks (generously forgiving
+     * today if you haven't logged yet before midnight), and returns the final matrix.
+     */
     private fun calculateWeeksMatrix(
         logs: List<CareLog>,
         weeksCount: Int,
@@ -162,6 +176,7 @@ object HeatmapCalculator {
         )
     }
 
+    /** Formats a single [CareLog] entry into a localized one-line tooltip summary with native numerals. */
     fun describeAction(
         log: CareLog,
         strings: AppStrings = EnglishStrings,

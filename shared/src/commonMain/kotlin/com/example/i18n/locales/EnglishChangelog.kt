@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * English release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val EnglishChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "Release Notes",
@@ -18,8 +29,41 @@ val EnglishChangelog: ChangelogStrings by lazy {
         statusFoundation = "FOUNDATION",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Global 28-Language i18n, True RTL, Biometric Vault Lock & Expressive Pill Polish",
+                date = "December 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Full 28-Language Localization Suite",
+                        description = "Translated every screen, notification, Live Timer Chip, tour, privacy card, and changelog across 28 languages with device-locale auto-detection, active-locale sorting, and 0–9 native date/time/decimal formatting."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "True End-to-End RTL & Cursive Safety",
+                        description = "Added live Arabic and Persian layout/OS sync, RTL-mirrored photoperiod gauges and Vault charts, Bidi-isolated mixed telemetry, cursive-safe zero letter spacing, and universal Play icon orientation."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Biometric App & Photo Vault Lock",
+                        description = "Protected the Photo Vault and entire app behind fingerprint, face unlock, or device credentials with background auto-lock and FLAG_SECURE screen-capture shielding."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Barrier-Free Bouncy Pill Settings",
+                        description = "Upgraded Theme, Monet, Alerts, and Live Chip selectors into full-pill toggles with spring bounce physics and color morphing, removing the outer capsule barrier for a cleaner Settings layout."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Stable Cleanup & Smart Permissions",
+                        description = "Removed Beta Test Alerts and starter seed cultivars so fresh installs open cleanly empty with an add-plant prompt, while prompting notification permissions automatically when enabling alerts."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Bug Fixes, Docs & Quiet Easter Eggs",
+                        description = "Fixed coroutine/SQLite teardown races and RTL chart hit-testing, expanded codebase commentary, and quietly slipped a few unadvertised secrets into the corners for curious explorers."
+                    )
+                ),
+                architecturalSummary = "28-Language KMP i18n • True RTL & Bidi • BiometricPrompt & FLAG_SECURE • Barrier-Free M3 Pills • Clean Fresh-Install Start • App Version 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Emergency Plant Edit, Full-Stack Engine Performance & Stability Polish",
                 date = "November 2026",
                 highlights = listOf(

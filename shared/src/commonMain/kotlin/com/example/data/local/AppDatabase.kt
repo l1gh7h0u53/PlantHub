@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.data.local
 
 import androidx.room.ConstructedBy
@@ -25,17 +29,9 @@ expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
 }
 
 /**
- * AppDatabase is the central Room KMP database for PlantHub, persisting cultivar profiles,
- * telemetry care logs, visual milestone photo entries, and care reminders across Android, Desktop, and iOS.
- *
- * TECHNICAL LOGIC & ARCHITECTURE DECISIONS:
- * 1. Foreign Key Enforcement (`PRAGMA foreign_keys = ON;`):
- *    - Executed on every database connection open via [SQLiteConnection.execSQL], ensuring cascade
- *      deletion on `care_logs` and `photo_entries` whenever a parent Plant is deleted.
- * 2. Non-Destructive Migration Strategy (Version 3 -> 4):
- *    - Adds `isPausedForMaintenance` cleanly via multiplatform [Migration] using [SQLiteConnection].
- * 3. Bundled SQLite Driver:
- *    - [BundledSQLiteDriver] guarantees identical SQLite engine behavior across Android, Desktop JVM, and iOS.
+ * AppDatabase is the Room KMP SQLite fortress storing cultivars, care logs, Vault photo URIs,
+ * and reminders across Android, Desktop, and iOS — complete with `PRAGMA foreign_keys = ON;`
+ * because SQLite famously assumes you didn't actually mean it when you wrote `FOREIGN KEY`.
  */
 @Database(
     entities = [

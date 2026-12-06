@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
@@ -58,6 +62,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
@@ -68,6 +73,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -78,6 +84,8 @@ import com.example.i18n.AppLanguage
 import com.example.i18n.AppStrings
 import com.example.i18n.LocalAppLanguage
 import com.example.i18n.LocalAppStrings
+import com.example.i18n.bidiIsolateAuto
+import com.example.i18n.bidiIsolateLtr
 import com.example.i18n.fmt
 import com.example.i18n.formatNativeDate
 import com.example.i18n.formatNativeDecimal
@@ -90,7 +98,7 @@ import kotlin.math.ceil
 import kotlin.math.max
 
 /**
- * Data representation for each plotted point on the elapsed days timeline curve.
+ * Single plotted node on the Photo Vault's elapsed-days progression curve.
  */
 data class TimelineChartPoint(
     val photo: PhotoEntry,
@@ -102,7 +110,29 @@ data class TimelineChartPoint(
 )
 
 /**
- * Calculates elapsed days progression from the first baseline photo.
+ * Computes the horizontal pixel coordinate for timeline point [index] so both Canvas drawing
+ * and touch hit-testing agree on LTR (left-to-right) vs. RTL (right-to-left) chronology.
+ */
+internal fun computeTimelinePointX(
+    index: Int,
+    pointCount: Int,
+    paddingLeftPx: Float,
+    paddingRightPx: Float,
+    canvasWidthPx: Float,
+    isRtl: Boolean
+): Float {
+    val chartWidth = (canvasWidthPx - paddingLeftPx - paddingRightPx).coerceAtLeast(0f)
+    val stepX = if (pointCount > 1) chartWidth / (pointCount - 1) else chartWidth
+    return if (!isRtl) {
+        paddingLeftPx + (index * stepX)
+    } else {
+        (canvasWidthPx - paddingRightPx) - (index * stepX)
+    }
+}
+
+/**
+ * Turns a messy list of photo timestamps into chronological elapsed-day curve points.
+ * Falls back to `dayNumber` deltas if someone snapped five milestone photos in five minutes.
  */
 fun calculateTimelineChartPoints(
     photos: List<PhotoEntry>,
@@ -260,8 +290,12 @@ fun VaultElapsedDaysAnalyticsCard(
                             shape = RoundedCornerShape(8.dp),
                             color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f)
                         ) {
+                            val badgeDelta = bidiIsolateLtr(
+                                "+${fmt(strings.common.daysShortFormat, formatNativeInt(maxElapsed.toLong(), activeLanguage))}",
+                                activeLanguage
+                            )
                             Text(
-                                text = "+${fmt(strings.common.daysShortFormat, formatNativeInt(maxElapsed.toLong(), activeLanguage))}",
+                                text = badgeDelta,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -520,11 +554,13 @@ private fun AnalyticsStatPill(
 }
 
 /**
- * High-performance interactive Compose Canvas rendering the elapsed days curve.
+ * High-performance interactive Compose Canvas rendering the elapsed-days curve.
  *
- * Automatically adopts [LocalAccessibilitySuite] calibrated curve/node colors and draws distinct
- * diamond geometry for weekly milestones when OS color-correction is active so checkpoints
- * stay separable without relying on hue.
+ * Adapts both geometry and reading direction:
+ * - In LTR, the Y-axis sits on the left and points march left-to-right.
+ * - In RTL, the Y-axis moves to the right and the timeline genuinely progresses right-to-left,
+ *   including matching tap hit-testing so users don't tap Day 1 and inspect Day 42.
+ * - Adopts [LocalAccessibilitySuite] colors and diamond milestone glyphs for color-correction parity.
  */
 @Composable
 private fun InteractiveElapsedDaysChart(
@@ -536,6 +572,7 @@ private fun InteractiveElapsedDaysChart(
     val a11y = LocalAccessibilitySuite.current
     val strings = LocalAppStrings.current
     val activeLanguage = LocalAppLanguage.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val textMeasurer = rememberTextMeasurer()
     val curveColor = a11y.chartCurveColor
     val milestoneNodeColor = a11y.chartMilestoneNodeColor
@@ -565,7 +602,6 @@ private fun InteractiveElapsedDaysChart(
     val diamondCore = remember { Path() }
     val dashedEffect = remember { PathEffect.dashPathEffect(floatArrayOf(8f, 8f), 0f) }
 
-    // Canvas drawing with touch listener
     Canvas(
         modifier = modifier
             .semantics {
@@ -576,18 +612,22 @@ private fun InteractiveElapsedDaysChart(
                     formatNativeInt(milestoneTotal.toLong(), activeLanguage)
                 )
             }
-            .pointerInput(points, maxDays) {
+            .pointerInput(points, maxDays, isRtl) {
                 detectTapGestures { tapOffset ->
-                    val paddingLeft = 32.dp.toPx()
-                    val paddingRight = 16.dp.toPx()
-                    val chartWidth = size.width - paddingLeft - paddingRight
-                    val stepX = if (points.size > 1) chartWidth / (points.size - 1) else chartWidth
+                    val paddingLeft = if (isRtl) 16.dp.toPx() else 32.dp.toPx()
+                    val paddingRight = if (isRtl) 32.dp.toPx() else 16.dp.toPx()
 
-                    // Find nearest point within touch threshold
                     var closestPoint: TimelineChartPoint? = null
                     var minDistance = Float.MAX_VALUE
                     points.forEachIndexed { index, pt ->
-                        val px = paddingLeft + (index * stepX)
+                        val px = computeTimelinePointX(
+                            index = index,
+                            pointCount = points.size,
+                            paddingLeftPx = paddingLeft,
+                            paddingRightPx = paddingRight,
+                            canvasWidthPx = size.width.toFloat(),
+                            isRtl = isRtl
+                        )
                         val dist = abs(tapOffset.x - px)
                         if (dist < minDistance && dist < 42.dp.toPx()) {
                             minDistance = dist
@@ -601,8 +641,8 @@ private fun InteractiveElapsedDaysChart(
                 }
             }
     ) {
-        val paddingLeft = 32.dp.toPx()
-        val paddingRight = 16.dp.toPx()
+        val paddingLeft = if (isRtl) 16.dp.toPx() else 32.dp.toPx()
+        val paddingRight = if (isRtl) 32.dp.toPx() else 16.dp.toPx()
         val paddingTop = 16.dp.toPx()
         val paddingBottom = 24.dp.toPx()
 
@@ -610,7 +650,7 @@ private fun InteractiveElapsedDaysChart(
         val chartHeight = size.height - paddingTop - paddingBottom
         if (chartWidth <= 0 || chartHeight <= 0) return@Canvas
 
-        // 1. Draw horizontal grid lines and Y-axis elapsed day values
+        // 1. Draw horizontal grid lines and side-appropriate Y-axis labels (left in LTR, right in RTL)
         val gridSteps = 4
 
         for (i in 0..gridSteps) {
@@ -618,7 +658,6 @@ private fun InteractiveElapsedDaysChart(
             val y = chartHeight + paddingTop - (ratio * chartHeight)
             val dayValue = (ratio * maxDays).toInt()
 
-            // Dashed horizontal guideline
             drawLine(
                 color = outlineColor.copy(alpha = if (i == 0) 0.6f else 0.35f),
                 start = Offset(paddingLeft, y),
@@ -627,16 +666,21 @@ private fun InteractiveElapsedDaysChart(
                 pathEffect = if (i == 0) null else dashedEffect
             )
 
-            // Y-axis label text
             val yLabelText = fmt(strings.common.daysShortFormat, formatNativeInt(dayValue.toLong(), activeLanguage))
             val textLayoutResult = textMeasurer.measure(
                 text = yLabelText,
                 style = labelTextStyle
             )
+            val labelX = if (!isRtl) {
+                (paddingLeft - textLayoutResult.size.width - 6.dp.toPx()).coerceAtLeast(0f)
+            } else {
+                (size.width - paddingRight + 6.dp.toPx())
+                    .coerceAtMost((size.width - textLayoutResult.size.width).coerceAtLeast(0f))
+            }
             drawText(
                 textLayoutResult = textLayoutResult,
                 topLeft = Offset(
-                    x = (paddingLeft - textLayoutResult.size.width - 6.dp.toPx()).coerceAtLeast(0f),
+                    x = labelX,
                     y = y - (textLayoutResult.size.height / 2f)
                 )
             )
@@ -644,13 +688,18 @@ private fun InteractiveElapsedDaysChart(
 
         if (points.size < 2) return@Canvas
 
-        val stepX = chartWidth / (points.size - 1)
-
-        // Compute plotted coordinates (x, y) for all points
+        // Compute plotted coordinates respecting reading direction
         val pointCoords = ArrayList<Offset>(points.size)
         for (index in points.indices) {
             val pt = points[index]
-            val px = paddingLeft + (index * stepX)
+            val px = computeTimelinePointX(
+                index = index,
+                pointCount = points.size,
+                paddingLeftPx = paddingLeft,
+                paddingRightPx = paddingRight,
+                canvasWidthPx = size.width,
+                isRtl = isRtl
+            )
             val normalizedY = (pt.elapsedDays / maxDays).coerceIn(0f, 1f)
             val py = chartHeight + paddingTop - (normalizedY * chartHeight)
             pointCoords.add(Offset(px, py))
@@ -921,8 +970,12 @@ private fun SelectedPointPreviewCard(
                         shape = RoundedCornerShape(6.dp),
                         color = MaterialTheme.colorScheme.primaryContainer
                     ) {
+                        val deltaBadge = bidiIsolateLtr(
+                            "+${fmt(strings.common.daysShortFormat, formatNativeDecimal(point.elapsedDays.toDouble(), 1, activeLanguage))}",
+                            activeLanguage
+                        )
                         Text(
-                            text = "+${fmt(strings.common.daysShortFormat, formatNativeDecimal(point.elapsedDays.toDouble(), 1, activeLanguage))}",
+                            text = deltaBadge,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -932,7 +985,7 @@ private fun SelectedPointPreviewCard(
                 }
 
                 Text(
-                    text = "${point.formattedDate} • ${strings.stageLabel(point.photo.stage)}",
+                    text = "${bidiIsolateAuto(point.formattedDate, activeLanguage)} • ${strings.stageLabel(point.photo.stage)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -941,7 +994,10 @@ private fun SelectedPointPreviewCard(
 
                 if (!point.photo.title.isNullOrBlank() || !point.photo.observation.isNullOrBlank()) {
                     Text(
-                        text = (point.photo.title.takeIf { !it.isNullOrBlank() } ?: point.photo.observation).orEmpty(),
+                        text = bidiIsolateAuto(
+                            (point.photo.title.takeIf { !it.isNullOrBlank() } ?: point.photo.observation).orEmpty(),
+                            activeLanguage
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 11.sp,

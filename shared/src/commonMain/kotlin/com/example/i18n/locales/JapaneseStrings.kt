@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete Japanese localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val JapaneseStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.JAPANESE,
@@ -450,13 +462,13 @@ val JapaneseStrings: AppStrings by lazy {
             reloadStarterBtn = "サンプル品種と60日分のケア履歴を再読み込み",
             changelogSectionTitle = "リリースノート＆変更履歴",
             changelogSectionSubtitle = "バージョン更新情報、UI進化、エンジン改善",
-            changelogPreviewVersion = "v1.9.0 最新版",
+            changelogPreviewVersion = "v2.0.0 最新版",
             changelogPreviewBadge = "緊急編集＆高速化",
             viewFullReleaseNotesBtn = "全リリースノートと設計履歴を見る",
             replayTourBtn = "機能＆使い方ツアーをもう一度見る",
             privacySectionTitle = "プライバシー＆設計思想",
             privacySectionSubtitle = "個人開発者の声明、完全ローカル方針、アーキテクチャ",
-            privacyBadgeActive = "v1.9.0 有効",
+            privacyBadgeActive = "v2.0.0 有効",
             privacyHighlightBadge = "ゼロクラウド保証",
             privacySummary = "100% 端末内 SQLite 保存。追跡やアカウント不要。",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val JapaneseStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "プライバシーと設計思想",
-            subtitle = "v1.9.0 個人開発者開示および利用方針",
+            subtitle = "v2.0.0 個人開発者開示および利用方針",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "個人開発",
@@ -701,12 +713,42 @@ val JapaneseStrings: AppStrings by lazy {
         ),
         changelog = JapaneseChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP エンジン • v1.9.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP エンジン • v2.0.0",
             tourAndPhilosophyTitle = "ツアー＆設計思想",
             focusButton = "選択",
             featureTourButton = "機能ツアー",
             addCultivarButton = "品種を追加",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "生体認証ロックとプライバシー",
+            settingsSubtitle = "指紋認証、顔認証、または端末のPINで植物データとフォトボールトを保護します",
+            appLockTitle = "アプリロック（すべての植物データ）",
+            appLockSubtitle = "アプリを開くときやバックグラウンドから復帰するときに生体認証または端末のロック解除を必須にする",
+            vaultLockTitle = "フォトボールトロック",
+            vaultLockSubtitle = "成長記録の写真や測定値を表示する前に生体認証または端末のロック解除を必須にする",
+            lockNowBtn = "アプリとボールトを今すぐロック",
+            lockVaultDesc = "フォトボールトをロック",
+            enrollRequiredTitle = "端末ロックが未設定です",
+            enrollRequiredBody = "保護を有効にする前に、Android のセキュリティ設定で指紋認証、顔認証、または画面ロックの PIN/パターンを設定してください。",
+            openDeviceSecurityBtn = "セキュリティ設定を開く",
+            hardwareUnavailableMessage = "この端末では現在、生体認証または端末認証ハードウェアを利用できません。",
+            promptAppTitle = "PlantHub のロックを解除",
+            promptAppSubtitle = "個人の植物データにアクセスするには本人確認を行ってください",
+            promptVaultTitle = "フォトボールトのロックを解除",
+            promptVaultSubtitle = "非公開の品種成長写真を表示するには本人確認を行ってください",
+            promptVerifyTitle = "本人確認",
+            promptVerifySubtitle = "PlantHub のプライバシーロック設定を変更するには認証してください",
+            promptNegativeCancel = "キャンセル",
+            lockScreenAppTitle = "植物データはロックされています",
+            lockScreenAppBody = "品種データ、ケア予定、ログ、ローカルバックアップは保護されています。指紋、顔認証、または PIN で認証してください。",
+            lockScreenVaultTitle = "フォトボールトはロックされています",
+            lockScreenVaultBody = "マイルストーン写真と樹冠の高さ測定は保護されています。閲覧するには指紋、顔認証、または PIN で認証してください。",
+            unlockWithBiometricsBtn = "生体認証でロック解除",
+            authCancelledMessage = "認証がキャンセルされました。解除する準備ができたら下をタップしてください。",
+            authFailedFormat = "認証を完了できませんでした: %1\$s",
+            protectedBadge = "生体認証で保護済み",
+            screenPrivacyBadge = "ロック中はスクリーンショットと最近使ったアプリのプレビューをブロック"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "アラビア語",

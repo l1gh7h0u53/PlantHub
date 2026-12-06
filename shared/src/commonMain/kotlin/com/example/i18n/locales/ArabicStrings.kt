@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete Arabic localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val ArabicStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.ARABIC,
@@ -450,13 +462,13 @@ val ArabicStrings: AppStrings by lazy {
             reloadStarterBtn = "إعادة تحميل الأصناف الأولية وسجل 60 يوماً",
             changelogSectionTitle = "ملاحظات الإصدار وسجل التغييرات",
             changelogSectionSubtitle = "ملاحظات الإصدارات وتطورات الواجهة وترقيات المحرك",
-            changelogPreviewVersion = "v1.9.0 الحالي",
+            changelogPreviewVersion = "v2.0.0 الحالي",
             changelogPreviewBadge = "التعديل الطارئ والأداء",
             viewFullReleaseNotesBtn = "عرض سجل الإصدارات الكامل وتاريخ البنية",
             replayTourBtn = "إعادة تشغيل جولة الميزات والوظائف",
             privacySectionTitle = "الخصوصية والفلسفة",
             privacySectionSubtitle = "بيان التطوير الفردي وسياسة الجهاز المحلي والبنية",
-            privacyBadgeActive = "v1.9.0 نشط",
+            privacyBadgeActive = "v2.0.0 نشط",
             privacyHighlightBadge = "ضمان انعدام السحابة",
             privacySummary = "تخزين SQLite محلي 100%. دون تتبع أو حسابات.",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val ArabicStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "الخصوصية والفلسفة",
-            subtitle = "إفصاح المطور الفردي وشروط الإصدار v1.9.0",
+            subtitle = "إفصاح المطور الفردي وشروط الإصدار v2.0.0",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "تطوير فردي",
@@ -701,12 +713,42 @@ val ArabicStrings: AppStrings by lazy {
         ),
         changelog = ArabicChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "محرك Compose Multiplatform و Room KMP • v1.9.0",
+            engineSubtitle = "محرك Compose Multiplatform و Room KMP • v2.0.0",
             tourAndPhilosophyTitle = "الجولة والفلسفة",
             focusButton = "تركيز",
             featureTourButton = "جولة الميزات",
             addCultivarButton = "إضافة صنف",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "القفل البيومتري والخصوصية",
+            settingsSubtitle = "احمِ بيانات نباتاتك الشخصية وخزنة الصور ببصمة الإصبع أو التعرف على الوجه أو رمز الجهاز",
+            appLockTitle = "قفل التطبيق (جميع بيانات النباتات)",
+            appLockSubtitle = "اطلب التحقق البيومتري أو قفل الجهاز عند فتح التطبيق أو العودة من الخلفية",
+            vaultLockTitle = "قفل خزنة الصور",
+            vaultLockSubtitle = "اطلب التحقق البيومتري أو قفل الجهاز قبل عرض صور التقدم والقياسات",
+            lockNowBtn = "قفل التطبيق والخزنة الآن",
+            lockVaultDesc = "قفل خزنة الصور",
+            enrollRequiredTitle = "لم يتم إعداد قفل الجهاز",
+            enrollRequiredBody = "يرجى إعداد بصمة الإصبع أو فتح القفل بالوجه أو رمز/نمط الشاشة في إعدادات أمان Android قبل تفعيل الحماية.",
+            openDeviceSecurityBtn = "فتح إعدادات الأمان",
+            hardwareUnavailableMessage = "أجهزة المصادقة البيومترية أو قفل الجهاز غير متوفرة حالياً على هذا الجهاز.",
+            promptAppTitle = "فتح قفل PlantHub",
+            promptAppSubtitle = "تحقق من هويتك للوصول إلى بيانات نباتاتك الشخصية",
+            promptVaultTitle = "فتح قفل خزنة الصور",
+            promptVaultSubtitle = "تحقق من هويتك لعرض صور تقدم الأصناف الخاصة",
+            promptVerifyTitle = "تأكيد الهوية",
+            promptVerifySubtitle = "صادق لتحديث إعدادات قفل الخصوصية في PlantHub",
+            promptNegativeCancel = "إلغاء",
+            lockScreenAppTitle = "بيانات النباتات مقفلة",
+            lockScreenAppBody = "أصنافك وجداول الرعاية وسجلاتك والنسخ الاحتياطية المحلية محمية. صادق باستخدام البصمة أو الوجه أو رمز الجهاز.",
+            lockScreenVaultTitle = "خزنة الصور مقفلة",
+            lockScreenVaultBody = "صور المراحل وقياسات المظلة مؤمّنة. صادق باستخدام البصمة أو الوجه أو رمز الجهاز للعرض.",
+            unlockWithBiometricsBtn = "فتح القفل بالمصادقة البيومترية",
+            authCancelledMessage = "تم إلغاء المصادقة. اضغط أدناه عندما تكون جاهزاً لفتح القفل.",
+            authFailedFormat = "تعذر إكمال المصادقة: %1\$s",
+            protectedBadge = "محمي بالمصادقة البيومترية",
+            screenPrivacyBadge = "يُحظر التقاط الشاشة ومعاينة التطبيقات الأخيرة أثناء القفل"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "العربية",

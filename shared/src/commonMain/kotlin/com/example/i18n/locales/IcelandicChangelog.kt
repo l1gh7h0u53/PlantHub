@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Icelandic release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val IcelandicChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "Útgáfupunktar",
@@ -18,8 +29,41 @@ val IcelandicChangelog: ChangelogStrings by lazy {
         statusFoundation = "GRUNNUR",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "28 tungumála staðfærsla, raunverulegt RTL, líffræðileg læsing og hreinir hnappar",
+                date = "Desember 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Full staðfærsla á 28 tungumálum",
+                        description = "Allir skjáir, tilkynningar, lifandi kubbur, kynning, persónuvernd og útgáfusaga á 28 tungumálum með sjálfvirkri tungumálagreiningu og 0–9 sniði."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Raunverulegt RTL og vernd tengdrar skriftar",
+                        description = "Lifandi RTL-samstilling fyrir arabísku og persnesku, speglaðir ljósmælar og línurit, Bidi-einangrun og samræmt spilunartákn."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Líffræðileg læsing fyrir app og myndahvelfingu",
+                        description = "Verndar myndahvelfingu og allt appið með fingrafari, andliti eða PIN með sjálfvirkri bakgrunnslæsingu og FLAG_SECURE skjávarnarlagi."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Fjöðrandi pilluvalmyndir án ytri ramma",
+                        description = "Þema-, Monet-, viðvörunar- og kubbavalmyndir hoppa mjúklega í fullum pillum án ytri ramma fyrir hreinna útlit í stillingum."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Stöðugleikahreinsun og sjálfvirkar heimildir",
+                        description = "Beta-prófunarviðvaranir og byrjunarplöntur fjarlægðar fyrir hreina byrjun og tilkynningarheimild beðin sjálfkrafa við virkjun."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Villuleiðréttingar, skjölun og hljóðlát leyndarmál",
+                        description = "Lagaðar lokunarrásir gagnagrunns og snertihnit í RTL-gröfum, kóðaskýringar auknar og nokkrum ókynntum leyndarmálum laumað undir yfirborðið."
+                    )
+                ),
+                architecturalSummary = "28 tungumála KMP i18n • Raunverulegt RTL & Bidi • BiometricPrompt & FLAG_SECURE • Rammalausar M3-pillur • Hreint upphaf • Útgáfa 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Neyðarbreyting Plöntu, Full Afköst & Stöðugleiki",
                 date = "Nóvember 2026",
                 highlights = listOf(

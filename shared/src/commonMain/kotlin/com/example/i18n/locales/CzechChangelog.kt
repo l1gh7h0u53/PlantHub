@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Czech release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val CzechChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "Poznámky k vydání",
@@ -18,8 +29,41 @@ val CzechChangelog: ChangelogStrings by lazy {
         statusFoundation = "ZÁKLAD",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Globální lokalizace do 28 jazyků, pravé RTL, biometrický trezor a čisté kapsle",
+                date = "Prosinec 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Kompletní lokalizace do 28 jazyků",
+                        description = "Překlad všech obrazovek, oznámení, živého čipu, prohlídky, soukromí i historie verzí s autodetekcí jazyka zařízení, lokálním řazením a formáty s číslicemi 0–9."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Skutečné RTL a ochrana psaného písma",
+                        description = "Živá synchronizace RTL pro arabštinu a perštinu, zrcadlené měřiče fotoperiody a grafy trezoru, Bidi izolace smíšených hodnot a univerzální ikona přehrávání."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Biometrický zámek aplikace a trezoru",
+                        description = "Ochrana fototrezoru i celé aplikace otiskem prstu, obličejem či PINem se zamykáním na pozadí a ochranou obrazovky FLAG_SECURE."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Pružné kapsle nastavení bez vnějšího rámu",
+                        description = "Přepínače vzhledu, Monet, upozornění a živého čipu získaly pružinový odskok a plynulou změnu barev bez vnějšího ohraničení."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Úklid beta funkcí a automatická oprávnění",
+                        description = "Odstraněna testovací upozornění i ukázkové rostliny pro čistý prázdný start; oprávnění k oznámením se vyžádá automaticky při zapnutí alertů."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Opravy chyb, dokumentace a tiché drobnosti",
+                        description = "Opraveny souběhy při zavírání databáze i dotykové body RTL grafů, rozšířeny komentáře a do zákoutí aplikace tiše přibyly drobné utajené detaily."
+                    )
+                ),
+                architecturalSummary = "28 jazyků KMP i18n • Pravé RTL a Bidi • BiometricPrompt & FLAG_SECURE • M3 kapsle bez rámu • Čistý start • Verze 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Nouzová úprava rostliny, celkový výkon a stabilita",
                 date = "Listopad 2026",
                 highlights = listOf(

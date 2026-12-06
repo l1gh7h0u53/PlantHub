@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete Danish localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val DanishStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.DANISH,
@@ -450,13 +462,13 @@ val DanishStrings: AppStrings by lazy {
             reloadStarterBtn = "Genindlæs Startplanter (60 Dage)",
             changelogSectionTitle = "Udgivelsesnoter & Ændringslog",
             changelogSectionSubtitle = "Versionsnoter, UI-forbedringer & motoropgraderinger",
-            changelogPreviewVersion = "v1.9.0 Nuværende",
+            changelogPreviewVersion = "v2.0.0 Nuværende",
             changelogPreviewBadge = "Nødredigering & Ydelse",
             viewFullReleaseNotesBtn = "Se Fuld Versionshistorik",
             replayTourBtn = "Afspil Funktionstur Igen",
             privacySectionTitle = "Privatliv & Filosofi",
             privacySectionSubtitle = "Vibecoded manifest, lokal politik & arkitektur",
-            privacyBadgeActive = "v1.9.0 Aktiv",
+            privacyBadgeActive = "v2.0.0 Aktiv",
             privacyHighlightBadge = "Nul-Cloud Garanti",
             privacySummary = "100% lokal SQLite-lagring. Ingen sporing eller konti.",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val DanishStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Privatliv & Filosofi",
-            subtitle = "Solo Vibecoder Erklæring v1.9.0",
+            subtitle = "Solo Vibecoder Erklæring v2.0.0",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -701,12 +713,42 @@ val DanishStrings: AppStrings by lazy {
         ),
         changelog = DanishChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v1.9.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.0",
             tourAndPhilosophyTitle = "Tur & Filosofi",
             focusButton = "Fokus",
             featureTourButton = "Funktionstur",
             addCultivarButton = "Tilføj Plante",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "Biometrisk lås og privatliv",
+            settingsSubtitle = "Beskyt personlige plantedata og fotoboksen med fingeraftryk, ansigtslås eller enheds-PIN",
+            appLockTitle = "Applås (alle plantedata)",
+            appLockSubtitle = "Kræv biometri eller enhedslås, når appen åbnes eller vender tilbage fra baggrunden",
+            vaultLockTitle = "Fotobokslås",
+            vaultLockSubtitle = "Kræv biometri eller enhedslås før visning af udviklingsfotos og målinger",
+            lockNowBtn = "Lås app og boks nu",
+            lockVaultDesc = "Lås fotoboks",
+            enrollRequiredTitle = "Enhedslås er ikke konfigureret",
+            enrollRequiredBody = "Konfigurer fingeraftryk, ansigtslås eller en PIN-kode/mønster i Androids sikkerhedsindstillinger før aktivering.",
+            openDeviceSecurityBtn = "Åbn sikkerhedsindstillinger",
+            hardwareUnavailableMessage = "Biometrisk hardware eller enhedslegitimation er i øjeblikket utilgængelig på denne enhed.",
+            promptAppTitle = "Lås PlantHub op",
+            promptAppSubtitle = "Bekræft din identitet for at få adgang til dine personlige plantedata",
+            promptVaultTitle = "Lås fotoboks op",
+            promptVaultSubtitle = "Bekræft din identitet for at se private sortfotos",
+            promptVerifyTitle = "Bekræft identitet",
+            promptVerifySubtitle = "Godkend for at opdatere privatlivslåsen i PlantHub",
+            promptNegativeCancel = "Annuller",
+            lockScreenAppTitle = "Plantedata er låst",
+            lockScreenAppBody = "Dine sorter, plejeplaner, logfiler og lokale sikkerhedskopier er beskyttet. Godkend med fingeraftryk, ansigt eller enheds-PIN.",
+            lockScreenVaultTitle = "Fotoboksen er låst",
+            lockScreenVaultBody = "Dine milepælsfotos og højdemålinger er forseglet. Godkend med fingeraftryk, ansigt eller enheds-PIN for at se dem.",
+            unlockWithBiometricsBtn = "Lås op med biometri",
+            authCancelledMessage = "Godkendelse annulleret. Tryk nedenfor, når du er klar til at låse op.",
+            authFailedFormat = "Godkendelsen kunne ikke fuldføres: %1\$s",
+            protectedBadge = "Biometrisk beskyttet",
+            screenPrivacyBadge = "Skærmbilleder og forhåndsvisning i seneste apps blokeres, når låsen er aktiv"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "Arabisk",

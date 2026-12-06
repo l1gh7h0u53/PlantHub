@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete Italian localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val ItalianStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.ITALIAN,
@@ -450,13 +462,13 @@ val ItalianStrings: AppStrings by lazy {
             reloadStarterBtn = "Ricarica Cultivar Iniziali (60 Giorni)",
             changelogSectionTitle = "Note di Rilascio & Changelog",
             changelogSectionSubtitle = "Novità, evoluzione UI e aggiornamenti motore",
-            changelogPreviewVersion = "v1.9.0 Attuale",
+            changelogPreviewVersion = "v2.0.0 Attuale",
             changelogPreviewBadge = "Modifica Emergenza & Prestazioni",
             viewFullReleaseNotesBtn = "Vedi Storico Completo Versioni",
             replayTourBtn = "Rivedi Tour delle Funzioni",
             privacySectionTitle = "Privacy & Filosofia",
             privacySectionSubtitle = "Manifesto vibecoded, policy offline & architettura",
-            privacyBadgeActive = "v1.9.0 Attiva",
+            privacyBadgeActive = "v2.0.0 Attiva",
             privacyHighlightBadge = "Garanzia Zero Cloud",
             privacySummary = "Archiviazione SQLite 100% locale. Zero tracciamento o account.",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val ItalianStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Privacy & Filosofia",
-            subtitle = "Informativa Solo Vibecoder v1.9.0",
+            subtitle = "Informativa Solo Vibecoder v2.0.0",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -701,12 +713,42 @@ val ItalianStrings: AppStrings by lazy {
         ),
         changelog = ItalianChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Motore Compose Multiplatform & Room KMP • v1.9.0",
+            engineSubtitle = "Motore Compose Multiplatform & Room KMP • v2.0.0",
             tourAndPhilosophyTitle = "Tour & Filosofia",
             focusButton = "Focus",
             featureTourButton = "Tour Funzioni",
             addCultivarButton = "Aggiungi Cultivar",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "Blocco biometrico e privacy",
+            settingsSubtitle = "Proteggi i dati delle tue piante e il Photo Vault con impronta digitale, sblocco facciale o PIN del dispositivo",
+            appLockTitle = "Blocco app (tutti i dati piante)",
+            appLockSubtitle = "Richiedi sblocco biometrico o del dispositivo all'apertura o al ritorno in primo piano",
+            vaultLockTitle = "Blocco Photo Vault",
+            vaultLockSubtitle = "Richiedi sblocco biometrico o del dispositivo prima di visualizzare foto di crescita e misure",
+            lockNowBtn = "Blocca app e vault ora",
+            lockVaultDesc = "Blocca Photo Vault",
+            enrollRequiredTitle = "Blocco dispositivo non configurato",
+            enrollRequiredBody = "Configura impronta digitale, sblocco facciale o PIN/sequenza nelle impostazioni di sicurezza Android prima di attivare la protezione.",
+            openDeviceSecurityBtn = "Apri impostazioni di sicurezza",
+            hardwareUnavailableMessage = "L'hardware biometrico o di sicurezza del dispositivo non è attualmente disponibile.",
+            promptAppTitle = "Sblocca PlantHub",
+            promptAppSubtitle = "Verifica la tua identità per accedere ai dati personali delle piante",
+            promptVaultTitle = "Sblocca Photo Vault",
+            promptVaultSubtitle = "Verifica la tua identità per visualizzare le foto private di crescita",
+            promptVerifyTitle = "Conferma identità",
+            promptVerifySubtitle = "Autenticati per modificare le impostazioni di blocco privacy di PlantHub",
+            promptNegativeCancel = "Annulla",
+            lockScreenAppTitle = "Dati piante bloccati",
+            lockScreenAppBody = "Le tue cultivar, i programmi di cura, i registri e i backup locali sono protetti. Autenticati con impronta, volto o PIN.",
+            lockScreenVaultTitle = "Photo Vault bloccato",
+            lockScreenVaultBody = "Le foto dei traguardi e le misure della chioma sono protette. Autenticati con impronta, volto o PIN per visualizzarle.",
+            unlockWithBiometricsBtn = "Sblocca con biometria",
+            authCancelledMessage = "Autenticazione annullata. Tocca sotto quando sei pronto a sbloccare.",
+            authFailedFormat = "Autenticazione non completata: %1\$s",
+            protectedBadge = "Protetto da biometria",
+            screenPrivacyBadge = "Screenshot e anteprima app recenti bloccati mentre protetto"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "Arabo",

@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete Bengali localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val BengaliStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.BENGALI,
@@ -450,13 +462,13 @@ val BengaliStrings: AppStrings by lazy {
             reloadStarterBtn = "স্টার্টার জাত ও 60-দিনের যত্ন খাতা পুনরায় লোড করুন",
             changelogSectionTitle = "রিলিজ নোট ও চেঞ্জলগ",
             changelogSectionSubtitle = "সংস্করণ নোট, UI বিবর্তন ও ইঞ্জিন আপগ্রেড",
-            changelogPreviewVersion = "v1.9.0 বর্তমান",
+            changelogPreviewVersion = "v2.0.0 বর্তমান",
             changelogPreviewBadge = "জরুরি সম্পাদনা ও পারফরম্যান্স",
             viewFullReleaseNotesBtn = "সম্পূর্ণ রিলিজ নোট ও আর্কিটেকচার ইতিহাস দেখুন",
             replayTourBtn = "ফিচার ও ফাংশন ট্যুর আবার চালান",
             privacySectionTitle = "গোপনীয়তা ও দর্শন",
             privacySectionSubtitle = "ভাইবকোডেড ইশতেহার, অন-ডিভাইস নীতি ও আর্কিটেকচার",
-            privacyBadgeActive = "v1.9.0 সক্রিয়",
+            privacyBadgeActive = "v2.0.0 সক্রিয়",
             privacyHighlightBadge = "জিরো-ক্লাউড নিশ্চয়তা",
             privacySummary = "100% অন-ডিভাইস SQLite স্টোরেজ। শূন্য ট্র্যাকিং বা অ্যাকাউন্ট।",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val BengaliStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "গোপনীয়তা ও দর্শন",
-            subtitle = "v1.9.0 সোলো ভাইবকোডার প্রকাশ ও শর্তাবলী",
+            subtitle = "v2.0.0 সোলো ভাইবকোডার প্রকাশ ও শর্তাবলী",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "সোলো ভাইবকোডার DEV",
@@ -701,12 +713,42 @@ val BengaliStrings: AppStrings by lazy {
         ),
         changelog = BengaliChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform ও Room KMP ইঞ্জিন • v1.9.0",
+            engineSubtitle = "Compose Multiplatform ও Room KMP ইঞ্জিন • v2.0.0",
             tourAndPhilosophyTitle = "ট্যুর ও দর্শন",
             focusButton = "ফোকাস",
             featureTourButton = "ফিচার ট্যুর",
             addCultivarButton = "জাত যোগ করুন",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "বায়োমেট্রিক লক ও গোপনীয়তা",
+            settingsSubtitle = "ফিঙ্গারপ্রিন্ট, ফেস আনলক বা ডিভাইস পিন দিয়ে ব্যক্তিগত উদ্ভিদের তথ্য এবং ফটো ভল্ট সুরক্ষিত করুন",
+            appLockTitle = "অ্যাপ লক (সব উদ্ভিদের তথ্য)",
+            appLockSubtitle = "অ্যাপ খোলার সময় বা ব্যাকগ্রাউন্ড থেকে ফিরলে বায়োমেট্রিক বা ডিভাইস আনলক প্রয়োজন হবে",
+            vaultLockTitle = "ফটো ভল্ট লক",
+            vaultLockSubtitle = "উদ্ভিদের অগ্রগতির ছবি ও পরিমাপ দেখার আগে বায়োমেট্রিক বা ডিভাইস আনলক প্রয়োজন হবে",
+            lockNowBtn = "এখনই অ্যাপ ও ভল্ট লক করুন",
+            lockVaultDesc = "ফটো ভল্ট লক করুন",
+            enrollRequiredTitle = "ডিভাইস লক সেট করা নেই",
+            enrollRequiredBody = "সুরক্ষা চালু করার আগে Android নিরাপত্তা সেটিংসে ফিঙ্গারপ্রিন্ট, ফেস আনলক বা স্ক্রিন লক পিন/প্যাটার্ন সেট করুন।",
+            openDeviceSecurityBtn = "নিরাপত্তা সেটিংস খুলুন",
+            hardwareUnavailableMessage = "এই ডিভাইসে বায়োমেট্রিক বা ডিভাইস ক্রেডেনশিয়াল হার্ডওয়্যার বর্তমানে উপলব্ধ নয়।",
+            promptAppTitle = "PlantHub আনলক করুন",
+            promptAppSubtitle = "আপনার ব্যক্তিগত উদ্ভিদের তথ্য দেখতে পরিচয় যাচাই করুন",
+            promptVaultTitle = "ফটো ভল্ট আনলক করুন",
+            promptVaultSubtitle = "ব্যক্তিগত কাল্টিভার অগ্রগতির ছবি দেখতে পরিচয় যাচাই করুন",
+            promptVerifyTitle = "পরিচয় নিশ্চিত করুন",
+            promptVerifySubtitle = "PlantHub গোপনীয়তা লক সেটিংস আপডেট করতে প্রমাণীকরণ করুন",
+            promptNegativeCancel = "বাতিল",
+            lockScreenAppTitle = "উদ্ভিদের তথ্য লক করা আছে",
+            lockScreenAppBody = "আপনার কাল্টিভার, যত্নের সূচি, লগ এবং স্থানীয় ব্যাকআপ সুরক্ষিত আছে। ফিঙ্গারপ্রিন্ট, ফেস আনলক বা ডিভাইস পিন দিয়ে যাচাই করুন।",
+            lockScreenVaultTitle = "ফটো ভল্ট লক করা আছে",
+            lockScreenVaultBody = "আপনার মাইলস্টোন ছবি ও ক্যানোপি পরিমাপ সুরক্ষিত রয়েছে। দেখতে ফিঙ্গারপ্রিন্ট, ফেস আনলক বা ডিভাইস পিন দিয়ে যাচাই করুন।",
+            unlockWithBiometricsBtn = "বায়োমেট্রিক্স দিয়ে আনলক করুন",
+            authCancelledMessage = "প্রমাণীকরণ বাতিল করা হয়েছে। আনলক করতে প্রস্তুত হলে নিচে ট্যাপ করুন।",
+            authFailedFormat = "প্রমাণীকরণ সম্পন্ন করা যায়নি: %1\$s",
+            protectedBadge = "বায়োমেট্রিক সুরক্ষিত",
+            screenPrivacyBadge = "লক থাকা অবস্থায় স্ক্রিনশট ও রিসেন্টস প্রিভিউ ব্লক করা থাকে"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "আরবি",

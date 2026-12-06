@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * Hindi release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val HindiChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "रिलीज़ नोट्स",
@@ -18,8 +29,41 @@ val HindiChangelog: ChangelogStrings by lazy {
         statusFoundation = "आधारशिला",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "28-भाषा स्थानीयकरण, पूर्ण RTL, बायोमेट्रिक वॉल्ट लॉक और स्वच्छ पिल UI",
+                date = "दिसंबर 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "28 भाषाओं में पूर्ण स्थानीयकरण",
+                        description = "सभी स्क्रीन, सूचनाएं, लाइव चिप, टूर, गोपनीयता और चेंजलॉग 28 भाषाओं में डिवाइस लोकेल पहचान, स्थानीय क्रम और 0–9 दिनांक/अंक स्वरूप के साथ उपलब्ध।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "संपूर्ण RTL समर्थन और लिपि सुरक्षा",
+                        description = "अरबी व फ़ारसी के लिए लाइव RTL लेआउट व सिस्टम सिंक, मिरर किए गए गेज व वॉल्ट चार्ट, Bidi टेक्स्ट अलगाव और सार्वभौमिक प्ले आइकन।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "बायोमेट्रिक ऐप और फोटो वॉल्ट सुरक्षा",
+                        description = "फ़िंगरप्रिंट, फ़ेस अनलॉक या डिवाइस पिन से फोटो वॉल्ट और पूरे ऐप की सुरक्षा, बैकग्राउंड ऑटो-लॉक और FLAG_SECURE स्क्रीन सुरक्षा।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "बाहरी बॉर्डर रहित बाउंसी पिल सेटिंग्स",
+                        description = "थीम, मोनेट, अलर्ट और लाइव चिप विकल्पों को स्प्रिंग बाउंस और रंग बदलाव वाली पूर्ण पिल शैली में बदला गया तथा बाहरी घेरा हटाया गया।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "स्थिर बिल्ड सफ़ाई और स्वतः अनुमति",
+                        description = "बीटा टेस्ट अलर्ट और शुरुआती नमूना पौधे हटाए गए ताकि नया इंस्टॉल खाली शुरू हो, और अलर्ट चालू करने पर सूचना अनुमति अपने आप मांगी जाए।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "बग फ़िक्स, दस्तावेज़ीकरण और गुप्त विवरण",
+                        description = "डेटाबेस बंद होने की रेस और RTL चार्ट टैप त्रुटियां सुधारी गईं, कोड टिप्पणियां जोड़ी गईं और जिज्ञासुओं के लिए चुपचाप कुछ रहस्य छिपाए गए।"
+                    )
+                ),
+                architecturalSummary = "28-भाषा KMP i18n • वास्तविक RTL व Bidi • BiometricPrompt व FLAG_SECURE • बॉर्डर-मुक्त M3 पिल्स • स्वच्छ शुरुआत • संस्करण 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "आपातकालीन पौधा संपादन, फुल-स्टैक इंजन प्रदर्शन और स्थिरता सुधार",
                 date = "नवंबर 2026",
                 highlights = listOf(

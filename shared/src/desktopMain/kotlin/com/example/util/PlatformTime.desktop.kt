@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.util
 
 import java.text.SimpleDateFormat
@@ -6,6 +11,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
+/** Cached `ThreadLocal` formatters keeping Desktop's AWT/Skiko threads out of each other's hair. */
 private val time12hFormatThreadLocal = object : ThreadLocal<SimpleDateFormat>() {
     override fun initialValue(): SimpleDateFormat = SimpleDateFormat("h:mm a", Locale.US)
 }
@@ -40,17 +46,22 @@ private fun formatWithCached(
     return formatter.format(date)
 }
 
+/** Current epoch millis via standard JVM wall clock. */
 actual fun currentTimeMillis(): Long = System.currentTimeMillis()
 
+/** Formats an epoch millisecond timestamp in 12-hour `h:mm a` US notation. */
 actual fun formatTime12h(epochMillis: Long): String =
     formatWithCached(time12hFormatThreadLocal, epochMillis)
 
+/** Formats an epoch timestamp into a sortable local `yyyy-MM-dd` bucket key. */
 actual fun formatDateKey(epochMillis: Long): String =
     formatWithCached(dateKeyFormatThreadLocal, epochMillis)
 
+/** Formats an epoch timestamp into a legible Desktop tooltip date string. */
 actual fun formatDisplayDate(epochMillis: Long): String =
     formatWithCached(displayDateFormatThreadLocal, epochMillis)
 
+/** Computes local Saturday-ending calendar bounds for [weeksCount] heatmap columns. */
 actual fun calculateHeatmapGridBounds(weeksCount: Int): HeatmapCalendarBounds {
     val cal = reusableCalendarThreadLocal.get()!!.apply {
         timeZone = TimeZone.getDefault()
@@ -78,6 +89,7 @@ actual fun calculateHeatmapGridBounds(weeksCount: Int): HeatmapCalendarBounds {
     )
 }
 
+/** Advances [epochMillis] by [days] calendar days while letting `Calendar` survive DST transitions. */
 actual fun addDaysMillis(epochMillis: Long, days: Int): Long {
     val cal = reusableCalendarThreadLocal.get()!!.apply {
         timeZone = TimeZone.getDefault()

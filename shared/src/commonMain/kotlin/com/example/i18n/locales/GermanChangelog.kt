@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.ChangelogStrings
@@ -5,6 +10,12 @@ import com.example.i18n.LocalizedReleaseHighlight
 import com.example.i18n.LocalizedReleaseStrings
 import com.example.i18n.ReleaseBadgeKind
 
+/**
+ * German release history bundle lazily loaded when opening the changelog screen.
+ *
+ * Yes, even the historical release notes are translated across 28 languages because
+ * half-measures stopped being an option three milestones ago.
+ */
 val GermanChangelog: ChangelogStrings by lazy {
     ChangelogStrings(
         screenTitle = "Versionshinweise",
@@ -18,8 +29,41 @@ val GermanChangelog: ChangelogStrings by lazy {
         statusFoundation = "BASIS",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v1.9.0",
+                version = "v2.0.0",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "28-Sprachen-Lokalisierung, echtes RTL, Biometrie-Tresor & rahmenlose Pillen-UI",
+                date = "Dezember 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Komplette Lokalisierung in 28 Sprachen",
+                        description = "Alle Ansichten, Benachrichtigungen, Live-Chip, Tour, Datenschutz und Release-Notes in 28 Sprachen mit automatischer Gerätesprache, Sortierung und 0–9-Formaten."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Echtes End-to-End-RTL & Schreibschutz",
+                        description = "Live-Synchronisation für Arabisch und Persisch, gespiegelte Photoperioden-Anzeigen und Tresor-Diagramme, Bidi-Isolation sowie einheitliches Wiedergabesymbol."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Biometrische App- & Fototresor-Sperre",
+                        description = "Schützt Fototresor und gesamte App per Fingerabdruck, Gesichtserkennung oder Gerätecode inklusive Hintergrund-Sperre und FLAG_SECURE-Schutz."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Federnde Pillen-Auswahl ohne Außenrahmen",
+                        description = "Die Schalter für Design, Monet, Warnungen und Live-Chip federn wie die untere Leiste und verzichten auf die äußere Kapsel-Umrandung für mehr Ruhe."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Stable-Bereinigung & automatische Berechtigung",
+                        description = "Beta-Testalarme und Starter-Pflanzen entfernt für einen komplett leeren Neustart; Benachrichtigungsrechte werden beim Aktivieren automatisch angefragt."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Fehlerbehebungen, Kommentare & leise Extras",
+                        description = "Datenbank-Teardown-Races und RTL-Diagramm-Klicks behoben, Code-Dokumentation ausgebaut und klammheimlich ein paar unangekündigte Geheimnisse versteckt."
+                    )
+                ),
+                architecturalSummary = "28-Sprachen KMP i18n • Echtes RTL & Bidi • BiometricPrompt & FLAG_SECURE • Rahmenlose M3-Pillen • Leerer Erststart • App-Version 2.0.0"
+            ),
+            LocalizedReleaseStrings(
+                version = "v1.9.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Notfall-Pflanzenbearbeitung, Full-Stack-Performance & Stabilität",
                 date = "November 2026",
                 highlights = listOf(

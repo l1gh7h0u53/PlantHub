@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n
 
 import java.text.Collator
@@ -19,10 +24,12 @@ private val desktopReusableCalendar = object : ThreadLocal<Calendar>() {
     override fun initialValue(): Calendar = Calendar.getInstance()
 }
 
+/** Builds a JVM [Locale] pinned to Western ASCII digits via `-u-nu-latn` for Desktop targets. */
 private fun buildDesktopLocale(language: AppLanguage): Locale {
     return Locale.forLanguageTag("${language.bcp47Tag}-u-nu-latn")
 }
 
+/** Retrieves or initializes a [ThreadLocal] date formatter so Swing/Compose threads don't clash. */
 private fun getCachedDesktopFormat(
     cacheKey: String,
     factory: () -> SimpleDateFormat
@@ -40,10 +47,12 @@ private fun getCachedDesktopFormat(
     return fmt
 }
 
+/** Maps the host Desktop JVM's default locale to the nearest supported [AppLanguage]. */
 actual fun detectDeviceAppLanguage(): AppLanguage {
     return AppLanguage.fromLocaleTag(Locale.getDefault().toLanguageTag())
 }
 
+/** Locale-aware alphabetical sorting on Desktop via `java.text.Collator`. */
 actual fun sortLanguagesAlphabetically(
     languages: List<AppLanguage>,
     activeLanguage: AppLanguage,
@@ -60,6 +69,7 @@ actual fun sortLanguagesAlphabetically(
     }
 }
 
+/** Formats a medium localized date string using Desktop JVM `DateFormat`. */
 actual fun formatNativeDate(epochMillis: Long, language: AppLanguage): String {
     val locale = buildDesktopLocale(language)
     val fmt = getCachedDesktopFormat("${language.bcp47Tag}_date_med") {
@@ -70,6 +80,7 @@ actual fun formatNativeDate(epochMillis: Long, language: AppLanguage): String {
     return normalizeToAsciiDigits(fmt.format(date))
 }
 
+/** Formats a short month+day label on Desktop. */
 actual fun formatNativeShortDate(epochMillis: Long, language: AppLanguage): String {
     val locale = buildDesktopLocale(language)
     val fmt = getCachedDesktopFormat("${language.bcp47Tag}_date_short") {
@@ -79,6 +90,7 @@ actual fun formatNativeShortDate(epochMillis: Long, language: AppLanguage): Stri
     return normalizeToAsciiDigits(fmt.format(date))
 }
 
+/** Formats date + short time on Desktop respecting [AppLanguage.prefers24Hour]. */
 actual fun formatNativeDateTime(epochMillis: Long, language: AppLanguage): String {
     val locale = buildDesktopLocale(language)
     val fmt = getCachedDesktopFormat("${language.bcp47Tag}_datetime") {
@@ -89,6 +101,7 @@ actual fun formatNativeDateTime(epochMillis: Long, language: AppLanguage): Strin
     return normalizeToAsciiDigits(fmt.format(date))
 }
 
+/** Formats clock time on Desktop using 12h or 24h convention. */
 actual fun formatNativeTime(epochMillis: Long, language: AppLanguage): String {
     val locale = buildDesktopLocale(language)
     val fmt = getCachedDesktopFormat("${language.bcp47Tag}_time") {
@@ -99,6 +112,7 @@ actual fun formatNativeTime(epochMillis: Long, language: AppLanguage): String {
     return normalizeToAsciiDigits(fmt.format(date))
 }
 
+/** Formats a standalone hour+minute clock value on Desktop. */
 actual fun formatNativeClockHourMinute(hour24: Int, minute: Int, language: AppLanguage): String {
     val cal = desktopReusableCalendar.get()!!.apply {
         timeZone = TimeZone.getDefault()
@@ -110,6 +124,7 @@ actual fun formatNativeClockHourMinute(hour24: Int, minute: Int, language: AppLa
     return formatNativeTime(cal.timeInMillis, language)
 }
 
+/** Formats decimal numbers on Desktop with localized radix symbols and ASCII digits. */
 actual fun formatNativeDecimal(value: Double, decimals: Int, language: AppLanguage): String {
     val locale = buildDesktopLocale(language)
     val symbols = DecimalFormatSymbols.getInstance(locale).apply {
@@ -120,6 +135,7 @@ actual fun formatNativeDecimal(value: Double, decimals: Int, language: AppLangua
     return normalizeToAsciiDigits(df.format(value))
 }
 
+/** Formats integers on Desktop with locale-appropriate grouping separators. */
 actual fun formatNativeInt(value: Long, language: AppLanguage): String {
     val locale = buildDesktopLocale(language)
     val symbols = DecimalFormatSymbols.getInstance(locale).apply {

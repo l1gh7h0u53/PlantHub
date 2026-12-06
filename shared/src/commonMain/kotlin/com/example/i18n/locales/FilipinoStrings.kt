@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete Filipino localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val FilipinoStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.FILIPINO,
@@ -450,13 +462,13 @@ val FilipinoStrings: AppStrings by lazy {
             reloadStarterBtn = "I-reload ang Starter na Barayti at 60-Araw na Talaan",
             changelogSectionTitle = "Mga Tala ng Paglabas at Changelog",
             changelogSectionSubtitle = "Mga tala ng bersyon, pagbabago sa UI at pag-upgrade ng engine",
-            changelogPreviewVersion = "v1.9.0 Kasalukuyan",
+            changelogPreviewVersion = "v2.0.0 Kasalukuyan",
             changelogPreviewBadge = "Pang-emerhensiyang Edit at Bilis",
             viewFullReleaseNotesBtn = "Tingnan ang Buong Tala ng Paglabas at Kasaysayan",
             replayTourBtn = "Ulitin ang Gabay sa mga Tampok at Gamit",
             privacySectionTitle = "Privacy at Pilosopiya",
             privacySectionSubtitle = "Vibecoded manifesto, patakaran sa device at arkitektura",
-            privacyBadgeActive = "v1.9.0 Aktibo",
+            privacyBadgeActive = "v2.0.0 Aktibo",
             privacyHighlightBadge = "Garantiyang Zero-Cloud",
             privacySummary = "100% SQLite sa device. Walang pagsubaybay o mga account.",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val FilipinoStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Privacy at Pilosopiya",
-            subtitle = "v1.9.0 Pahayag at Mga Tuntunin ng Solo Vibecoder",
+            subtitle = "v2.0.0 Pahayag at Mga Tuntunin ng Solo Vibecoder",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -701,12 +713,42 @@ val FilipinoStrings: AppStrings by lazy {
         ),
         changelog = FilipinoChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v1.9.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.0",
             tourAndPhilosophyTitle = "Gabay at Pilosopiya",
             focusButton = "Pokus",
             featureTourButton = "Gabay sa Tampok",
             addCultivarButton = "Magdagdag ng Barayti",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "Biometric Lock at Privacy",
+            settingsSubtitle = "Protektahan ang personal na datos ng halaman at Photo Vault gamit ang fingerprint, face unlock, o PIN ng device",
+            appLockTitle = "Lock ng App (Lahat ng Datos ng Halaman)",
+            appLockSubtitle = "Humingi ng biometric o pag-unlock ng device kapag binubuksan ang app o bumabalik mula sa background",
+            vaultLockTitle = "Lock ng Photo Vault",
+            vaultLockSubtitle = "Humingi ng biometric o pag-unlock ng device bago tingnan ang mga larawan at sukat",
+            lockNowBtn = "I-lock ang App at Vault Ngayon",
+            lockVaultDesc = "I-lock ang Photo Vault",
+            enrollRequiredTitle = "Hindi Naka-set ang Lock ng Device",
+            enrollRequiredBody = "Mag-set up ng fingerprint, face unlock, o screen lock PIN/pattern sa mga setting ng Seguridad ng Android bago i-on ang proteksyon.",
+            openDeviceSecurityBtn = "Buksan ang Mga Setting ng Seguridad",
+            hardwareUnavailableMessage = "Kasalukuyang hindi available ang biometric o credential hardware sa device na ito.",
+            promptAppTitle = "I-unlock ang PlantHub",
+            promptAppSubtitle = "I-verify ang iyong pagkakakilanlan upang ma-access ang personal na datos ng halaman",
+            promptVaultTitle = "I-unlock ang Photo Vault",
+            promptVaultSubtitle = "I-verify ang iyong pagkakakilanlan upang makita ang mga pribadong larawan ng paglago",
+            promptVerifyTitle = "Kumpirmahin ang Pagkakakilanlan",
+            promptVerifySubtitle = "Mag-authenticate upang i-update ang mga setting ng privacy lock ng PlantHub",
+            promptNegativeCancel = "Kanselahin",
+            lockScreenAppTitle = "Naka-lock ang Datos ng Halaman",
+            lockScreenAppBody = "Protektado ang iyong mga cultivar, iskedyul ng pag-aalaga, talaan, at lokal na backup. Mag-verify gamit ang fingerprint, mukha, o PIN.",
+            lockScreenVaultTitle = "Naka-lock ang Photo Vault",
+            lockScreenVaultBody = "Nakasarado ang iyong mga milestone photo at sukat ng canopy. Mag-verify gamit ang fingerprint, mukha, o PIN upang makita.",
+            unlockWithBiometricsBtn = "I-unlock gamit ang Biometrics",
+            authCancelledMessage = "Kinansela ang pag-verify. Pindutin sa ibaba kapag handa nang mag-unlock.",
+            authFailedFormat = "Hindi nakumpleto ang pag-verify: %1\$s",
+            protectedBadge = "Protektado ng Biometrics",
+            screenPrivacyBadge = "Naka-block ang screenshot at preview sa Recents habang naka-lock"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "Arabe",

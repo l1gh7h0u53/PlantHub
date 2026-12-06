@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.example.ui.screens
@@ -51,14 +55,15 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SettingsBrightness
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Eco
@@ -74,18 +79,21 @@ import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material3.minimumInteractiveComponentSize
 import com.example.i18n.LocalAppLanguage
 import com.example.i18n.LocalAppStrings
 import com.example.i18n.fmt
 import com.example.i18n.formatNativeDateTime
 import com.example.i18n.formatNativeInt
 import com.example.ui.components.PrivacyPolicyDialog
+import com.example.util.BiometricAuthManager
+import com.example.util.BiometricAuthResult
+import com.example.util.BiometricAvailability
 import com.example.util.PlantBackupManager
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -114,6 +122,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.viewmodel.PlantViewModel
 import com.example.ui.viewmodel.ThemeMode
 
+/**
+ * Control room for appearance, localization, notification alarms, biometric gates, encrypted-sandbox
+ * exports, release notes, and offline philosophy. Beta test-alert buttons and sample-seed resets
+ * are gone because we're pretending to be production software now.
+ */
 @Composable
 fun SettingsScreen(
     viewModel: PlantViewModel,
@@ -131,7 +144,6 @@ fun SettingsScreen(
     val isChangelogExpanded by viewModel.settingsChangelogExpanded.collectAsStateWithLifecycle()
     val isPrivacyExpanded by viewModel.settingsPrivacyExpanded.collectAsStateWithLifecycle()
 
-    var showResetDialog by remember { mutableStateOf(false) }
     var showChangelogDialog by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
 
@@ -152,8 +164,24 @@ fun SettingsScreen(
         contract = ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         hasNotificationPermission = isGranted
-        if (isGranted) {
-            viewModel.triggerTestNotification(context)
+    }
+
+    /**
+     * Automatically prompts Android 13+ notification permission when the grower turns on
+     * Care Alerts or the Live Timer Chip, temporarily suppressing the background biometric lock so
+     * the OS permission sheet doesn't lock them out of their own settings page.
+     */
+    fun ensureNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            hasNotificationPermission = granted
+            if (!granted) {
+                viewModel.suppressNextBackgroundLock()
+                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
         }
     }
 
@@ -163,6 +191,60 @@ fun SettingsScreen(
     val backupFolderUri by viewModel.backupFolderUri.collectAsStateWithLifecycle()
     val backupFolderName by viewModel.backupFolderName.collectAsStateWithLifecycle()
     val lastBackupTimestamp by viewModel.lastBackupTimestamp.collectAsStateWithLifecycle()
+    val biometricAppLockEnabled by viewModel.biometricAppLockEnabled.collectAsStateWithLifecycle()
+    val biometricVaultLockEnabled by viewModel.biometricVaultLockEnabled.collectAsStateWithLifecycle()
+
+    var showEnrollSecurityDialog by remember { mutableStateOf(false) }
+    var biometricNoticeMessage by remember { mutableStateOf<String?>(null) }
+
+    /** Challenges the user's fingerprint/face/PIN before flipping App Lock or Vault Lock. */
+    fun requestBiometricToggle(isAppLock: Boolean, targetEnabled: Boolean) {
+        when (BiometricAuthManager.checkAvailability(context)) {
+            BiometricAvailability.READY -> {
+                biometricNoticeMessage = null
+                BiometricAuthManager.authenticate(
+                    context = context,
+                    title = strings.security.promptVerifyTitle,
+                    subtitle = strings.security.promptVerifySubtitle,
+                    negativeButtonText = strings.security.promptNegativeCancel,
+                    onBeforePrompt = { viewModel.suppressNextBackgroundLock() }
+                ) { result ->
+                    when (result) {
+                        BiometricAuthResult.Success -> {
+                            biometricNoticeMessage = null
+                            if (isAppLock) {
+                                viewModel.setBiometricAppLockEnabled(targetEnabled)
+                            } else {
+                                viewModel.setBiometricVaultLockEnabled(targetEnabled)
+                            }
+                        }
+                        BiometricAuthResult.Cancelled -> {
+                            biometricNoticeMessage = strings.security.authCancelledMessage
+                        }
+                        is BiometricAuthResult.Error -> {
+                            biometricNoticeMessage = fmt(strings.security.authFailedFormat, result.message)
+                        }
+                    }
+                }
+            }
+            BiometricAvailability.NONE_ENROLLED -> {
+                if (targetEnabled) {
+                    showEnrollSecurityDialog = true
+                } else {
+                    // Device credentials were removed externally in system settings; clear stale toggle safely
+                    if (isAppLock) {
+                        viewModel.setBiometricAppLockEnabled(false)
+                    } else {
+                        viewModel.setBiometricVaultLockEnabled(false)
+                    }
+                }
+            }
+            BiometricAvailability.NO_HARDWARE,
+            BiometricAvailability.HARDWARE_UNAVAILABLE -> {
+                biometricNoticeMessage = strings.security.hardwareUnavailableMessage
+            }
+        }
+    }
 
     val folderPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree()
@@ -507,7 +589,10 @@ fun SettingsScreen(
                         M3ConnectedButtonGroup(
                             items = careAlertItems,
                             selectedValue = careRemindersEnabled,
-                            onItemSelected = { viewModel.setCareRemindersEnabled(it) }
+                            onItemSelected = { enabled ->
+                                if (enabled) ensureNotificationPermissionIfNeeded()
+                                viewModel.setCareRemindersEnabled(enabled)
+                            }
                         )
                     }
                 }
@@ -618,94 +703,201 @@ fun SettingsScreen(
                         M3ConnectedButtonGroup(
                             items = liveChipItems,
                             selectedValue = liveTimerChipEnabled,
-                            onItemSelected = { viewModel.setLiveTimerChipEnabled(it) }
+                            onItemSelected = { enabled ->
+                                if (enabled) ensureNotificationPermissionIfNeeded()
+                                viewModel.setLiveTimerChipEnabled(enabled)
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+        // Group 3: Biometric Lock & Privacy (App Lock + Photo Vault Protection)
+        item(key = "settings_security", contentType = "settings_group") {
+            ExpressiveSettingsGroup(
+                icon = Icons.Filled.Fingerprint,
+                title = strings.security.settingsTitle,
+                subtitle = strings.security.settingsSubtitle
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = if (biometricAppLockEnabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                modifier = Modifier.size(36.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Fingerprint,
+                                        contentDescription = null,
+                                        tint = if (biometricAppLockEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = strings.security.appLockTitle,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = strings.security.appLockSubtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Switch(
+                            checked = biometricAppLockEnabled,
+                            onCheckedChange = { target -> requestBiometricToggle(isAppLock = true, targetEnabled = target) },
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("switch_biometric_app_lock")
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
-                // Compact Test Alert Buttons in a FlowRow with fully rounded CircleShape
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    AssistChip(
-                        onClick = {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotificationPermission) {
-                                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            } else {
-                                viewModel.triggerTestWateringDueAlert(context)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = if (biometricVaultLockEnabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                modifier = Modifier.size(36.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Lock,
+                                        contentDescription = null,
+                                        tint = if (biometricVaultLockEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
                             }
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Filled.WaterDrop, contentDescription = null, modifier = Modifier.size(16.dp))
-                        },
-                        label = {
-                            Text(strings.settings.wateringAlertChip, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        },
-                        shape = CircleShape,
-                        modifier = Modifier.testTag("btn_test_watering_due")
-                    )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = strings.security.vaultLockTitle,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = strings.security.vaultLockSubtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Switch(
+                            checked = biometricVaultLockEnabled,
+                            onCheckedChange = { target -> requestBiometricToggle(isAppLock = false, targetEnabled = target) },
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("switch_biometric_vault_lock")
+                        )
+                    }
+                }
 
-                    AssistChip(
-                        onClick = {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotificationPermission) {
-                                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            } else {
-                                viewModel.triggerTestMaintenanceAlert(context)
-                            }
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Filled.Build, contentDescription = null, modifier = Modifier.size(16.dp))
-                        },
-                        label = {
-                            Text(strings.settings.lightOffAlertChip, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        },
-                        shape = CircleShape,
-                        modifier = Modifier.testTag("btn_test_maintenance_alert")
-                    )
+                Spacer(modifier = Modifier.height(10.dp))
 
-                    AssistChip(
-                        onClick = {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotificationPermission) {
-                                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            } else {
-                                viewModel.triggerTestNotification(context)
-                            }
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Filled.Notifications, contentDescription = null, modifier = Modifier.size(16.dp))
-                        },
-                        label = {
-                            Text(
-                                text = if (!hasNotificationPermission) strings.settings.grantPermissionChip else strings.settings.generalAlertChip,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp
-                            )
-                        },
-                        shape = CircleShape,
-                        modifier = Modifier.testTag("btn_test_notification")
-                    )
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                    border = androidx.compose.foundation.BorderStroke(0.6.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Shield,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = strings.security.screenPrivacyBadge,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
 
-                    AssistChip(
-                        onClick = {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotificationPermission) {
-                                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            } else {
-                                viewModel.triggerTestLiveUpdateAlert(context)
-                            }
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Filled.WbSunny, contentDescription = null, modifier = Modifier.size(16.dp))
-                        },
-                        label = {
-                            Text(strings.settings.liveTimerChip, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        },
+                AnimatedVisibility(visible = !biometricNoticeMessage.isNullOrBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp)
+                            .testTag("text_biometric_notice")
+                    ) {
+                        Text(
+                            text = biometricNoticeMessage.orEmpty(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                    }
+                }
+
+                if (biometricAppLockEnabled || biometricVaultLockEnabled) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedButton(
+                        onClick = { viewModel.lockAllOnBackground() },
                         shape = CircleShape,
-                        modifier = Modifier.testTag("btn_test_live_update")
-                    )
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .testTag("btn_lock_now")
+                    ) {
+                        Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(strings.security.lockNowBtn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
                 }
             }
         }
@@ -816,6 +1008,7 @@ fun SettingsScreen(
                                         checked = weeklyBackupEnabled,
                                         onCheckedChange = { isChecked ->
                                             if (isChecked && backupFolderUri == null) {
+                                                viewModel.suppressNextBackgroundLock()
                                                 folderPickerLauncher.launch(null)
                                             }
                                             viewModel.setWeeklyBackupEnabled(isChecked)
@@ -866,7 +1059,10 @@ fun SettingsScreen(
                                         }
 
                                         OutlinedButton(
-                                            onClick = { folderPickerLauncher.launch(null) },
+                                            onClick = {
+                                                viewModel.suppressNextBackgroundLock()
+                                                folderPickerLauncher.launch(null)
+                                            },
                                             shape = CircleShape,
                                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                             modifier = Modifier.testTag("btn_select_backup_folder")
@@ -898,6 +1094,7 @@ fun SettingsScreen(
                                 Button(
                                     onClick = {
                                         if (backupFolderUri == null) {
+                                            viewModel.suppressNextBackgroundLock()
                                             folderPickerLauncher.launch(null)
                                         } else {
                                             viewModel.triggerBackupNow { success, fileName ->
@@ -1015,6 +1212,7 @@ fun SettingsScreen(
                                         val fmtStamp = zipExportDateFormat.get() ?: SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
                                         val timeStamp = fmtStamp.format(Date())
                                         val fileName = "planthub_complete_backup_$timeStamp.zip"
+                                        viewModel.suppressNextBackgroundLock()
                                         zipExportLauncher.launch(fileName)
                                     },
                                     shape = RoundedCornerShape(14.dp),
@@ -1043,6 +1241,7 @@ fun SettingsScreen(
                                     OutlinedButton(
                                         onClick = {
                                             val fileName = "planthub_backup_${System.currentTimeMillis()}.json"
+                                            viewModel.suppressNextBackgroundLock()
                                             jsonExportLauncher.launch(fileName)
                                         },
                                         shape = CircleShape,
@@ -1058,6 +1257,7 @@ fun SettingsScreen(
                                     OutlinedButton(
                                         onClick = {
                                             val fileName = "planthub_backup_${System.currentTimeMillis()}.csv"
+                                            viewModel.suppressNextBackgroundLock()
                                             csvExportLauncher.launch(fileName)
                                         },
                                         shape = CircleShape,
@@ -1084,6 +1284,7 @@ fun SettingsScreen(
 
                                 Button(
                                     onClick = {
+                                        viewModel.suppressNextBackgroundLock()
                                         unifiedImportLauncher.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/json", "text/*", "*/*"))
                                     },
                                     shape = RoundedCornerShape(14.dp),
@@ -1107,6 +1308,7 @@ fun SettingsScreen(
 
                                 OutlinedButton(
                                     onClick = {
+                                        viewModel.suppressNextBackgroundLock()
                                         csvImportLauncher.launch(arrayOf("text/*", "text/comma-separated-values", "text/csv", "*/*"))
                                     },
                                     shape = CircleShape,
@@ -1149,24 +1351,6 @@ fun SettingsScreen(
                             fontWeight = FontWeight.Medium
                         )
                     }
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Button(
-                    onClick = { showResetDialog = true },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("btn_seed_sample_data")
-                ) {
-                    Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(strings.settings.reloadStarterBtn, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
             }
         }
@@ -1452,31 +1636,6 @@ fun SettingsScreen(
         }
     }
 
-    if (showResetDialog) {
-        AlertDialog(
-            onDismissRequest = { showResetDialog = false },
-            title = { Text(strings.settings.reloadDialogTitle) },
-            text = { Text(strings.settings.reloadDialogBody) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        viewModel.resetDatabaseWithSampleData()
-                        showResetDialog = false
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(strings.settings.reloadConfirmBtn)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showResetDialog = false }) {
-                    Text(strings.common.cancel)
-                }
-            }
-        )
-    }
-
     if (showChangelogDialog) {
         ChangelogDialog(
             onDismiss = { showChangelogDialog = false }
@@ -1676,8 +1835,49 @@ fun SettingsScreen(
             }
         )
     }
+
+    if (showEnrollSecurityDialog) {
+        AlertDialog(
+            onDismissRequest = { showEnrollSecurityDialog = false },
+            shape = RoundedCornerShape(24.dp),
+            icon = {
+                Icon(
+                    imageVector = Icons.Filled.Fingerprint,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(32.dp)
+                )
+            },
+            title = { Text(strings.security.enrollRequiredTitle) },
+            text = { Text(strings.security.enrollRequiredBody) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showEnrollSecurityDialog = false
+                        viewModel.suppressNextBackgroundLock()
+                        try {
+                            context.startActivity(BiometricAuthManager.createEnrollIntent())
+                        } catch (_: Exception) {
+                        }
+                    },
+                    shape = CircleShape,
+                    modifier = Modifier.testTag("btn_open_device_security")
+                ) {
+                    Text(strings.security.openDeviceSecurityBtn)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEnrollSecurityDialog = false }) {
+                    Text(strings.common.cancel)
+                }
+            }
+        )
+    }
 }
 
+/**
+ * Single row highlighting one of the offline-first privacy commitments inside Settings.
+ */
 @Composable
 private fun PrivacyHighlightRow(
     icon: ImageVector,
@@ -1716,6 +1916,9 @@ private fun PrivacyHighlightRow(
     }
 }
 
+/**
+ * Framed Material 3 Expressive settings section container with circular badge header.
+ */
 @Composable
 private fun ExpressiveSettingsGroup(
     icon: ImageVector,
@@ -1771,6 +1974,9 @@ private fun ExpressiveSettingsGroup(
     }
 }
 
+/**
+ * Small summary pill counting local records (plants, logs, photos, and cloud calls = zero).
+ */
 @Composable
 private fun MetricPill(label: String, count: String) {
     Surface(

@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -7,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Instrumented test, which will execute on an Android device.
+ * Instrumented smoke test verifying Android Studio didn't subtly scramble our package ID overnight.
  *
  * See [testing documentation](http://d.android.com/tools/testing).
  */

@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.data.local
 
 import androidx.room.Room
@@ -8,7 +13,10 @@ import kotlin.concurrent.Volatile
 @Volatile
 private var DESKTOP_DB_INSTANCE: AppDatabase? = null
 
-/** Creates a Room KMP database builder backed by the user's local Desktop home directory. */
+/**
+ * Creates a Room KMP database builder tucked inside `~/.planthub` on Desktop JVM hosts—
+ * simple, predictable, and impossible to lose inside some mystery AppData maze.
+ */
 fun getDesktopDatabaseBuilder(): RoomDatabase.Builder<AppDatabase> {
     val dbDir = File(System.getProperty("user.home"), ".planthub").apply { mkdirs() }
     val dbFile = File(dbDir, "${AppDatabase.DATABASE_NAME}.db")

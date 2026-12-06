@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.i18n.locales
 
 import com.example.i18n.AppLanguage
@@ -14,6 +19,7 @@ import com.example.i18n.LocalizedPrivacyHighlight
 import com.example.i18n.NavStrings
 import com.example.i18n.NotificationStrings
 import com.example.i18n.PrivacyStrings
+import com.example.i18n.SecurityStrings
 import com.example.i18n.SettingsStrings
 import com.example.i18n.SharedHostStrings
 import com.example.i18n.SubstrateSpec
@@ -21,6 +27,12 @@ import com.example.i18n.TourStrings
 import com.example.i18n.TrackerStrings
 import com.example.i18n.VaultStrings
 
+/**
+ * Complete Vietnamese localization dictionary populated lazily on first selection.
+ *
+ * Every single label, error, onboarding bullet, and accessibility description lives here
+ * because keeping UI text inside typed Kotlin code beats debugging silent XML typos.
+ */
 val VietnameseStrings: AppStrings by lazy {
     AppStrings(
         language = AppLanguage.VIETNAMESE,
@@ -450,13 +462,13 @@ val VietnameseStrings: AppStrings by lazy {
             reloadStarterBtn = "Tải lại giống cây mẫu & sổ chăm sóc 60 ngày",
             changelogSectionTitle = "Ghi chú phát hành & Nhật ký thay đổi",
             changelogSectionSubtitle = "Ghi chú phiên bản, tiến hóa giao diện & nâng cấp động cơ",
-            changelogPreviewVersion = "v1.9.0 Hiện tại",
+            changelogPreviewVersion = "v2.0.0 Hiện tại",
             changelogPreviewBadge = "Sửa khẩn cấp & Hiệu năng",
             viewFullReleaseNotesBtn = "Xem toàn bộ ghi chú phát hành & lịch sử kiến trúc",
             replayTourBtn = "Phát lại hướng dẫn tính năng & chức năng",
             privacySectionTitle = "Quyền riêng tư & Triết lý",
             privacySectionSubtitle = "Tuyên ngôn Vibecoded, chính sách trên thiết bị & kiến trúc",
-            privacyBadgeActive = "v1.9.0 Đang dùng",
+            privacyBadgeActive = "v2.0.0 Đang dùng",
             privacyHighlightBadge = "Cam kết Không-Đám-Mây",
             privacySummary = "Lưu trữ SQLite 100% trên thiết bị. Không theo dõi hay tài khoản.",
             privacyHighlights = listOf(
@@ -595,7 +607,7 @@ val VietnameseStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Quyền riêng tư & Triết lý",
-            subtitle = "Tuyên bố & Điều khoản Solo Vibecoder v1.9.0",
+            subtitle = "Tuyên bố & Điều khoản Solo Vibecoder v2.0.0",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -701,12 +713,42 @@ val VietnameseStrings: AppStrings by lazy {
         ),
         changelog = VietnameseChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Động cơ Compose Multiplatform & Room KMP • v1.9.0",
+            engineSubtitle = "Động cơ Compose Multiplatform & Room KMP • v2.0.0",
             tourAndPhilosophyTitle = "Hướng dẫn & Triết lý",
             focusButton = "Tập trung",
             featureTourButton = "Hướng dẫn",
             addCultivarButton = "Thêm giống",
             strainStageFormat = "%1\$s • %2\$s"
+        ),
+        security = SecurityStrings(
+            settingsTitle = "Khóa sinh trắc học & Quyền riêng tư",
+            settingsSubtitle = "Bảo vệ dữ liệu cây trồng cá nhân và Kho ảnh bằng vân tay, khuôn mặt hoặc mã PIN thiết bị",
+            appLockTitle = "Khóa ứng dụng (Tất cả dữ liệu cây trồng)",
+            appLockSubtitle = "Yêu cầu mở khóa sinh trắc học hoặc thiết bị khi mở ứng dụng hoặc quay lại từ nền",
+            vaultLockTitle = "Khóa Kho ảnh",
+            vaultLockSubtitle = "Yêu cầu mở khóa sinh trắc học hoặc thiết bị trước khi xem ảnh tiến triển và số đo",
+            lockNowBtn = "Khóa ứng dụng & Kho ảnh ngay",
+            lockVaultDesc = "Khóa Kho ảnh",
+            enrollRequiredTitle = "Chưa thiết lập khóa thiết bị",
+            enrollRequiredBody = "Hãy thiết lập vân tay, mở khóa khuôn mặt hoặc mã PIN/mẫu hình trong Cài đặt bảo mật Android trước khi bật bảo vệ.",
+            openDeviceSecurityBtn = "Mở Cài đặt bảo mật",
+            hardwareUnavailableMessage = "Phần cứng sinh trắc học hoặc xác thực thiết bị hiện không khả dụng trên thiết bị này.",
+            promptAppTitle = "Mở khóa PlantHub",
+            promptAppSubtitle = "Xác minh danh tính để truy cập dữ liệu cây trồng cá nhân của bạn",
+            promptVaultTitle = "Mở khóa Kho ảnh",
+            promptVaultSubtitle = "Xác minh danh tính để xem ảnh tiến triển riêng tư của giống cây",
+            promptVerifyTitle = "Xác nhận danh tính",
+            promptVerifySubtitle = "Xác thực để cập nhật cài đặt khóa quyền riêng tư của PlantHub",
+            promptNegativeCancel = "Hủy",
+            lockScreenAppTitle = "Dữ liệu cây trồng đã khóa",
+            lockScreenAppBody = "Các giống cây, lịch chăm sóc, nhật ký và bản sao lưu cục bộ của bạn được bảo vệ. Xác thực bằng vân tay, khuôn mặt hoặc mã PIN.",
+            lockScreenVaultTitle = "Kho ảnh đã khóa",
+            lockScreenVaultBody = "Ảnh cột mốc và số đo tán cây của bạn đang được bảo mật. Xác thực bằng vân tay, khuôn mặt hoặc mã PIN để xem.",
+            unlockWithBiometricsBtn = "Mở khóa bằng sinh trắc học",
+            authCancelledMessage = "Đã hủy xác thực. Chạm bên dưới khi bạn sẵn sàng mở khóa.",
+            authFailedFormat = "Không thể hoàn tất xác thực: %1\$s",
+            protectedBadge = "Được bảo vệ bằng sinh trắc học",
+            screenPrivacyBadge = "Chặn chụp màn hình và xem trước ứng dụng gần đây khi đang khóa"
         ),
         languageNames = mapOf(
             AppLanguage.ARABIC to "Tiếng Ả Rập",

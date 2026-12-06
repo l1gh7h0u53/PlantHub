@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.util
 
 import android.content.Context
@@ -31,15 +35,14 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
- * PlantBackupManager handles 100% offline serialization, archiving, and restoration of the PlantHub agronomic database.
+ * PlantBackupManager handles 100% offline serialization, archiving, and restoration of the PlantHub
+ * database — because trusting your entire season's records to volatile app cache alone is a
+ * rite of passage nobody needs twice.
  *
  * Key Capabilities:
- * 1. Complete Self-Contained ZIP Bundles: Packages the entire SQLite Room database snapshot alongside original-resolution
- *    milestone images stored in private internal app storage (/data/user/0/com.example/files/milestone_photos).
- * 2. Standardized Formats: Supports JSON Database Backups and multi-table RFC-4180 CSV exports for spreadsheet analysis.
- * 3. Zero-Knowledge / 100% Offline: Backups are written directly via Android Storage Access Framework (SAF)
- *    to user-selected device storage or SD card. Zero network connections, zero telemetry, zero cloud exposure.
- * 4. Automatic Rolling Backups: Background scheduling of weekly snapshots when configured by the grower.
+ * 1. Complete Self-Contained ZIP Bundles: Packages the SQLite snapshot plus original-resolution Vault photos.
+ * 2. Standardized Formats: Multi-table RFC-4180 CSV and structured JSON exports.
+ * 3. Zero-Knowledge Offline SAF I/O: Zero cloud servers, zero telemetry, straight to user-chosen storage.
  */
 object PlantBackupManager {
     private const val TAG = "PlantBackupManager"
@@ -55,11 +58,13 @@ object PlantBackupManager {
         override fun initialValue(): SimpleDateFormat = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
     }
 
+    /** Checks whether the user turned on automatic weekly snapshots instead of hoping for the best. */
     fun isAutoBackupEnabled(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_AUTO_BACKUP_ENABLED, false)
     }
 
+    /** Persists the weekly auto-backup toggle in private preferences. */
     fun setAutoBackupEnabled(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
@@ -67,11 +72,13 @@ object PlantBackupManager {
             .apply()
     }
 
+    /** Reads the persisted SAF DocumentTree URI string for automated exports, or null if none chosen. */
     fun getBackupFolderUri(context: Context): String? {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_BACKUP_FOLDER_URI, null)
     }
 
+    /** Saves the SAF DocumentTree URI string chosen by the user for recurring backups. */
     fun setBackupFolderUri(context: Context, uriString: String?) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
@@ -79,11 +86,13 @@ object PlantBackupManager {
             .apply()
     }
 
+    /** Returns the epoch millis of the last successful weekly snapshot (0L if never run). */
     fun getLastBackupTime(context: Context): Long {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getLong(KEY_LAST_BACKUP_TIME, 0L)
     }
 
+    /** Records the completion epoch of the latest weekly backup run. */
     fun setLastBackupTime(context: Context, time: Long) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
@@ -91,6 +100,7 @@ object PlantBackupManager {
             .apply()
     }
 
+    /** Verifies whether an internal rolling JSON backup exists and is non-empty. */
     fun hasSavedBackup(context: Context): Boolean {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         if (prefs.getBoolean(KEY_HAS_BACKUP, false)) return true
@@ -98,6 +108,7 @@ object PlantBackupManager {
         return file.exists() && file.length() > 20
     }
 
+    /** Atomically writes an internal recovery JSON snapshot so sudden DB resets don't wipe user work. */
     fun saveBackup(
         context: Context,
         plants: List<Plant>,
@@ -193,6 +204,7 @@ object PlantBackupManager {
         }
     }
 
+    /** Rehydrates Room from the internal rolling JSON backup if the SQLite database starts empty. */
     suspend fun restoreBackup(context: Context, repository: PlantRepository): Boolean {
         return try {
             var jsonString: String? = null
@@ -394,6 +406,7 @@ object PlantBackupManager {
         return sb.toString()
     }
 
+    /** Escapes commas, quotes, and newlines per RFC-4180 so spreadsheets don't explode on grower notes. */
     private fun escapeCsv(value: String): String {
         if (!value.contains(",") && !value.contains("\"") && !value.contains("\n") && !value.contains("\r")) {
             return value
@@ -641,6 +654,7 @@ object PlantBackupManager {
         return name
     }
 
+    /** Peeks at the first 4 bytes to spot PK\x03\x04 ZIP archives even when someone renamed the file extension. */
     private fun isZipStream(context: Context, uri: Uri): Boolean {
         return try {
             context.contentResolver.openInputStream(uri)?.use { input ->
@@ -885,6 +899,7 @@ object PlantBackupManager {
         )
     }
 
+    /** Tolerantly maps wildly inconsistent backup action labels back to our canonical [CareActionType] enum. */
     fun parseCareActionType(str: String): CareActionType {
         val clean = str.trim().uppercase(Locale.ROOT)
         return when {
@@ -904,6 +919,7 @@ object PlantBackupManager {
         }
     }
 
+    /** Maps raw or slightly misspelled growth stage text into a valid [GrowthStage] enum. */
     fun parseGrowthStage(str: String): GrowthStage {
         val clean = str.trim().uppercase(Locale.ROOT)
         return GrowthStage.values().firstOrNull {
@@ -913,6 +929,7 @@ object PlantBackupManager {
         } ?: GrowthStage.VEGETATIVE
     }
 
+    /** Repairs missing or cross-package resource URIs after imports so drawables still resolve cleanly. */
     fun normalizePhotoUri(context: Context, rawUri: String): String {
         val trimmed = rawUri.trim()
         if (trimmed.isBlank() || trimmed.equals("null", ignoreCase = true)) {
@@ -925,6 +942,7 @@ object PlantBackupManager {
         return trimmed
     }
 
+    /** Decodes one plant object from JSON, checking half a dozen legacy field aliases for backward sanity. */
     private fun parsePlantJson(pObj: JSONObject): Plant {
         val stageStr = pObj.optString("stage", pObj.optString("growthStage", pObj.optString("growth_stage", GrowthStage.VEGETATIVE.name)))
         val stage = parseGrowthStage(stageStr)
@@ -980,6 +998,7 @@ object PlantBackupManager {
         return map
     }
 
+    /** Extracts a non-null, non-"null" string cell from a CSV row across candidate header aliases. */
     private fun getString(row: List<String>, headers: Map<String, Int>, vararg keys: String): String? {
         for (key in keys) {
             val normKey = normalizeHeader(key)
@@ -994,6 +1013,7 @@ object PlantBackupManager {
         return null
     }
 
+    /** Extracts a Long timestamp/ID cell from a CSV row across candidate header aliases. */
     private fun getLong(row: List<String>, headers: Map<String, Int>, vararg keys: String): Long? {
         for (key in keys) {
             val normKey = normalizeHeader(key)
@@ -1006,6 +1026,7 @@ object PlantBackupManager {
         return null
     }
 
+    /** Extracts an Int cell from a CSV row across candidate header aliases. */
     private fun getInt(row: List<String>, headers: Map<String, Int>, vararg keys: String): Int? {
         for (key in keys) {
             val normKey = normalizeHeader(key)
@@ -1018,6 +1039,7 @@ object PlantBackupManager {
         return null
     }
 
+    /** Extracts a Double cell from a CSV row across candidate header aliases. */
     private fun getDouble(row: List<String>, headers: Map<String, Int>, vararg keys: String): Double? {
         for (key in keys) {
             val normKey = normalizeHeader(key)
@@ -1030,6 +1052,7 @@ object PlantBackupManager {
         return null
     }
 
+    /** Parses boolean CSV flags ("true"/"1" vs "false"/"0") without crashing on weird casing. */
     private fun getBoolean(row: List<String>, headers: Map<String, Int>, vararg keys: String): Boolean? {
         for (key in keys) {
             val normKey = normalizeHeader(key)
@@ -1178,6 +1201,7 @@ object PlantBackupManager {
         )
     }
 
+    /** Parses one CSV plant row using generous alias matching in case Excel "helped" rename columns. */
     private fun parsePlantCsvRow(row: List<String>, headers: Map<String, Int>): Plant? {
         if (row.all { it.isBlank() }) return null
 
@@ -1227,6 +1251,7 @@ object PlantBackupManager {
         )
     }
 
+    /** Parses one CSV care log row, guessing reasonable column aliases across hand-edited sheets. */
     private fun parseCareLogCsvRow(row: List<String>, headers: Map<String, Int>): CareLog? {
         if (row.all { it.isBlank() }) return null
 
@@ -1256,6 +1281,7 @@ object PlantBackupManager {
         )
     }
 
+    /** Parses one CSV Photo Vault milestone row with tolerant column fallbacks. */
     private fun parsePhotoCsvRow(row: List<String>, headers: Map<String, Int>): PhotoEntry? {
         if (row.all { it.isBlank() }) return null
 
@@ -1283,6 +1309,7 @@ object PlantBackupManager {
         )
     }
 
+    /** Parses one CSV reminder schedule row. */
     private fun parseReminderCsvRow(row: List<String>, headers: Map<String, Int>): ReminderSetting? {
         if (row.all { it.isBlank() }) return null
 

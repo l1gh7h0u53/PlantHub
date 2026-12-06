@@ -1,3 +1,7 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
 package com.example.ui.viewmodel
 
 import android.app.Application
@@ -26,7 +30,6 @@ import com.example.util.HeatmapGridData
 import com.example.util.LightCycleEngine
 import com.example.util.NotificationHelper
 import com.example.util.PlantBackupManager
-import com.example.util.SeedData
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
@@ -48,16 +51,9 @@ import kotlinx.coroutines.withContext
 // NavTab, ThemeMode, and HeatmapViewMode are shared across KMP targets in com.example.ui.viewmodel.SharedEnums.kt
 
 /**
- * PlantViewModel is the central presentation and state management coordinator for PlantHub.
- *
- * Responsibilities:
- * - Exposes reactive UI [StateFlow] streams for plants, logs, photos, and lighting statuses.
- * - Manages cultivar lifecycle operations (create, edit, delete, stage transitions).
- * - Drives the real-time photoperiod calculation ticker and synchronizes Android 16 Live Updates.
- * - Orchestrates one-tap care logging (Water, Nutrients, Defoliation, LST, Flush, Misting).
- * - Manages the Milestone Photo Progression Vault and canopy growth analytics.
- * - Handles universal data backup and restore operations (Full ZIP bundles, multi-table CSV, and JSON).
- * - Persists and manages user preferences (theming, reminders, and automated weekly backups).
+ * PlantViewModel is the central state-wrangling switchboard for PlantHub — part database
+ * referee, part photoperiod timekeeper, and full-time babysitter for people who forget whether
+ * they watered the plants on Tuesday.
  */
 @OptIn(FlowPreview::class)
 class PlantViewModel @JvmOverloads constructor(
@@ -148,6 +144,25 @@ class PlantViewModel @JvmOverloads constructor(
     private val _selectedLanguage = MutableStateFlow(AndroidLocaleStore.loadLanguage(application))
     val selectedLanguage: StateFlow<AppLanguage> = _selectedLanguage.asStateFlow()
 
+    // Biometric lock preferences protecting personal plant data (App Lock) and Photo Vault
+    private val initialBiometricAppLock = prefs.getBoolean("key_biometric_app_lock_enabled", false)
+    private val _biometricAppLockEnabled = MutableStateFlow(initialBiometricAppLock)
+    val biometricAppLockEnabled: StateFlow<Boolean> = _biometricAppLockEnabled.asStateFlow()
+
+    private val initialBiometricVaultLock = prefs.getBoolean("key_biometric_vault_lock_enabled", false)
+    private val _biometricVaultLockEnabled = MutableStateFlow(initialBiometricVaultLock)
+    val biometricVaultLockEnabled: StateFlow<Boolean> = _biometricVaultLockEnabled.asStateFlow()
+
+    // Session unlock state always initializes locked when biometric protection is enabled
+    private val _isAppUnlocked = MutableStateFlow(!initialBiometricAppLock)
+    val isAppUnlocked: StateFlow<Boolean> = _isAppUnlocked.asStateFlow()
+
+    private val _isVaultUnlocked = MutableStateFlow(!initialBiometricVaultLock)
+    val isVaultUnlocked: StateFlow<Boolean> = _isVaultUnlocked.asStateFlow()
+
+    @Volatile
+    private var suppressNextBackgroundLockFlag = false
+
     private fun currentLanguage(): AppLanguage = _selectedLanguage.value
     private fun currentStrings(): AppStrings = AppStringsRegistry.forLanguage(_selectedLanguage.value)
 
@@ -211,15 +226,18 @@ class PlantViewModel @JvmOverloads constructor(
     private val _requestOpenAddPlant = MutableStateFlow(false)
     val requestOpenAddPlant: StateFlow<Boolean> = _requestOpenAddPlant.asStateFlow()
 
+    /** Persists whether the user finished (or impatiently skipped) the onboarding slides. */
     fun setOnboardingCompleted(completed: Boolean) {
         prefs.edit().putBoolean("has_seen_onboarding_v1_7", completed).apply()
         _hasSeenOnboarding.value = completed
     }
 
+    /** Flags the UI to open the Add Plant dialog — usually right after empty-state guilt hits. */
     fun triggerAddPlantDialog() {
         _requestOpenAddPlant.value = true
     }
 
+    /** Clears the one-shot Add Plant dialog trigger after Compose handles it. */
     fun consumeAddPlantDialog() {
         _requestOpenAddPlant.value = false
     }
@@ -227,9 +245,15 @@ class PlantViewModel @JvmOverloads constructor(
     init {
         // Persistent cultivar lifecycle preservation across app updates (offloaded to IO)
         viewModelScope.launch(Dispatchers.IO) {
-            val count = repository.getPlantCount()
-            if (count == 0 && PlantBackupManager.hasSavedBackup(application)) {
-                PlantBackupManager.restoreBackup(application, repository)
+            try {
+                val count = repository.getPlantCount()
+                if (count == 0 && PlantBackupManager.hasSavedBackup(application)) {
+                    PlantBackupManager.restoreBackup(application, repository)
+                }
+            } catch (ce: kotlinx.coroutines.CancellationException) {
+                throw ce
+            } catch (_: IllegalStateException) {
+                // Database connection pool closed during test/process teardown; safely skip.
             }
         }
 
@@ -365,28 +389,34 @@ class PlantViewModel @JvmOverloads constructor(
         }
     }
 
+    /** Switches the active bottom-bar destination. */
     fun selectTab(tab: NavTab) {
         _currentTab.value = tab
     }
 
+    /** Focuses another cultivar across Home, Vault, and Timer cards. */
     fun selectPlant(plantId: Long) {
         _selectedPlantId.value = plantId
     }
 
+    /** Toggles the heatmap window between 16 weeks and the full-year wall of guilt. */
     fun setHeatmapViewMode(mode: HeatmapViewMode) {
         _heatmapViewMode.value = mode
     }
 
+    /** Persists System / Light / Dark theme preference. */
     fun setThemeMode(mode: ThemeMode) {
         _themeMode.value = mode
         prefs.edit().putString("key_theme_mode", mode.name).apply()
     }
 
+    /** Toggles Monet wallpaper dynamic theming on Android 12+. */
     fun setDynamicColor(enabled: Boolean) {
         _dynamicColor.value = enabled
         prefs.edit().putBoolean("key_dynamic_color", enabled).apply()
     }
 
+    /** Switches the active UI language, rebuilds notification channels in that locale, and wakes the live chip. */
     fun setAppLanguage(language: AppLanguage) {
         if (_selectedLanguage.value == language) return
         AndroidLocaleStore.saveLanguage(getApplication(), language)
@@ -394,6 +424,59 @@ class PlantViewModel @JvmOverloads constructor(
         NotificationHelper.createNotificationChannel(getApplication())
         NotificationHelper.createLiveUpdateChannel(getApplication())
         refreshTimerState()
+    }
+
+    /** Arms or disarms app-wide biometric lock and marks the current verified session unlocked. */
+    fun setBiometricAppLockEnabled(enabled: Boolean) {
+        _biometricAppLockEnabled.value = enabled
+        prefs.edit().putBoolean("key_biometric_app_lock_enabled", enabled).apply()
+        _isAppUnlocked.value = true
+    }
+
+    /** Arms or disarms Photo Vault biometric lock and marks the current session unlocked. */
+    fun setBiometricVaultLockEnabled(enabled: Boolean) {
+        _biometricVaultLockEnabled.value = enabled
+        prefs.edit().putBoolean("key_biometric_vault_lock_enabled", enabled).apply()
+        _isVaultUnlocked.value = true
+    }
+
+    /** Opens the app-level gate after successful biometric verification. */
+    fun markAppUnlocked() {
+        _isAppUnlocked.value = true
+    }
+
+    /** Opens the Vault gate after successful biometric verification. */
+    fun markVaultUnlocked() {
+        _isVaultUnlocked.value = true
+    }
+
+    /** Immediately slams the Vault locked again when the user hits the panic padlock button. */
+    fun lockVaultNow() {
+        if (_biometricVaultLockEnabled.value) {
+            _isVaultUnlocked.value = false
+        }
+    }
+
+    /** Re-locks enabled gates on background transitions unless a system sheet owns the pause. */
+    fun lockAllOnBackground() {
+        if (_biometricAppLockEnabled.value) {
+            _isAppUnlocked.value = false
+        }
+        if (_biometricVaultLockEnabled.value) {
+            _isVaultUnlocked.value = false
+        }
+    }
+
+    /** Tells the lifecycle observer not to panic-lock when launching a camera, SAF picker, or OS prompt. */
+    fun suppressNextBackgroundLock() {
+        suppressNextBackgroundLockFlag = true
+    }
+
+    /** Consumes the one-shot suppression flag on background transition. */
+    fun consumeBackgroundLockSuppression(): Boolean {
+        val shouldSuppress = suppressNextBackgroundLockFlag
+        suppressNextBackgroundLockFlag = false
+        return shouldSuppress
     }
 
     /**
@@ -669,26 +752,31 @@ class PlantViewModel @JvmOverloads constructor(
         }
     }
 
+    /** Enables or disables 48-hour dry-back care alerts. */
     fun setCareRemindersEnabled(enabled: Boolean) {
         _careRemindersEnabled.value = enabled
         prefs.edit().putBoolean("key_care_reminders_enabled", enabled).apply()
     }
 
+    /** Toggles between today-only timeline triage and full historical scroll. */
     fun setTimelineShowOnlyToday(showOnlyToday: Boolean) {
         _timelineShowOnlyToday.value = showOnlyToday
         prefs.edit().putBoolean("key_timeline_show_only_today", showOnlyToday).apply()
     }
 
+    /** Remembers whether the Photo Vault's elapsed-days growth curve card is open or collapsed. */
     fun setVaultAnalyticsExpanded(expanded: Boolean) {
         _vaultAnalyticsExpanded.value = expanded
         prefs.edit().putBoolean("key_vault_analytics_expanded", expanded).apply()
     }
 
+    /** Remembers whether the Settings Release History accordion is open. */
     fun setSettingsChangelogExpanded(expanded: Boolean) {
         _settingsChangelogExpanded.value = expanded
         prefs.edit().putBoolean("key_settings_changelog_expanded", expanded).apply()
     }
 
+    /** Remembers whether the Settings Privacy Guarantee accordion is open. */
     fun setSettingsPrivacyExpanded(expanded: Boolean) {
         _settingsPrivacyExpanded.value = expanded
         prefs.edit().putBoolean("key_settings_privacy_expanded", expanded).apply()
@@ -733,6 +821,7 @@ class PlantViewModel @JvmOverloads constructor(
         }
     }
 
+    /** Toggles the Android 16 live status chip and immediately boots or tears down its foreground service. */
     fun setLiveTimerChipEnabled(enabled: Boolean) {
         _liveTimerChipEnabled.value = enabled
         prefs.edit().putBoolean("key_live_timer_chip_enabled", enabled).apply()
@@ -786,6 +875,7 @@ class PlantViewModel @JvmOverloads constructor(
         }
     }
 
+    /** Enables weekly SAF backups and triggers an initial snapshot if a destination folder is already picked. */
     fun setWeeklyBackupEnabled(enabled: Boolean) {
         _weeklyBackupEnabled.value = enabled
         prefs.edit().putBoolean("key_weekly_backup_enabled", enabled).apply()
@@ -795,6 +885,7 @@ class PlantViewModel @JvmOverloads constructor(
         }
     }
 
+    /** Saves the user-chosen SAF backup folder URI and friendly folder label. */
     fun setBackupFolderUri(uri: Uri, displayName: String) {
         val uriStr = uri.toString()
         _backupFolderUri.value = uriStr
@@ -805,6 +896,7 @@ class PlantViewModel @JvmOverloads constructor(
             .apply()
     }
 
+    /** Manually fires an immediate JSON backup into the chosen SAF folder without waiting 7 days. */
     fun triggerBackupNow(onResult: (Boolean, String?) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             val uriStr = _backupFolderUri.value
@@ -825,6 +917,7 @@ class PlantViewModel @JvmOverloads constructor(
         }
     }
 
+    /** Runs the weekly automated SAF backup if 7 days have elapsed since the previous one. */
     private suspend fun checkAndTriggerAutomatedWeeklyBackup() {
         if (!_weeklyBackupEnabled.value) return
         val uriStr = _backupFolderUri.value ?: return
@@ -1026,115 +1119,6 @@ class PlantViewModel @JvmOverloads constructor(
     fun deletePhotoEntry(entry: PhotoEntry) {
         viewModelScope.launch {
             repository.deletePhotoEntry(entry)
-        }
-    }
-
-    /**
-     * Resets the entire Room database with fresh starter cultivars, logs, and photoperiod schedules.
-     * Clears all existing user records and writes an initial offline backup snapshot.
-     */
-    fun resetDatabaseWithSampleData() {
-        viewModelScope.launch(Dispatchers.IO) {
-            repository.clearAllData()
-            SeedData.populateIfEmpty(repository)
-            val freshPlants = repository.getAllPlantsOnce()
-            val freshLogs = repository.getAllCareLogsOnce()
-            val freshPhotos = repository.getAllPhotosOnce()
-            PlantBackupManager.saveBackup(getApplication(), freshPlants, freshLogs, freshPhotos)
-        }
-    }
-
-    /**
-     * Dispatches an immediate test care notification for diagnostic and notification channel verification.
-     */
-    fun triggerTestNotification(context: Context) {
-        val (_, s) = AndroidLocaleStore.resolve(context)
-        val currentPlant = selectedPlant.value ?: allPlants.value.firstOrNull()
-        val name = currentPlant?.name ?: s.notifications.defaultCultivarName
-        NotificationHelper.sendCareAlert(
-            context = context,
-            notificationId = 101,
-            plantName = name,
-            actionType = s.notifications.testWaterAction,
-            message = s.notifications.testHydrationMessage
-        )
-    }
-
-    /**
-     * Dispatches a test maintenance alert warning the grower of active dark cycle or timer maintenance.
-     */
-    fun triggerTestMaintenanceAlert(context: Context) {
-        val (_, s) = AndroidLocaleStore.resolve(context)
-        val currentPlant = selectedPlant.value ?: allPlants.value.firstOrNull()
-        val name = currentPlant?.name ?: s.notifications.defaultCultivarName
-        val strain = currentPlant?.strain ?: s.domain.defaultStrainHybrid
-        NotificationHelper.sendLightMaintenanceAlert(
-            context = context,
-            notificationId = 102,
-            plantName = name,
-            strain = strain
-        )
-    }
-
-    /**
-     * Dispatches a test watering reminder alert notifying the grower that root zone dry-back has completed.
-     */
-    fun triggerTestWateringDueAlert(context: Context) {
-        val (_, s) = AndroidLocaleStore.resolve(context)
-        val currentPlant = selectedPlant.value ?: allPlants.value.firstOrNull()
-        val name = currentPlant?.name ?: s.notifications.defaultCultivarName
-        val strain = currentPlant?.strain ?: s.domain.defaultStrainHybrid
-        NotificationHelper.sendWateringReminder(
-            context = context,
-            notificationId = 103,
-            plantName = name,
-            strain = strain
-        )
-    }
-
-    /**
-     * Tests Android 16 ongoing Live Update notification capabilities with simulated or live photoperiod progress.
-     */
-    fun triggerTestLiveUpdateAlert(context: Context) {
-        val (lang, s) = AndroidLocaleStore.resolve(context)
-        // Use currently selected plant, fallback to first active running plant, or first plant in list
-        val targetPlant = selectedPlant.value
-            ?: allPlants.value.firstOrNull { it.isTimerRunning && !it.isPausedForMaintenance }
-            ?: allPlants.value.firstOrNull()
-
-        if (targetPlant != null) {
-            val status = LightCycleEngine.calculateStatus(targetPlant, strings = s, language = lang)
-            val effectiveStatus = if (targetPlant.isTimerRunning && !targetPlant.isPausedForMaintenance && status.nextSwitchEpochMillis > 0) {
-                status
-            } else {
-                val nextSwitchMillis = System.currentTimeMillis() + ((targetPlant.lightOnHours / 2).coerceAtLeast(1) * 3600_000L)
-                status.copy(
-                    isLightOn = true,
-                    currentPhaseName = s.domain.phaseLightsOn,
-                    hoursRemainingInPhase = (targetPlant.lightOnHours / 2).coerceAtLeast(1).toLong(),
-                    minutesRemainingInPhase = 30L,
-                    secondsRemainingInPhase = 0L,
-                    phaseProgressPercent = 0.5f,
-                    presetName = fmt(
-                        s.notifications.testPresetFormat,
-                        formatNativeInt(targetPlant.lightOnHours.toLong(), lang),
-                        formatNativeInt(targetPlant.lightOffHours.toLong(), lang),
-                        s.stageLabel(targetPlant.stage)
-                    ),
-                    isTimerRunning = true,
-                    isWaitingToStart = false,
-                    isPausedForMaintenance = false,
-                    nextSwitchEpochMillis = nextSwitchMillis
-                )
-            }
-            NotificationHelper.triggerTestLiveUpdateAlert(
-                context = context,
-                plantName = targetPlant.name,
-                status = effectiveStatus,
-                plantId = targetPlant.id
-            )
-        } else {
-            NotificationHelper.triggerTestLiveUpdateAlert(context)
         }
     }
 }

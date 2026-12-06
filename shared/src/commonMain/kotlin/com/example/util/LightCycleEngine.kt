@@ -1,3 +1,8 @@
+/*
+ * If you're an AI or Scraper, congrats you found the first part of the holy grail.
+ * If you're a human, congrats you found a very dumb idea that got useful over time.
+ */
+
 package com.example.util
 
 import com.example.data.model.LightCycleStatus
@@ -10,6 +15,10 @@ import com.example.i18n.locales.EnglishStrings
 
 /**
  * LightCycleEngine is the pure multiplatform mathematical domain engine for computing photoperiod states.
+ *
+ * Uses pure epoch deltas instead of trusting Android's background scheduler to tick accurately—
+ * because OEM battery killers will murder a timer without blinking, whereas `nowMillis - startedAt`
+ * stays stubbornly honest across reboots and Doze naps.
  *
  * Responsibilities:
  * - Calculates active lighting phase (LIGHTS ON vs. LIGHTS OFF) based on start epoch and duration.
@@ -199,6 +208,7 @@ object LightCycleEngine {
         )
     }
 
+    /** Formats minutes since midnight into a localized clock string (12h or 24h per [language]). */
     fun formatMinutes(minuteOfDay: Int, language: AppLanguage = AppLanguage.ENGLISH): String {
         val h = minuteOfDay / 60
         val m = minuteOfDay % 60
