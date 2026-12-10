@@ -138,4 +138,4 @@ PlantHub is strictly constrained to the local device sandbox. No network sockets
 
 ## 📄 License
 
-Distributed under the MIT License. See `LICENSE` for details.
+Distributed under the GPL-3.0 License. See `LICENSE` for details.
