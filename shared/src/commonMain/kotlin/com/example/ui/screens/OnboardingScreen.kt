@@ -69,6 +69,8 @@ import com.example.i18n.LocalAppStrings
 import com.example.i18n.LocalizedOnboardingStep
 import com.example.i18n.fmt
 import com.example.i18n.formatNativeInt
+import com.example.ui.adaptive.FoldPosture
+import com.example.ui.adaptive.LocalAdaptiveWindowSpec
 import kotlinx.coroutines.launch
 
 /**
@@ -76,7 +78,7 @@ import kotlinx.coroutines.launch
  *
  * The polite onboarding walkthrough explaining how PlantHub works before the user hits "Skip"
  * and guesses the buttons anyway. Uses scrollable step content, properly weighted text columns,
- * and generous spacing so titles and badges never collide on narrow phones or huge tablets.
+ * generous spacing, and hinge-aware alignment so foldables never slice interactive tour buttons.
  */
 @Composable
 fun OnboardingScreen(
@@ -85,6 +87,7 @@ fun OnboardingScreen(
 ) {
     val activeLanguage = LocalAppLanguage.current
     val strings = LocalAppStrings.current
+    val adaptiveSpec = LocalAdaptiveWindowSpec.current
     val steps = strings.tour.steps
     val pagerState = rememberPagerState(pageCount = { steps.size })
     val coroutineScope = rememberCoroutineScope()
@@ -98,6 +101,7 @@ fun OnboardingScreen(
         )
     }
 
+    val isBookHinge = adaptiveSpec.posture == FoldPosture.BOOK_VERTICAL
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -105,11 +109,17 @@ fun OnboardingScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
             .testTag("onboarding_screen"),
-        contentAlignment = Alignment.Center
+        contentAlignment = if (isBookHinge) Alignment.CenterStart else Alignment.Center
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 600.dp)
+                .then(
+                    if (isBookHinge) {
+                        Modifier.width(adaptiveSpec.hingeStartPaneDp.coerceAtLeast(240.dp))
+                    } else {
+                        Modifier.widthIn(max = 600.dp)
+                    }
+                )
                 .fillMaxSize()
                 .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {

@@ -462,13 +462,13 @@ val ChineseSimplifiedStrings: AppStrings by lazy {
             reloadStarterBtn = "重新加载示例品种与 60 天养护记录",
             changelogSectionTitle = "发行说明与更新日志",
             changelogSectionSubtitle = "版本更新说明、界面演进与引擎升级",
-            changelogPreviewVersion = "v2.0.0 当前版本",
-            changelogPreviewBadge = "紧急编辑与性能",
+            changelogPreviewVersion = "v2.0.1 当前版本",
+            changelogPreviewBadge = "平板与折叠屏自适应",
             viewFullReleaseNotesBtn = "查看完整发行说明与架构历史",
             replayTourBtn = "重播功能与特性导览",
             privacySectionTitle = "隐私与理念",
             privacySectionSubtitle = "独立开发者宣言、本地隐私政策与架构",
-            privacyBadgeActive = "v2.0.0 生效中",
+            privacyBadgeActive = "v2.0.1 生效中",
             privacyHighlightBadge = "零云端保证",
             privacySummary = "100% 设备本地 SQLite 存储。无跟踪、无账号。",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val ChineseSimplifiedStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "隐私与理念",
-            subtitle = "v2.0.0 独立 Vibecoder 开发者声明与条款",
+            subtitle = "v2.0.1 独立 Vibecoder 开发者声明与条款",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "独立开发者",
@@ -713,7 +713,7 @@ val ChineseSimplifiedStrings: AppStrings by lazy {
         ),
         changelog = ChineseSimplifiedChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform 与 Room KMP 引擎 • v2.0.0",
+            engineSubtitle = "Compose Multiplatform 与 Room KMP 引擎 • v2.0.1",
             tourAndPhilosophyTitle = "导览与理念",
             focusButton = "聚焦",
             featureTourButton = "功能导览",

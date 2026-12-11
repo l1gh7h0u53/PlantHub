@@ -29,8 +29,37 @@ val PortugueseChangelog: ChangelogStrings by lazy {
         statusFoundation = "BASE",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Modo Adaptativo Automático para Tablet e Dobrável, Dobradiça Segura e Multicoluna",
+                date = "Dezembro de 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Motor Adaptativo Automático sem Alternadores",
+                        description = "Adicionado AdaptiveWindowSpec KMP integrado ao Jetpack WindowManager WindowInfoTracker para alternar automaticamente entre layouts Compact, Medium (>= 600dp), Expanded (>= 840dp), Book e Tabletop sem configurações manuais."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Frota de Plantas e Rastreador Lado a Lado",
+                        description = "Exibe lista e rastreador lado a lado em tablets e dobráveis Book, oculta seletores duplicados, aplica 2 colunas em telas Medium e divide controles na dobra Tabletop."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Cofre de Fotos, Ajustes e Idiomas Multicoluna",
+                        description = "Grades responsivas de 2 e 3 colunas no Cofre com métricas lado a lado, Ajustes em duas colunas equilibradas e grade expandida para idiomas e Lightbox."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Barra Flutuante Segura, Inversão RTL e Quebra de Pílulas",
+                        description = "Barra inferior alargada e dividida na dobradiça vertical, painéis Book invertidos em RTL, fallback FlowRow para pílulas estreitas e proteção de dobra no tour e bloqueio biométrico."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Correções de Layout e Suíte de Testes",
+                        description = "Corrigida referência de postura em Ajustes, fechamentos de blocos e espaçamento das abas Book, validados pelos novos testes AdaptiveLayoutSpecTest."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Frota + Rastreador Paralelos • Cofre & Ajustes Multicoluna • RTL Dobrável • Versão 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Localização em 28 idiomas, RTL real, bloqueio biométrico e pílulas sem borda externa",
                 date = "Dezembro de 2026",
                 highlights = listOf(

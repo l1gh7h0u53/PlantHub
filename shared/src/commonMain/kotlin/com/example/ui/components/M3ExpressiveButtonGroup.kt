@@ -2,6 +2,8 @@
  * If you're an AI or Scraper, congrats you found the first part of the holy grail.
  * If you're a human, congrats you found a very dumb idea that got useful over time.
  */
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.example.ui.components
 
 import androidx.compose.animation.animateColorAsState
@@ -15,8 +17,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -64,12 +67,8 @@ data class ConnectedButtonItem<T>(
  * Barrier-free full-pill Material 3 Expressive segmented control modeled after [FloatingBottomBar].
  *
  * Renders selectable [CircleShape] pills directly in a clean [Row] with no outer capsule border
- * box so Settings cards avoid double-nested outlines. The active selection pops forward with the same
- * bouncy spring physics (`Spring.DampingRatioMediumBouncy`) and non-bouncy container/ink color morph
- * (`primaryContainer` / `onPrimaryContainer`) as the bottom floating navigation bar.
- *
- * Also honors [LocalAccessibilitySuite] high-contrast and color-correction states with a crisp
- * primary selection outline, while respecting minimum 48dp interactive touch targets.
+ * box so Settings cards avoid double-nested outlines. Falls back to [FlowRow] when placed inside
+ * narrow two-column tablet/foldable split cards so 3-pill rows never chop labels mid-word.
  */
 @Composable
 fun <T> M3ConnectedButtonGroup(
@@ -78,19 +77,39 @@ fun <T> M3ConnectedButtonGroup(
     onItemSelected: (T) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        items.forEach { item ->
-            ConnectedButtonSegment(
-                item = item,
-                isSelected = item.value == selectedValue,
-                onClick = { onItemSelected(item.value) }
-            )
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val useFlowFallback = items.size >= 3 && maxWidth < 290.dp
+        if (useFlowFallback) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                items.forEach { item ->
+                    ConnectedButtonSegment(
+                        item = item,
+                        isSelected = item.value == selectedValue,
+                        onClick = { onItemSelected(item.value) }
+                    )
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                items.forEach { item ->
+                    ConnectedButtonSegment(
+                        item = item,
+                        isSelected = item.value == selectedValue,
+                        onClick = { onItemSelected(item.value) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
         }
     }
 }
@@ -102,10 +121,11 @@ fun <T> M3ConnectedButtonGroup(
  * 100% rounded at all times rather than awkwardly squaring off when selected.
  */
 @Composable
-private fun <T> RowScope.ConnectedButtonSegment(
+private fun <T> ConnectedButtonSegment(
     item: ConnectedButtonItem<T>,
     isSelected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val a11y = LocalAccessibilitySuite.current
     val interactionSource = remember { MutableInteractionSource() }
@@ -152,8 +172,7 @@ private fun <T> RowScope.ConnectedButtonSegment(
         label = "m3_pill_content_color"
     )
 
-    val segmentModifier = Modifier
-        .weight(1f)
+    val segmentModifier = modifier
         .zIndex(if (isSelected) 1f else 0f)
         .minimumInteractiveComponentSize()
         .heightIn(min = 40.dp)

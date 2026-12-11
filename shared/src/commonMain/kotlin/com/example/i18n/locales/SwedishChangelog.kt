@@ -29,8 +29,37 @@ val SwedishChangelog: ChangelogStrings by lazy {
         statusFoundation = "GRUND",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Automatiskt surfplatte- och vikbart adaptivt läge, gångjärnssäkra paneler och flerkolumnslyft",
+                date = "December 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Brytpunkts- och vikningsmotor utan reglage",
+                        description = "Lade till en delad behållarmedveten AdaptiveWindowSpec-motor tillsammans med Jetpack WindowManager WindowInfoTracker så att Compact-, Medium- (>= 600dp), Expanded- (>= 840dp), Book- och Tabletop-layouter aktiveras automatiskt utan manuella växlar."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Plantflotta och live-ljusmätare sida vid sida",
+                        description = "Parade ihop plantflottan med live-ljusmätaren på Expanded-surfplattor och vikbara Book-enheter, dolde överflödiga väljarbrickor i tvåpanelsläge, lade till 2-kolumns Medium-rader och delade mätaren rent över Tabletop-vikning."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Flerkolumns fotovalv, inställningar och språkrutnät",
+                        description = "Uppgraderade fotovalvet till responsiva 2- och 3-kolumnsrutnät med Expanded-analys sida vid sida, ordnade inställningarna i två balanserade kolumner samt breddade språkväljarens rutnät och Lightbox-gränser."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Gångjärnssäker navigering, RTL-spegling och pillerflöde",
+                        description = "Breddade det svävande bottenfältet med flikdelning över vertikala veck, vände fysiska Book Start/Slut-paneler automatiskt i RTL, lade till FlowRow-reserv för smala pillergrupper och höll introduktion och biometriskt lås borta från vecket."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Adaptiva buggfixar och verifieringssvit",
+                        description = "Åtgärdade egenskapsfel för AdaptiveWindowSpec-posture, lambdablock i inställningarna och flikmellanrum vid Book-gångjärnet, med stöd av nya Robolectric- och enhetstester i AdaptiveLayoutSpecTest."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Sida-vid-sida Flotta + Mätare • Flerkolumns Valv & Inställningar • RTL-gångjärnsspegling • Appversion 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "28-språkslokalisering, äkta RTL, biometriskt valv och renare pillerknappar",
                 date = "December 2026",
                 highlights = listOf(

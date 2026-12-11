@@ -78,6 +78,7 @@ import com.example.i18n.ReleaseBadgeKind
 
 /** Maps each release version to a vaguely flattering hero icon so patch notes feel celebratory. */
 private fun heroIconForVersion(version: String): ImageVector = when (version) {
+    "v2.0.1" -> Icons.Filled.AutoAwesome
     "v2.0.0" -> Icons.Filled.AutoAwesome
     "v1.9.0" -> Icons.Filled.Speed
     "v1.8.0" -> Icons.Filled.Code
@@ -95,6 +96,13 @@ private fun heroIconForVersion(version: String): ImageVector = when (version) {
 }
 
 private val highlightIconsByVersion: Map<String, List<ImageVector>> = mapOf(
+    "v2.0.1" to listOf(
+        Icons.Filled.Tune,
+        Icons.Filled.GridOn,
+        Icons.Filled.PhotoLibrary,
+        Icons.Filled.SyncAlt,
+        Icons.Filled.Build
+    ),
     "v2.0.0" to listOf(
         Icons.Filled.Language,
         Icons.Filled.Translate,

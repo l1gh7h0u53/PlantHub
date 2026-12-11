@@ -29,8 +29,37 @@ val FilipinoChangelog: ChangelogStrings by lazy {
         statusFoundation = "PUNDASYON",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Kusang Tablet at Foldable Adaptive Mode, Hinge-Safe na Pane at Multi-Column na Ayos",
+                date = "Disyembre 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Walang-Toggle na Adaptive Breakpoint at Posture Engine",
+                        description = "Nagdagdag ng shared na container-aware AdaptiveWindowSpec engine kasama ng Jetpack WindowManager WindowInfoTracker upang kusang gumana ang Compact, Medium (>= 600dp), Expanded (>= 840dp), Book, at Tabletop layout nang walang manual na switch."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Magkatabing Plants Fleet at Live Light Tracker",
+                        description = "Pinagsama ang Plants Fleet katabi ng live Light Tracker sa Expanded tablet at Book foldable, itinago ang dobleng selector chip sa dual-pane mode, nagdagdag ng 2-column Medium row, at maayos na hinati ang Tracker sa Tabletop fold."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Multi-Column Photo Vault, Settings at Grid ng Wika",
+                        description = "Pinaangat ang Photo Vault sa tumutugong 2- at 3-column grid na may magkatabing Expanded analytics, inayos ang Settings sa dalawang balanseng kolum, at pinalawak ang Language Selector grid at mga hangganan ng Lightbox."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Hinge-Safe Navigation, RTL Flip at Pill Reflow",
+                        description = "Pinalawak ang Floating Bottom Bar na may tab splitting sa patayong tupi, kusang ibinaligtad ang pisikal na Book Start/End pane sa RTL, nagdagdag ng FlowRow fallback para sa makikipot na pill group, at iniwas sa tupi ang Onboarding at Biometric Lock."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Mga Adaptive Bug Fix at Verification Suite",
+                        description = "Inayos ang hindi tugmang AdaptiveWindowSpec posture property, block lambda scoping sa Settings, at espasyo ng tab sa Book hinge, na may bagong Robolectric at unit tests sa AdaptiveLayoutSpecTest."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Magkatabing Fleet + Tracker • Multi-Column Vault & Settings • RTL Hinge Flip • Bersyon 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "28-Wikang Lokal, Totoong RTL, Biometric Vault Lock at Mas Malinis na Pill UI",
                 date = "Disyembre 2026",
                 highlights = listOf(

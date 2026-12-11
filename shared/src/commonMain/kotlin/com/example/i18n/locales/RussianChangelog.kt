@@ -29,8 +29,37 @@ val RussianChangelog: ChangelogStrings by lazy {
         statusFoundation = "ОСНОВА",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Автоматический режим для планшетов и складных экранов, безопасные у сгиба панели и многоколоночный интерфейс",
+                date = "Декабрь 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Адаптивный движок экранов и сгибов без переключателя",
+                        description = "Добавлен общий движок AdaptiveWindowSpec с поддержкой Jetpack WindowManager WindowInfoTracker, благодаря чему макеты Compact, Medium (>= 600dp), Expanded (>= 840dp), Book и Tabletop включаются автоматически без ручных настроек."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Парк растений и трекер освещения рядом друг с другом",
+                        description = "Объединены список растений и живой трекер освещения на планшетах Expanded и складных экранах Book, скрыты дублирующие чипы выбора, добавлены 2-колоночные ряды Medium и аккуратное разделение на сгибе Tabletop."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Многоколоночный фотосейф, настройки и сетка языков",
+                        description = "Фотосейф обновлён до адаптивной сетки в 2 и 3 колонки с боковой аналитикой Expanded, настройки разделены на две сбалансированные колонки, а сетка выбора языка и границы Lightbox расширены."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Навигация в обход сгиба, отражение RTL и перенос капсул",
+                        description = "Плавающая нижняя панель расширена с разделением вкладок по обе стороны вертикального сгиба, физические панели Book Start/End автоматически инвертируются в RTL, добавлен запасной FlowRow для узких капсул, а онбординг и биометрия не попадают на сгиб."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Исправления адаптивности и набор тестов",
+                        description = "Исправлено несовпадение свойства положения AdaptiveWindowSpec, границы лямбда-блоков в настройках и отступы вкладок у сгиба Book, подтверждённые новыми тестами Robolectric и модульными тестами AdaptiveLayoutSpecTest."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book и Tabletop • Парк + Трекер рядом • Многоколоночный Сейф и Настройки • Инверсия сгиба RTL • Версия 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "28 языков, полноценный RTL, биометрический замок и чистые капсулы без внешней рамки",
                 date = "Декабрь 2026",
                 highlights = listOf(

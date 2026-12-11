@@ -462,13 +462,13 @@ val CzechStrings: AppStrings by lazy {
             reloadStarterBtn = "Znovu načíst ukázkové rostliny (60 dní)",
             changelogSectionTitle = "Poznámky k vydání & Změny",
             changelogSectionSubtitle = "Novinky, vylepšení UI a aktualizace jádra",
-            changelogPreviewVersion = "v2.0.0 Aktuální",
-            changelogPreviewBadge = "Nouzová úprava & Výkon",
+            changelogPreviewVersion = "v2.0.1 Aktuální",
+            changelogPreviewBadge = "Adaptivní Tablet & Skládačka",
             viewFullReleaseNotesBtn = "Zobrazit celou historii verzí",
             replayTourBtn = "Znovu přehrát průvodce funkcemi",
             privacySectionTitle = "Soukromí & Filozofie",
             privacySectionSubtitle = "Vibecoded manifest, lokální politika & architektura",
-            privacyBadgeActive = "v2.0.0 Aktivní",
+            privacyBadgeActive = "v2.0.1 Aktivní",
             privacyHighlightBadge = "Záruka nulového cloudu",
             privacySummary = "100% lokální úložiště SQLite. Žádné sledování ani účty.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val CzechStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Soukromí & Filozofie",
-            subtitle = "Prohlášení Solo Vibecoder v2.0.0",
+            subtitle = "Prohlášení Solo Vibecoder v2.0.1",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -713,7 +713,7 @@ val CzechStrings: AppStrings by lazy {
         ),
         changelog = CzechChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Engine Compose Multiplatform & Room KMP • v2.0.0",
+            engineSubtitle = "Engine Compose Multiplatform & Room KMP • v2.0.1",
             tourAndPhilosophyTitle = "Průvodce & Filozofie",
             focusButton = "Fokus",
             featureTourButton = "Průvodce",

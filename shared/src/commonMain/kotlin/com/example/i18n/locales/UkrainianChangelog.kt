@@ -29,8 +29,37 @@ val UkrainianChangelog: ChangelogStrings by lazy {
         statusFoundation = "ОСНОВА",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Автоматичний режим для планшетів і складаних екранів, безпечні біля згину панелі та багатоколонковість",
+                date = "Грудень 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Адаптивний рушій екранів і згинів без перемикача",
+                        description = "Додано спільний рушій AdaptiveWindowSpec у поєднанні з Jetpack WindowManager WindowInfoTracker, тому макети Compact, Medium (>= 600dp), Expanded (>= 840dp), Book і Tabletop вмикаються автоматично без ручних опцій."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Колекція рослин і живий трекер світла поруч",
+                        description = "Поєднано колекцію рослин поруч із живим трекером світла на планшетах Expanded і складаних Book-екранах, приховано зайві чипи вибору у двопанельному режимі, додано 2-колонкові ряди Medium та охайний поділ на згині Tabletop."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Багатоколонкове фотосховище, налаштування та сітка мов",
+                        description = "Фотосховище оновлено до адаптивних сіток на 2 і 3 колонки з бічною аналітикою Expanded, налаштування впорядковано у дві збалансовані колонки, а сітку мов і межі Lightbox розширено."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Навігація в обхід згину, віддзеркалення RTL і перенос капсул",
+                        description = "Розширено плаваючу нижню панель із поділом вкладок через вертикальний згин, фізичні панелі Book Start/End автоматично розвертаються в RTL, додано FlowRow для вузьких груп капсул, а вступ і біометрія уникають згину."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Адаптивні виправлення та набір тестів",
+                        description = "Виправлено невідповідність властивості положення AdaptiveWindowSpec, межі лямбда-блоків у налаштуваннях і проміжки вкладок біля згину Book, підкріплені новими тестами Robolectric та модульними тестами AdaptiveLayoutSpecTest."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Колекція + Трекер поруч • Багатоколонкові Сховище й Налаштування • RTL-розворот згину • Версія 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Локалізація 28 мовами, справжній RTL, біометричний замок і капсули без рамки",
                 date = "Грудень 2026",
                 highlights = listOf(

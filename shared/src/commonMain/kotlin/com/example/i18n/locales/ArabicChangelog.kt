@@ -29,8 +29,37 @@ val ArabicChangelog: ChangelogStrings by lazy {
         statusFoundation = "الأساس",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "وضع تلقائي للأجهزة اللوحية والقابلة للطي، ألواح آمنة للمفصل وتصميم متعدد الأعمدة",
+                date = "ديسمبر 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "محرك تكيف تلقائي للأحجام والطي دون مفاتيح",
+                        description = "إضافة محرك AdaptiveWindowSpec المشترك المدرك للحاوية مع Jetpack WindowManager WindowInfoTracker لتفعيل تخطيطات Compact و Medium (>= 600dp) و Expanded (>= 840dp) و Book و Tabletop تلقائياً دون أي إعداد يدوي."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "أسطول النباتات ومتتبع الإضاءة الحي جنباً إلى جنب",
+                        description = "مقارنة أسطول النباتات بجانب متتبع الإضاءة على الأجهزة اللوحية Expanded والهواتف القابلة للطي Book، إخفاء شرائح الاختيار المكررة في الوضع المزدوج، إضافة صفوف Medium بعمودين وتقسيم المتتبع بنظافة عبر طي Tabletop."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "خزنة صور وإعدادات وشبكة لغات متعددة الأعمدة",
+                        description = "ترقية خزنة الصور إلى شبكات متجاوبة من عمودين و3 أعمدة مع تحليلات Expanded الجانبية، ترتيب الإعدادات في عمودين متوازنين وتوسيع شبكة اختيار اللغة وحدود العارض Lightbox."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "تنقل آمن للمفصل، قلب RTL وتدفق الكبسولات",
+                        description = "توسيع الشريط السفلي العائم مع تقسيم التبويبات عبر الطي العمودي، عكس ألواح Book الفيزيائية تلقائياً في RTL، إضافة التفاف FlowRow لمجموعات الكبسولات الضيقة وإبعاد الترحيب والقفل البيومتري عن خط الطي."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "إصلاحات التكيف وحزمة الاختبارات",
+                        description = "إصلاح عدم تطابق خاصية وضعية AdaptiveWindowSpec ونطاقات الكتل البرمجية في الإعدادات وتباعد التبويبات عند مفصل Book، مدعوماً باختبارات Robolectric ووحدات جديدة في AdaptiveLayoutSpecTest."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • أسطول + متتبع جنباً إلى جنب • خزنة وإعدادات متعددة الأعمدة • قلب مفصل RTL • الإصدار 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "توطين عالمي لـ 28 لغة، دعم RTL الحقيقي، قفل بصمة الخزنة وتحسينات التصميم",
                 date = "ديسمبر 2026",
                 highlights = listOf(

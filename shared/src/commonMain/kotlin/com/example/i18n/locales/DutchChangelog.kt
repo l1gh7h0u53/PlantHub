@@ -29,8 +29,37 @@ val DutchChangelog: ChangelogStrings by lazy {
         statusFoundation = "BASIS",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Automatische Tablet- & Foldable-Modus, Scharnierveilig & Meerkoloms Indeling",
+                date = "December 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Automatische Adaptieve Engine zonder Schakelaar",
+                        description = "AdaptiveWindowSpec KMP-engine gekoppeld aan Jetpack WindowManager WindowInfoTracker zodat Compact-, Medium- (>= 600dp), Expanded- (>= 840dp), Book- en Tabletop-indelingen automatisch schakelen."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Plantenvloot & Lichttracker Naast Elkaar",
+                        description = "Plaatst plantenlijst en lichttracker naast elkaar op tablets en Book-foldables, verbergt dubbele chips, toont 2 kolommen op Medium-schermen en splitst bediening netjes over Tabletop-vouwen."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Meerkoloms Fotokluis, Instellingen & Taalkiezer",
+                        description = "Fotokluis uitgebreid naar 2- en 3-koloms rasters met brede analyseweergave, Instellingen verdeeld over twee kolommen en een meerkoloms taalkiezer."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Scharnierveilige Balk, RTL-Spiegeling & Pill-Terugloop",
+                        description = "Zwevende onderbalk verbreed en gesplitst rond verticale scharnieren, Book-panelen wiskundig omgekeerd in RTL, FlowRow voor smalle knoppenrijen en vouwveilige tour en biometrische vergrendeling."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Bugfixes & AdaptiveLayoutSpecTest Suite",
+                        description = "Posture-eigenschapsfouten, Instellingen-bloksluitingen en Book-marges hersteld en afgedekt met nieuwe Robolectric- en unit-tests."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Vloot + Tracker Naast Elkaar • Meerkoloms Kluis & Instellingen • RTL-Scharnier • Versie 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "28 talen i18n, echte RTL, biometrische kluisvergrendeling & strakkere pill-knoppen",
                 date = "December 2026",
                 highlights = listOf(

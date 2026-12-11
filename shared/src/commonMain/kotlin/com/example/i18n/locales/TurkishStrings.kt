@@ -462,13 +462,13 @@ val TurkishStrings: AppStrings by lazy {
             reloadStarterBtn = "Başlangıç Çeşitlerini ve 60 Günlük Kaydı Yeniden Yükle",
             changelogSectionTitle = "Sürüm Notları ve Değişiklik Günlüğü",
             changelogSectionSubtitle = "Sürüm notları, arayüz gelişimleri ve motor yükseltmeleri",
-            changelogPreviewVersion = "v2.0.0 Güncel",
-            changelogPreviewBadge = "Acil Düzenleme ve Performans",
+            changelogPreviewVersion = "v2.0.1 Güncel",
+            changelogPreviewBadge = "Tablet & Katlanabilir Uyarlama",
             viewFullReleaseNotesBtn = "Tam Sürüm Notlarını ve Mimari Geçmişini Görüntüle",
             replayTourBtn = "Özellik ve İşlev Turunu Tekrar Oynat",
             privacySectionTitle = "Gizlilik ve Felsefe",
             privacySectionSubtitle = "Bağımsız geliştirici manifestosu, cihaz içi politika ve mimari",
-            privacyBadgeActive = "v2.0.0 Etkin",
+            privacyBadgeActive = "v2.0.1 Etkin",
             privacyHighlightBadge = "Sıfır Bulut Garantisi",
             privacySummary = "%100 cihaz içi SQLite depolama. İzleme veya hesap yok.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val TurkishStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Gizlilik ve Felsefe",
-            subtitle = "v2.0.0 Tek Kişilik Vibecoder Açıklaması ve Koşulları",
+            subtitle = "v2.0.1 Tek Kişilik Vibecoder Açıklaması ve Koşulları",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "TEK KİŞİLİK GELİŞTİRİCİ",
@@ -713,7 +713,7 @@ val TurkishStrings: AppStrings by lazy {
         ),
         changelog = TurkishChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform ve Room KMP Motoru • v2.0.0",
+            engineSubtitle = "Compose Multiplatform ve Room KMP Motoru • v2.0.1",
             tourAndPhilosophyTitle = "Tur ve Felsefe",
             focusButton = "Odaklan",
             featureTourButton = "Özellik Turu",

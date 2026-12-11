@@ -462,13 +462,13 @@ val BengaliStrings: AppStrings by lazy {
             reloadStarterBtn = "স্টার্টার জাত ও 60-দিনের যত্ন খাতা পুনরায় লোড করুন",
             changelogSectionTitle = "রিলিজ নোট ও চেঞ্জলগ",
             changelogSectionSubtitle = "সংস্করণ নোট, UI বিবর্তন ও ইঞ্জিন আপগ্রেড",
-            changelogPreviewVersion = "v2.0.0 বর্তমান",
-            changelogPreviewBadge = "জরুরি সম্পাদনা ও পারফরম্যান্স",
+            changelogPreviewVersion = "v2.0.1 বর্তমান",
+            changelogPreviewBadge = "ট্যাবলেট ও ফোল্ডেবল অ্যাডাপ্টিভ",
             viewFullReleaseNotesBtn = "সম্পূর্ণ রিলিজ নোট ও আর্কিটেকচার ইতিহাস দেখুন",
             replayTourBtn = "ফিচার ও ফাংশন ট্যুর আবার চালান",
             privacySectionTitle = "গোপনীয়তা ও দর্শন",
             privacySectionSubtitle = "ভাইবকোডেড ইশতেহার, অন-ডিভাইস নীতি ও আর্কিটেকচার",
-            privacyBadgeActive = "v2.0.0 সক্রিয়",
+            privacyBadgeActive = "v2.0.1 সক্রিয়",
             privacyHighlightBadge = "জিরো-ক্লাউড নিশ্চয়তা",
             privacySummary = "100% অন-ডিভাইস SQLite স্টোরেজ। শূন্য ট্র্যাকিং বা অ্যাকাউন্ট।",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val BengaliStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "গোপনীয়তা ও দর্শন",
-            subtitle = "v2.0.0 সোলো ভাইবকোডার প্রকাশ ও শর্তাবলী",
+            subtitle = "v2.0.1 সোলো ভাইবকোডার প্রকাশ ও শর্তাবলী",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "সোলো ভাইবকোডার DEV",
@@ -713,7 +713,7 @@ val BengaliStrings: AppStrings by lazy {
         ),
         changelog = BengaliChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform ও Room KMP ইঞ্জিন • v2.0.0",
+            engineSubtitle = "Compose Multiplatform ও Room KMP ইঞ্জিন • v2.0.1",
             tourAndPhilosophyTitle = "ট্যুর ও দর্শন",
             focusButton = "ফোকাস",
             featureTourButton = "ফিচার ট্যুর",

@@ -7,6 +7,7 @@ package com.example.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -57,6 +58,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -76,6 +78,7 @@ import com.example.i18n.detectDeviceAppLanguage
 import com.example.i18n.fmt
 import com.example.i18n.formatNativeInt
 import com.example.i18n.sortLanguagesAlphabetically
+import com.example.ui.adaptive.ProvideStaticAdaptiveWindowSpec
 import com.example.ui.components.FloatingBottomBar
 import com.example.ui.components.GithubHeatmapGrid
 import com.example.ui.components.LightCycleGauge
@@ -126,8 +129,15 @@ fun PlantHubSharedHost(
 
     PlantHubTheme(darkTheme = true, dynamicColor = false) {
         ProvideAppLocalization(language = activeLanguage) {
-            val strings = LocalAppStrings.current
-            val currentLang = LocalAppLanguage.current
+            val layoutDirection = LocalLayoutDirection.current
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                ProvideStaticAdaptiveWindowSpec(
+                    maxWidth = maxWidth,
+                    maxHeight = maxHeight,
+                    layoutDirection = layoutDirection
+                ) {
+                    val strings = LocalAppStrings.current
+                    val currentLang = LocalAppLanguage.current
             val activePlant = plants.find { it.id == selectedPlantId } ?: plants.firstOrNull()
             val fleetHeatmap = remember(logs, heatmapViewMode, strings, currentLang) {
                 when (heatmapViewMode) {
@@ -572,6 +582,8 @@ fun PlantHubSharedHost(
 
             if (showPrivacy) {
                 PrivacyPolicyDialog(onDismiss = { showPrivacy = false })
+            }
+                }
             }
         }
     }

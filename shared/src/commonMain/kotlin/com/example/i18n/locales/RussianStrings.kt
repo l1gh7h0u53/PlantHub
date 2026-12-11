@@ -462,13 +462,13 @@ val RussianStrings: AppStrings by lazy {
             reloadStarterBtn = "Загрузить стартовые сорта и 60-дневный журнал",
             changelogSectionTitle = "История версий и обновлений",
             changelogSectionSubtitle = "Заметки к выпускам, эволюция UI и улучшения движка",
-            changelogPreviewVersion = "v2.0.0 Текущая",
-            changelogPreviewBadge = "Экстренная правка и скорость",
+            changelogPreviewVersion = "v2.0.1 Текущая",
+            changelogPreviewBadge = "Планшеты и складные экраны",
             viewFullReleaseNotesBtn = "Открыть полную историю версий и архитектуры",
             replayTourBtn = "Повторить обзор функций приложения",
             privacySectionTitle = "Конфиденциальность и философия",
             privacySectionSubtitle = "Манифест одиночного разработчика, локальная политика и архитектура",
-            privacyBadgeActive = "v2.0.0 Активна",
+            privacyBadgeActive = "v2.0.1 Активна",
             privacyHighlightBadge = "Гарантия без облака",
             privacySummary = "100% локальное хранение в SQLite. Без слежки и аккаунтов.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val RussianStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Конфиденциальность и философия",
-            subtitle = "Манифест одиночного разработчика и условия v2.0.0",
+            subtitle = "Манифест одиночного разработчика и условия v2.0.1",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "СОЛО-РАЗРАБОТЧИК",
@@ -713,7 +713,7 @@ val RussianStrings: AppStrings by lazy {
         ),
         changelog = RussianChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Движок Compose Multiplatform и Room KMP • v2.0.0",
+            engineSubtitle = "Движок Compose Multiplatform и Room KMP • v2.0.1",
             tourAndPhilosophyTitle = "Обзор и философия",
             focusButton = "Выбрать",
             featureTourButton = "Обзор функций",

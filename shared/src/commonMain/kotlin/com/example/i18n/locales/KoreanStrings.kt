@@ -462,13 +462,13 @@ val KoreanStrings: AppStrings by lazy {
             reloadStarterBtn = "샘플 품종 및 60일 관리 기록 다시 불러오기",
             changelogSectionTitle = "릴리스 노트 및 변경 로그",
             changelogSectionSubtitle = "버전 안내, UI 발전 내역 및 엔진 업그레이드",
-            changelogPreviewVersion = "v2.0.0 현재 버전",
-            changelogPreviewBadge = "긴급 수정 및 성능 향상",
+            changelogPreviewVersion = "v2.0.1 현재 버전",
+            changelogPreviewBadge = "태블릿·폴더블 적응형",
             viewFullReleaseNotesBtn = "전체 릴리스 노트 및 아키텍처 이력 보기",
             replayTourBtn = "기능 및 사용법 둘러보기 다시 실행",
             privacySectionTitle = "개인정보 보호 및 철학",
             privacySectionSubtitle = "1인 개발자 선언문, 기기 내 보관 정책 및 구조",
-            privacyBadgeActive = "v2.0.0 활성",
+            privacyBadgeActive = "v2.0.1 활성",
             privacyHighlightBadge = "제로 클라우드 보장",
             privacySummary = "100% 기기 내 SQLite 저장. 추적이나 계정 없음.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val KoreanStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "개인정보 보호 및 철학",
-            subtitle = "v2.0.0 1인 개발자 고지 및 약관",
+            subtitle = "v2.0.1 1인 개발자 고지 및 약관",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "1인 개발자",
@@ -713,7 +713,7 @@ val KoreanStrings: AppStrings by lazy {
         ),
         changelog = KoreanChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP 엔진 • v2.0.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP 엔진 • v2.0.1",
             tourAndPhilosophyTitle = "둘러보기 및 철학",
             focusButton = "선택",
             featureTourButton = "기능 둘러보기",

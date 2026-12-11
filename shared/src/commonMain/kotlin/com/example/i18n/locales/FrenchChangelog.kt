@@ -29,8 +29,37 @@ val FrenchChangelog: ChangelogStrings by lazy {
         statusFoundation = "FONDATION",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Mode Adaptatif Tablette & Pliable Automatique, Charnière Sûre & Multi-Colonnes",
+                date = "Décembre 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Moteur Adaptatif Automatique sans Réglage",
+                        description = "Ajout d'un moteur AdaptiveWindowSpec couplé à Jetpack WindowManager WindowInfoTracker pour activer automatiquement les dispositions Compact, Medium (>= 600dp), Expanded (>= 840dp), Book et Tabletop sans option manuelle."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Flotte de Plantes & Suivi Lumineux Côte à Côte",
+                        description = "Affiche la liste et le suivi lumineux côte à côte sur tablettes et pliables en mode Book, masque les puces redondantes, passe l'accueil Medium sur 2 colonnes et sépare proprement les contrôles en mode Tabletop."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Coffre Photo, Paramètres & Langues Multi-Colonnes",
+                        description = "Passage du Coffre Photo en grilles à 2 ou 3 colonnes avec analytiques élargies, réorganisation des Paramètres en deux colonnes équilibrées et grille multi-colonnes pour le sélecteur de langue."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Barre Flottante Sûre, Inversion RTL & Retour à la Ligne",
+                        description = "Élargissement et séparation de la barre flottante autour des charnières verticales, inversion RTL des volets Book, repli FlowRow pour les groupes de pilules et protection de l'accueil et du verrou biométrique."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Correctifs Adaptatifs & Suite de Tests",
+                        description = "Correction des propriétés de posture, des blocs de Paramètres et des espacements Book, le tout vérifié par les nouveaux tests unitaires et Robolectric d'AdaptiveLayoutSpecTest."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Flotte + Suivi Parallèles • Coffre & Paramètres Multi-Colonnes • RTL Pliable • Version 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Localisation 28 langues, vrai RTL, verrou biométrique et boutons pilules épurés",
                 date = "Décembre 2026",
                 highlights = listOf(

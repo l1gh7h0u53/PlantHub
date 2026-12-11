@@ -21,13 +21,17 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.animation.AnimatedVisibility
@@ -119,6 +123,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ui.adaptive.FoldPosture
+import com.example.ui.adaptive.LocalAdaptiveWindowSpec
 import com.example.ui.viewmodel.PlantViewModel
 import com.example.ui.viewmodel.ThemeMode
 
@@ -343,16 +349,11 @@ fun SettingsScreen(
         }
     }
 
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .testTag("settings_screen"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 100.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // Expressive Screen Header
-        item(key = "settings_header", contentType = "settings_header") {
-            Surface(
+    val adaptiveSpec = LocalAdaptiveWindowSpec.current
+
+    // Section blocks factored cleanly so compact 1-col, tablet 2-col, Book, and Tabletop panes reuse identical state/testTags.
+    val settingsHeaderBlock: @Composable () -> Unit = {
+        Surface(
                 shape = RoundedCornerShape(24.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -396,9 +397,9 @@ fun SettingsScreen(
             }
         }
 
-        // Group 1: Appearance & Theme (M3 Expressive Grouped Card)
-        item(key = "settings_appearance", contentType = "settings_group") {
-            ExpressiveSettingsGroup(
+    // Group 1: Appearance & Theme (M3 Expressive Grouped Card)
+    val settingsAppearanceBlock: @Composable () -> Unit = {
+        ExpressiveSettingsGroup(
                 icon = Icons.Filled.Palette,
                 title = strings.settings.appearanceTitle,
                 subtitle = strings.settings.appearanceSubtitle
@@ -442,9 +443,9 @@ fun SettingsScreen(
             }
         }
 
-        // Pill-Shaped Language Selector directly above Alerts & Alarms
-        item(key = "settings_language", contentType = "settings_pill") {
-            Surface(
+    // Pill-Shaped Language Selector directly above Alerts & Alarms
+    val settingsLanguageBlock: @Composable () -> Unit = {
+        Surface(
                 onClick = onOpenLanguageSelector,
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.surface,
@@ -529,9 +530,9 @@ fun SettingsScreen(
             }
         }
 
-        // Group 2: Notifications & Local Alerts (M3 Expressive Grouped Card)
-        item(key = "settings_notifications", contentType = "settings_group") {
-            ExpressiveSettingsGroup(
+    // Group 2: Notifications & Local Alerts (M3 Expressive Grouped Card)
+    val settingsNotificationsBlock: @Composable () -> Unit = {
+        ExpressiveSettingsGroup(
                 icon = Icons.Filled.Notifications,
                 title = strings.settings.alertsTitle,
                 subtitle = strings.settings.alertsSubtitle
@@ -713,9 +714,9 @@ fun SettingsScreen(
             }
         }
 
-        // Group 3: Biometric Lock & Privacy (App Lock + Photo Vault Protection)
-        item(key = "settings_security", contentType = "settings_group") {
-            ExpressiveSettingsGroup(
+    // Group 3: Biometric Lock & Privacy (App Lock + Photo Vault Protection)
+    val settingsSecurityBlock: @Composable () -> Unit = {
+        ExpressiveSettingsGroup(
                 icon = Icons.Filled.Fingerprint,
                 title = strings.security.settingsTitle,
                 subtitle = strings.security.settingsSubtitle
@@ -902,9 +903,9 @@ fun SettingsScreen(
             }
         }
 
-        // Group 3: Local Database & Storage Vault (M3 Expressive Grouped Card)
-        item(key = "settings_storage", contentType = "settings_group") {
-            ExpressiveSettingsGroup(
+    // Group 4: Local Database & Storage Vault (M3 Expressive Grouped Card)
+    val settingsStorageBlock: @Composable () -> Unit = {
+        ExpressiveSettingsGroup(
                 icon = Icons.Filled.Storage,
                 title = strings.settings.storageTitle,
                 subtitle = strings.settings.storageSubtitle
@@ -1355,10 +1356,10 @@ fun SettingsScreen(
             }
         }
 
-        // Group: Release Notes & Architectural Changelog (M3 Expressive Grouped Card)
-        item(key = "settings_changelog", contentType = "settings_group") {
-            val latestRelease = strings.changelog.releases.firstOrNull()
-            ExpressiveSettingsGroup(
+    // Group 5: Release Notes & Architectural Changelog (M3 Expressive Grouped Card)
+    val settingsChangelogBlock: @Composable () -> Unit = {
+        val latestRelease = strings.changelog.releases.firstOrNull()
+        ExpressiveSettingsGroup(
                 icon = Icons.Filled.AutoAwesome,
                 title = strings.settings.changelogSectionTitle,
                 subtitle = strings.settings.changelogSectionSubtitle
@@ -1510,9 +1511,9 @@ fun SettingsScreen(
             }
         }
 
-        // Group 4: Privacy & Philosophy (Expandable Accordion Menu Point)
-        item(key = "settings_privacy", contentType = "settings_group") {
-            ExpressiveSettingsGroup(
+    // Group 6: Privacy & Philosophy (Expandable Accordion Menu Point)
+    val settingsPrivacyBlock: @Composable () -> Unit = {
+        ExpressiveSettingsGroup(
                 icon = Icons.Filled.Shield,
                 title = strings.settings.privacySectionTitle,
                 subtitle = strings.settings.privacySectionSubtitle
@@ -1632,6 +1633,170 @@ fun SettingsScreen(
                         fontSize = 13.sp
                     )
                 }
+            }
+        }
+
+    when {
+        adaptiveSpec.posture == FoldPosture.TABLETOP_HORIZONTAL -> {
+            Column(
+                modifier = modifier
+                    .fillMaxSize()
+                    .testTag("settings_screen")
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(adaptiveSpec.hingeTopPaneDp)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 24.dp, vertical = 14.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(modifier = Modifier.widthIn(max = 880.dp)) {
+                        settingsHeaderBlock()
+                    }
+                }
+                Spacer(modifier = Modifier.height(adaptiveSpec.hingeGapDp))
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 104.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    if (adaptiveSpec.showTwoColumnSettings) {
+                        item(key = "settings_tabletop_two_columns") {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    settingsLanguageBlock()
+                                    settingsAppearanceBlock()
+                                    settingsNotificationsBlock()
+                                    settingsChangelogBlock()
+                                }
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    settingsSecurityBlock()
+                                    settingsStorageBlock()
+                                    settingsPrivacyBlock()
+                                }
+                            }
+                        }
+                    } else {
+                        item(key = "settings_language") { settingsLanguageBlock() }
+                        item(key = "settings_appearance") { settingsAppearanceBlock() }
+                        item(key = "settings_notifications") { settingsNotificationsBlock() }
+                        item(key = "settings_security") { settingsSecurityBlock() }
+                        item(key = "settings_storage") { settingsStorageBlock() }
+                        item(key = "settings_changelog") { settingsChangelogBlock() }
+                        item(key = "settings_privacy") { settingsPrivacyBlock() }
+                    }
+                }
+            }
+        }
+
+        adaptiveSpec.posture == FoldPosture.BOOK_VERTICAL -> {
+            Row(
+                modifier = modifier
+                    .fillMaxSize()
+                    .testTag("settings_screen")
+            ) {
+                LazyColumn(
+                    modifier = Modifier
+                        .width(adaptiveSpec.hingeStartPaneDp)
+                        .fillMaxHeight(),
+                    contentPadding = PaddingValues(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 104.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    item(key = "settings_header", contentType = "settings_header") { settingsHeaderBlock() }
+                    item(key = "settings_language", contentType = "settings_pill") { settingsLanguageBlock() }
+                    item(key = "settings_appearance", contentType = "settings_group") { settingsAppearanceBlock() }
+                    item(key = "settings_notifications", contentType = "settings_group") { settingsNotificationsBlock() }
+                    item(key = "settings_changelog", contentType = "settings_group") { settingsChangelogBlock() }
+                }
+                Spacer(modifier = Modifier.width(adaptiveSpec.hingeGapDp))
+                LazyColumn(
+                    modifier = Modifier
+                        .width(adaptiveSpec.hingeEndPaneDp)
+                        .fillMaxHeight(),
+                    contentPadding = PaddingValues(start = 12.dp, end = 20.dp, top = 16.dp, bottom = 104.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    item(key = "settings_security", contentType = "settings_group") { settingsSecurityBlock() }
+                    item(key = "settings_storage", contentType = "settings_group") { settingsStorageBlock() }
+                    item(key = "settings_privacy", contentType = "settings_group") { settingsPrivacyBlock() }
+                }
+            }
+        }
+
+        adaptiveSpec.showTwoColumnSettings -> {
+            Box(
+                modifier = modifier.fillMaxSize(),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                LazyColumn(
+                    modifier = Modifier
+                        .widthIn(max = 1220.dp)
+                        .fillMaxSize()
+                        .testTag("settings_screen"),
+                    contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 108.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    item(key = "settings_header", contentType = "settings_header") {
+                        settingsHeaderBlock()
+                    }
+                    item(key = "settings_two_columns", contentType = "settings_two_columns") {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                settingsLanguageBlock()
+                                settingsAppearanceBlock()
+                                settingsNotificationsBlock()
+                                settingsChangelogBlock()
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                settingsSecurityBlock()
+                                settingsStorageBlock()
+                                settingsPrivacyBlock()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        else -> {
+            LazyColumn(
+                modifier = modifier
+                    .fillMaxSize()
+                    .testTag("settings_screen"),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 100.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                item(key = "settings_header", contentType = "settings_header") { settingsHeaderBlock() }
+                item(key = "settings_appearance", contentType = "settings_group") { settingsAppearanceBlock() }
+                item(key = "settings_language", contentType = "settings_pill") { settingsLanguageBlock() }
+                item(key = "settings_notifications", contentType = "settings_group") { settingsNotificationsBlock() }
+                item(key = "settings_security", contentType = "settings_group") { settingsSecurityBlock() }
+                item(key = "settings_storage", contentType = "settings_group") { settingsStorageBlock() }
+                item(key = "settings_changelog", contentType = "settings_group") { settingsChangelogBlock() }
+                item(key = "settings_privacy", contentType = "settings_group") { settingsPrivacyBlock() }
             }
         }
     }

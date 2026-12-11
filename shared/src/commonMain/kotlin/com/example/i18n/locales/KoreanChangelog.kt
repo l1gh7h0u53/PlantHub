@@ -29,8 +29,37 @@ val KoreanChangelog: ChangelogStrings by lazy {
         statusFoundation = "기반",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "자동 태블릿·폴더블 적응형 모드, 힌지 안전 분할 창 및 다중 열 UI 개선",
+                date = "2026년 12월",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "별도 스위치 없는 자동 화면 크기·접힘 감지 엔진",
+                        description = "컨테이너 인식 공유 AdaptiveWindowSpec 엔진과 Jetpack WindowManager WindowInfoTracker를 결합해 수동 토글 없이도 Compact, Medium (>= 600dp), Expanded (>= 840dp), Book 및 Tabletop 레이아웃이 자동 전환됩니다."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "식물 목록과 실시간 광량 트래커 나란히 보기",
+                        description = "Expanded 태블릿과 Book 폴더블에서 식물 목록과 실시간 광량 트래커를 나란히 배치하고, 이중 창에서 중복 선택 칩을 숨겼으며, Medium 2열 행과 Tabletop 접힘 상하 분할을 추가했습니다."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "다중 열 사진 보관함·설정 및 언어 선택 그리드",
+                        description = "사진 보관함을 Expanded 측면 분석이 포함된 반응형 2열·3열 그리드로 업그레이드하고, 설정 화면을 균형 잡힌 2열로 배치했으며 언어 선택 그리드와 Lightbox 최대 폭을 확장했습니다."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "힌지 회피 내비게이션, RTL 반전 및 필 자동 줄바꿈",
+                        description = "플로팅 하단 바의 폭을 넓혀 세로 힌지를 피해 탭을 분할하고, RTL 모드에서 물리적 Book 시작/끝 창을 자동 반전했으며, 좁은 필 그룹용 FlowRow 폴백과 온보딩·생체 잠금 힌지 회피를 적용했습니다."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "적응형 버그 수정 및 검증 테스트 추가",
+                        description = "AdaptiveWindowSpec 자세 속성 불일치, 설정 블록 람다 범위, Book 힌지 탭 간격 오류를 수정하고 AdaptiveLayoutSpecTest에 새로운 Robolectric 및 단위 테스트를 추가했습니다."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • 목록+트래커 나란히 보기 • 다중 열 보관함·설정 • RTL 힌지 반전 • 앱 버전 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "28개 언어 현지화, 완전한 RTL, 생체 인식 잠금 및 테두리 없는 필 UI 개선",
                 date = "2026년 12월",
                 highlights = listOf(

@@ -18,10 +18,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -55,9 +57,13 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.i18n.LocalAppStrings
+import com.example.ui.adaptive.AdaptiveWidthTier
+import com.example.ui.adaptive.FoldPosture
+import com.example.ui.adaptive.LocalAdaptiveWindowSpec
 import com.example.ui.theme.LocalAccessibilitySuite
 import com.example.ui.viewmodel.NavTab
 
@@ -65,8 +71,9 @@ import com.example.ui.viewmodel.NavTab
  * High-contrast floating bottom navigation bar shared across Android, Desktop, and iOS.
  *
  * Basically the pill bar whose spring physics people liked so much we cloned its personality into
- * Settings segmented controls too. Automatically thickens borders when OS High Contrast Text or
- * Color Correction is active, and emits [Role.Tab] semantics for TalkBack.
+ * Settings segmented controls too. Automatically widens its pill footprint and item breathing room
+ * on tablets and unfolded foldables, keeps tabs clear of physical vertical hinges in Book posture,
+ * and emits [Role.Tab] semantics for TalkBack.
  */
 @Composable
 fun FloatingBottomBar(
@@ -75,12 +82,35 @@ fun FloatingBottomBar(
     modifier: Modifier = Modifier
 ) {
     val a11y = LocalAccessibilitySuite.current
+    val adaptiveSpec = LocalAdaptiveWindowSpec.current
+
+    val outerHorizontalPadding = when (adaptiveSpec.widthTier) {
+        AdaptiveWidthTier.EXPANDED -> 48.dp
+        AdaptiveWidthTier.MEDIUM -> 32.dp
+        AdaptiveWidthTier.COMPACT -> 24.dp
+    }
+    val barMaxWidth = when (adaptiveSpec.widthTier) {
+        AdaptiveWidthTier.EXPANDED -> 760.dp
+        AdaptiveWidthTier.MEDIUM -> 660.dp
+        AdaptiveWidthTier.COMPACT -> 560.dp
+    }
+    val innerHorizontalPadding = when (adaptiveSpec.widthTier) {
+        AdaptiveWidthTier.EXPANDED -> 28.dp
+        AdaptiveWidthTier.MEDIUM -> 20.dp
+        AdaptiveWidthTier.COMPACT -> 12.dp
+    }
+    val itemHorizontalPadding = when (adaptiveSpec.widthTier) {
+        AdaptiveWidthTier.EXPANDED -> 18.dp
+        AdaptiveWidthTier.MEDIUM -> 14.dp
+        AdaptiveWidthTier.COMPACT -> 8.dp
+    }
+    val isBookHingeSplit = adaptiveSpec.posture == FoldPosture.BOOK_VERTICAL
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 12.dp),
+            .padding(horizontal = outerHorizontalPadding, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
         Surface(
@@ -93,24 +123,64 @@ fun FloatingBottomBar(
                 color = if (a11y.state.highContrastText) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outlineVariant
             ),
             modifier = Modifier
-                .widthIn(max = 560.dp)
+                .widthIn(max = if (isBookHingeSplit) 820.dp else barMaxWidth)
                 .fillMaxWidth()
                 .testTag("floating_bottom_bar")
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                NavTab.entries.forEach { tab ->
-                    val isSelected = tab == currentTab
-                    FloatingNavItem(
-                        tab = tab,
-                        isSelected = isSelected,
-                        onClick = { onTabSelected(tab) }
-                    )
+            if (isBookHingeSplit) {
+                // Split tabs cleanly around a vertical book fold so zero pills sit across the hinge crease
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        NavTab.entries.take(2).forEach { tab ->
+                            FloatingNavItem(
+                                tab = tab,
+                                isSelected = tab == currentTab,
+                                horizontalPadding = itemHorizontalPadding,
+                                onClick = { onTabSelected(tab) }
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(adaptiveSpec.hingeGapDp))
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        NavTab.entries.drop(2).forEach { tab ->
+                            FloatingNavItem(
+                                tab = tab,
+                                isSelected = tab == currentTab,
+                                horizontalPadding = itemHorizontalPadding,
+                                onClick = { onTabSelected(tab) }
+                            )
+                        }
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = innerHorizontalPadding, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    NavTab.entries.forEach { tab ->
+                        FloatingNavItem(
+                            tab = tab,
+                            isSelected = tab == currentTab,
+                            horizontalPadding = itemHorizontalPadding,
+                            onClick = { onTabSelected(tab) }
+                        )
+                    }
                 }
             }
         }
@@ -125,6 +195,7 @@ fun FloatingBottomBar(
 private fun FloatingNavItem(
     tab: NavTab,
     isSelected: Boolean,
+    horizontalPadding: Dp,
     onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -180,7 +251,7 @@ private fun FloatingNavItem(
                 selected = isSelected
                 stateDescription = if (isSelected) strings.common.selected else strings.common.notSelected
             }
-            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .padding(horizontal = horizontalPadding, vertical = 4.dp)
             .testTag("nav_item_${tab.name.lowercase()}"),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center

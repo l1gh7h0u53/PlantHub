@@ -462,13 +462,13 @@ val ArabicStrings: AppStrings by lazy {
             reloadStarterBtn = "إعادة تحميل الأصناف الأولية وسجل 60 يوماً",
             changelogSectionTitle = "ملاحظات الإصدار وسجل التغييرات",
             changelogSectionSubtitle = "ملاحظات الإصدارات وتطورات الواجهة وترقيات المحرك",
-            changelogPreviewVersion = "v2.0.0 الحالي",
-            changelogPreviewBadge = "التعديل الطارئ والأداء",
+            changelogPreviewVersion = "v2.0.1 الحالي",
+            changelogPreviewBadge = "تكيف الأجهزة اللوحية والقابلة للطي",
             viewFullReleaseNotesBtn = "عرض سجل الإصدارات الكامل وتاريخ البنية",
             replayTourBtn = "إعادة تشغيل جولة الميزات والوظائف",
             privacySectionTitle = "الخصوصية والفلسفة",
             privacySectionSubtitle = "بيان التطوير الفردي وسياسة الجهاز المحلي والبنية",
-            privacyBadgeActive = "v2.0.0 نشط",
+            privacyBadgeActive = "v2.0.1 نشط",
             privacyHighlightBadge = "ضمان انعدام السحابة",
             privacySummary = "تخزين SQLite محلي 100%. دون تتبع أو حسابات.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val ArabicStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "الخصوصية والفلسفة",
-            subtitle = "إفصاح المطور الفردي وشروط الإصدار v2.0.0",
+            subtitle = "إفصاح المطور الفردي وشروط الإصدار v2.0.1",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "تطوير فردي",
@@ -713,7 +713,7 @@ val ArabicStrings: AppStrings by lazy {
         ),
         changelog = ArabicChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "محرك Compose Multiplatform و Room KMP • v2.0.0",
+            engineSubtitle = "محرك Compose Multiplatform و Room KMP • v2.0.1",
             tourAndPhilosophyTitle = "الجولة والفلسفة",
             focusButton = "تركيز",
             featureTourButton = "جولة الميزات",

@@ -462,13 +462,13 @@ val NorwegianStrings: AppStrings by lazy {
             reloadStarterBtn = "Last Inn Startplanter På Nytt (60 Dager)",
             changelogSectionTitle = "Utgivelsesnotater & Endringslogg",
             changelogSectionSubtitle = "Versjonsnotater, UI-oppdateringer & motorforbedringer",
-            changelogPreviewVersion = "v2.0.0 Gjeldende",
-            changelogPreviewBadge = "Nødredigering & Ytelse",
+            changelogPreviewVersion = "v2.0.1 Gjeldende",
+            changelogPreviewBadge = "Nettbrett & Brett-Adaptiv",
             viewFullReleaseNotesBtn = "Se Full Versjonshistorikk",
             replayTourBtn = "Spill Av Funksjonstur På Nytt",
             privacySectionTitle = "Personvern & Filosofi",
             privacySectionSubtitle = "Vibecoded manifest, lokal praksis & arkitektur",
-            privacyBadgeActive = "v2.0.0 Aktiv",
+            privacyBadgeActive = "v2.0.1 Aktiv",
             privacyHighlightBadge = "Null-Sky Garanti",
             privacySummary = "100% lokal SQLite-lagring. Ingen sporing eller kontoer.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val NorwegianStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Personvern & Filosofi",
-            subtitle = "Solo Vibecoder Erklæring v2.0.0",
+            subtitle = "Solo Vibecoder Erklæring v2.0.1",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -713,7 +713,7 @@ val NorwegianStrings: AppStrings by lazy {
         ),
         changelog = NorwegianChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.1",
             tourAndPhilosophyTitle = "Tur & Filosofi",
             focusButton = "Fokus",
             featureTourButton = "Funksjonstur",

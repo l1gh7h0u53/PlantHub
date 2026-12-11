@@ -462,13 +462,13 @@ val EnglishStrings: AppStrings by lazy {
             reloadStarterBtn = "Reload Starter Cultivars & 60-Day Care Ledger",
             changelogSectionTitle = "Release Notes & Changelog",
             changelogSectionSubtitle = "Version notes, UI evolutions & engine upgrades",
-            changelogPreviewVersion = "v2.0.0 Current",
-            changelogPreviewBadge = "Emergency Edit & Performance",
+            changelogPreviewVersion = "v2.0.1 Current",
+            changelogPreviewBadge = "Tablet & Foldable Adaptive",
             viewFullReleaseNotesBtn = "View Full Release Notes & Architecture History",
             replayTourBtn = "Replay Feature & Function Tour",
             privacySectionTitle = "Privacy & Philosophy",
             privacySectionSubtitle = "Vibecoded manifesto, on-device policy & architecture",
-            privacyBadgeActive = "v2.0.0 Active",
+            privacyBadgeActive = "v2.0.1 Active",
             privacyHighlightBadge = "Zero-Cloud Guarantee",
             privacySummary = "100% on-device SQLite storage. Zero tracking or accounts.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val EnglishStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Privacy & Philosophy",
-            subtitle = "v2.0.0 Solo Vibecoder Disclosure & Terms",
+            subtitle = "v2.0.1 Solo Vibecoder Disclosure & Terms",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -713,7 +713,7 @@ val EnglishStrings: AppStrings by lazy {
         ),
         changelog = EnglishChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.1",
             tourAndPhilosophyTitle = "Tour & Philosophy",
             focusButton = "Focus",
             featureTourButton = "Feature Tour",

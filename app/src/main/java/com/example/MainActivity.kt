@@ -45,8 +45,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.i18n.LocalAppStrings
 import com.example.i18n.ProvideAppLocalization
 import com.example.i18n.fmt
+import com.example.ui.adaptive.LocalAdaptiveWindowSpec
+import com.example.ui.adaptive.ProvideAndroidAdaptiveWindowSpec
 import com.example.ui.components.BiometricLockGate
 import com.example.ui.components.FloatingBottomBar
+import com.example.ui.screens.AdaptiveFleetTrackerWorkspace
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.LanguageSelectorScreen
 import com.example.ui.screens.OnboardingScreen
@@ -129,7 +132,9 @@ class MainActivity : FragmentActivity() {
             ) {
                 CompositionLocalProvider(LocalConfiguration provides localizedConfig) {
                     ProvideAppLocalization(language = selectedLanguage) {
-                        PlantHubApp(viewModel = viewModel)
+                        ProvideAndroidAdaptiveWindowSpec {
+                            PlantHubApp(viewModel = viewModel)
+                        }
                     }
                 }
             }
@@ -158,6 +163,7 @@ fun PlantHubApp(viewModel: PlantViewModel) {
     val strings = LocalAppStrings.current
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val adaptiveSpec = LocalAdaptiveWindowSpec.current
 
     val hasSeenOnboarding by viewModel.hasSeenOnboarding.collectAsStateWithLifecycle()
     val currentTab by viewModel.currentTab.collectAsStateWithLifecycle()
@@ -380,24 +386,32 @@ fun PlantHubApp(viewModel: PlantViewModel) {
                 .fillMaxSize()
                 .padding(top = innerPadding.calculateTopPadding())
         ) {
-            // Screen router driven by the active NavTab state
+            // Screen router driven by the active NavTab state + automatic wide/foldable dual-pane mode
             when (currentTab) {
-                NavTab.HOME -> {
-                    HomeScreen(
-                        viewModel = viewModel,
-                        plants = plants,
-                        onSelectPlant = { plant ->
-                            viewModel.selectPlant(plant.id)
-                            viewModel.selectTab(NavTab.DETAIL)
-                        }
-                    )
-                }
+                NavTab.HOME,
                 NavTab.DETAIL -> {
-                    PlantDetailScreen(
-                        viewModel = viewModel,
-                        plants = plants,
-                        selectedPlant = selectedPlant
-                    )
+                    if (adaptiveSpec.showDualPaneFleetTracker) {
+                        AdaptiveFleetTrackerWorkspace(
+                            viewModel = viewModel,
+                            plants = plants,
+                            selectedPlant = selectedPlant
+                        )
+                    } else if (currentTab == NavTab.HOME) {
+                        HomeScreen(
+                            viewModel = viewModel,
+                            plants = plants,
+                            onSelectPlant = { plant ->
+                                viewModel.selectPlant(plant.id)
+                                viewModel.selectTab(NavTab.DETAIL)
+                            }
+                        )
+                    } else {
+                        PlantDetailScreen(
+                            viewModel = viewModel,
+                            plants = plants,
+                            selectedPlant = selectedPlant
+                        )
+                    }
                 }
                 NavTab.VAULT -> {
                     if (biometricVaultLockEnabled && !isVaultUnlocked) {

@@ -462,13 +462,13 @@ val ItalianStrings: AppStrings by lazy {
             reloadStarterBtn = "Ricarica Cultivar Iniziali (60 Giorni)",
             changelogSectionTitle = "Note di Rilascio & Changelog",
             changelogSectionSubtitle = "Novità, evoluzione UI e aggiornamenti motore",
-            changelogPreviewVersion = "v2.0.0 Attuale",
-            changelogPreviewBadge = "Modifica Emergenza & Prestazioni",
+            changelogPreviewVersion = "v2.0.1 Attuale",
+            changelogPreviewBadge = "Adattivo Tablet & Pieghevoli",
             viewFullReleaseNotesBtn = "Vedi Storico Completo Versioni",
             replayTourBtn = "Rivedi Tour delle Funzioni",
             privacySectionTitle = "Privacy & Filosofia",
             privacySectionSubtitle = "Manifesto vibecoded, policy offline & architettura",
-            privacyBadgeActive = "v2.0.0 Attiva",
+            privacyBadgeActive = "v2.0.1 Attiva",
             privacyHighlightBadge = "Garanzia Zero Cloud",
             privacySummary = "Archiviazione SQLite 100% locale. Zero tracciamento o account.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val ItalianStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Privacy & Filosofia",
-            subtitle = "Informativa Solo Vibecoder v2.0.0",
+            subtitle = "Informativa Solo Vibecoder v2.0.1",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -713,7 +713,7 @@ val ItalianStrings: AppStrings by lazy {
         ),
         changelog = ItalianChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Motore Compose Multiplatform & Room KMP • v2.0.0",
+            engineSubtitle = "Motore Compose Multiplatform & Room KMP • v2.0.1",
             tourAndPhilosophyTitle = "Tour & Filosofia",
             focusButton = "Focus",
             featureTourButton = "Tour Funzioni",

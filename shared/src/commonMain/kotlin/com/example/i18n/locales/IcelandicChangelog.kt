@@ -29,8 +29,37 @@ val IcelandicChangelog: ChangelogStrings by lazy {
         statusFoundation = "GRUNNUR",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Sjálfvirkur spjaldtölvu- og samanbrjótanlegur hamur, hjörvarnir rímar og fjöldálka útlit",
+                date = "Desember 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Sjálfvirk skjástærðar- og brotavél án rofa",
+                        description = "Bætt við sameiginlegri AdaptiveWindowSpec-vél ásamt Jetpack WindowManager WindowInfoTracker svo Compact-, Medium- (>= 600dp), Expanded- (>= 840dp), Book- og Tabletop-útlit virkjast sjálfkrafa án handvirkra stillinga."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Plöntufloti og lifandi ljósmælir hlið við hlið",
+                        description = "Paraði plöntuflotann hlið við hlið við lifandi ljósmælinn á Expanded-spjaldtölvum og Book-samanbrjótanlegum tækjum, faldi tvöfalda valhnappa í tvískjáham, bætti við 2-dálka Medium-röðum og skipti mælinum hreint yfir Tabletop-brot."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Fjöldálka myndahvelfing, stillingar og tungumálanetskjár",
+                        description = "Uppfærði myndahvelfinguna í sveigjanlegt 2- og 3-dálka net með hlið-við-hlið Expanded-greiningu, raðaði stillingum í tvo jafna dálka og víkkaði tungumálaveljarann og Lightbox-mörk."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Hjörvarin leiðsögn, RTL-speglun og pilluflæði",
+                        description = "Breikkaði fljótandi botnstikuna með flipaskiptingu yfir lóðrétt brot, sneri raunverulegum Book Upphaf/Endi-svæðum sjálfkrafa við í RTL, bætti við FlowRow-varaleið fyrir þrönga pilluhópa og hélt kynningu og líffræðilegri læsingu frá brotinu."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Aðlögunarlagfæringar og prófunarpakki",
+                        description = "Lagaði eiginleikamisræmi í AdaptiveWindowSpec-stellingu, lambda-afmörkun í stillingum og flipabil við Book-hjör, stutt af nýjum Robolectric- og einingaprófum í AdaptiveLayoutSpecTest."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Hlið-við-hlið Floti + Mælir • Fjöldálka Hvelfing & Stillingar • RTL-hjörspeglun • Útgáfa 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "28 tungumála staðfærsla, raunverulegt RTL, líffræðileg læsing og hreinir hnappar",
                 date = "Desember 2026",
                 highlights = listOf(

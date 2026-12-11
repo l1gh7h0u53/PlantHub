@@ -29,8 +29,37 @@ val CzechChangelog: ChangelogStrings by lazy {
         statusFoundation = "ZÁKLAD",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Automatický režim pro tablety a skládačky, panely mimo pant a vícesloupcové rozložení",
+                date = "Prosinec 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Adaptivní engine rozlišení a polohy bez přepínače",
+                        description = "Přidán sdílený kontejnerový engine AdaptiveWindowSpec s Jetpack WindowManager WindowInfoTracker, takže rozložení Compact, Medium (>= 600dp), Expanded (>= 840dp), Book a Tabletop se aktivují automaticky bez ručního nastavení."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Přehled rostlin a živý měřič světla vedle sebe",
+                        description = "Spárován přehled rostlin vedle živého měřiče světla na tabletech Expanded a skládačkách Book, skryty duplicitní výběrové čipy ve dvousloupcovém režimu, přidány 2sloupcové řádky Medium a čisté rozdělení přes ohyb Tabletop."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Vícesloupcový fototrezor, nastavení a mřížka jazyků",
+                        description = "Fototrezor povýšen na responzivní 2- a 3sloupcové mřížky s vedlejší analytikou Expanded, nastavení uspořádáno do dvou vyvážených sloupců a rozšířena mřížka výběru jazyka i meze Lightboxu."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Navigace bezpečná vůči pantu, RTL zrcadlení a zalamování kapslí",
+                        description = "Rozšířena plovoucí spodní lišta s dělením karet přes svislý ohyb, fyzické panely Book Start/End se automaticky obracejí v RTL, přidán záložní FlowRow pro úzké skupiny kapslí a úvod i biometrický zámek respektují mezeru pantu."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Opravy adaptivity a ověřovací sada testů",
+                        description = "Opraveny nesoulady vlastností polohy AdaptiveWindowSpec, uzavření bloků lambda v nastavení a rozestupy karet u pantu Book, podloženo novými testy Robolectric a jednotkovými testy v AdaptiveLayoutSpecTest."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Přehled + Měřič vedle sebe • Vícesloupcový Trezor & Nastavení • RTL zrcadlení pantu • Verze 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Globální lokalizace do 28 jazyků, pravé RTL, biometrický trezor a čisté kapsle",
                 date = "Prosinec 2026",
                 highlights = listOf(

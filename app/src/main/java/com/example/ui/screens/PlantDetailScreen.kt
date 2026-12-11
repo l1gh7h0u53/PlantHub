@@ -20,9 +20,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -76,6 +78,8 @@ import com.example.i18n.fmt
 import com.example.i18n.formatNativeDateTime
 import com.example.i18n.formatNativeDecimal
 import com.example.i18n.formatNativeInt
+import com.example.ui.adaptive.FoldPosture
+import com.example.ui.adaptive.LocalAdaptiveWindowSpec
 import com.example.ui.components.AddCareLogDialog
 import com.example.ui.components.EmergencyEditWarningDialog
 import com.example.ui.components.EmergencyPlantEditDialog
@@ -89,19 +93,25 @@ import com.example.ui.viewmodel.PlantViewModel
 /**
  * Detailed cultivar control center: live photoperiod gauge, quick-care logging, contribution
  * matrix, emergency override editor, and chronological care timeline.
+ *
+ * Adapts automatically to dual-pane side-by-side mode (hiding redundant cultivar switcher chips)
+ * and horizontal Tabletop posture (pinning the cultivar banner + live countdown gauge above the
+ * fold while keeping care controls and timeline within thumb reach below).
  */
 @Composable
 fun PlantDetailScreen(
     viewModel: PlantViewModel,
     plants: List<Plant>,
     selectedPlant: Plant?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isDualPaneMode: Boolean = false
 ) {
     val plantLogs by viewModel.selectedPlantLogs.collectAsStateWithLifecycle()
     val heatmapData by viewModel.selectedPlantHeatmapData.collectAsStateWithLifecycle()
     val viewMode by viewModel.heatmapViewMode.collectAsStateWithLifecycle()
     val strings = LocalAppStrings.current
     val activeLanguage = LocalAppLanguage.current
+    val adaptiveSpec = LocalAdaptiveWindowSpec.current
 
     var showCustomLogDialog by remember { mutableStateOf(false) }
     var showCareSheet by remember { mutableStateOf(false) }
@@ -156,193 +166,242 @@ fun PlantDetailScreen(
         ((System.currentTimeMillis() - selectedPlant.plantedDate) / (1000 * 60 * 60 * 24)).coerceAtLeast(0) + 1
     }
 
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .testTag("plant_detail_screen"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 100.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // Plant Selector Filter Chips (M3 Expressive)
-        if (plants.size > 1) {
-            item(key = "plant_selector", contentType = "plant_selector") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    plants.forEach { p ->
-                        FilterChip(
-                            selected = p.id == selectedPlant.id,
-                            onClick = { viewModel.selectPlant(p.id) },
-                            shape = RoundedCornerShape(14.dp),
-                            label = { Text(p.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = PlantIconHelper.getPlantIcon(p.iconKey),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(14.dp)
+    val isTabletopSplit = adaptiveSpec.posture == FoldPosture.TABLETOP_HORIZONTAL && !isDualPaneMode
+
+    if (isTabletopSplit) {
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .testTag("plant_detail_screen")
+        ) {
+            // Top half above horizontal hinge: cultivar banner + upright live photoperiod gauge
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(adaptiveSpec.hingeTopPaneDp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                if (plants.size > 1) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        plants.forEach { p ->
+                            FilterChip(
+                                selected = p.id == selectedPlant.id,
+                                onClick = { viewModel.selectPlant(p.id) },
+                                shape = RoundedCornerShape(14.dp),
+                                label = { Text(p.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = PlantIconHelper.getPlantIcon(p.iconKey),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                             )
+                        }
+                    }
+                }
+                PlantDetailHeaderCard(
+                    selectedPlant = selectedPlant,
+                    daysInGrow = daysInGrow,
+                    onEditClick = { showEmergencyWarningDialog = true },
+                    onDeleteClick = { showDeleteConfirm = true }
+                )
+                LivePhotoperiodSection(
+                    viewModel = viewModel,
+                    plantId = selectedPlant.id
+                )
+            }
+
+            Spacer(modifier = Modifier.height(adaptiveSpec.hingeGapDp))
+
+            // Bottom half below horizontal hinge: quick-care logging, heatmap, and care timeline
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                item(key = "quick_care_${selectedPlant.id}", contentType = "quick_care") {
+                    Column {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = strings.tracker.careLogsActionsHeader,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                letterSpacing = if (activeLanguage.isRtl) 0.sp else 1.sp
+                            )
+                            TextButton(onClick = { showCareSheet = true }) {
+                                Text(strings.tracker.allCareOptions, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        QuickCareBar(
+                            onWaterClick = { ml -> viewModel.quickWater(selectedPlant.id, ml) },
+                            onMistClick = { viewModel.quickMist(selectedPlant.id) },
+                            onFertilizeClick = { viewModel.quickFertilize(selectedPlant.id) },
+                            onOpenCustomDialog = { showCustomLogDialog = true }
                         )
                     }
                 }
-            }
-        }
-
-        // Header Card & Controls
-        item(key = "plant_header_${selectedPlant.id}", contentType = "plant_header") {
-            Surface(
-                shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp)
-                ) {
+                item(key = "heatmap_${selectedPlant.id}", contentType = "heatmap") {
+                    GithubHeatmapGrid(
+                        gridData = heatmapData,
+                        currentViewMode = viewMode,
+                        onViewModeChange = { viewModel.setHeatmapViewMode(it) },
+                        title = fmt(strings.tracker.activityMatrixTitleFormat, selectedPlant.name),
+                        isCollapsible = false
+                    )
+                }
+                item(key = "care_timeline_header", contentType = "timeline_header") {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.Top
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier.weight(1f).padding(end = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                modifier = Modifier.size(46.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = PlantIconHelper.getPlantIcon(selectedPlant.iconKey),
-                                        contentDescription = selectedPlant.name,
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
-                            }
-
-                            Column {
+                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                            Text(
+                                text = if (showOnlyToday) {
+                                    fmt(strings.tracker.todaysCareActionsFormat, formatNativeInt(todayLogs.size.toLong(), activeLanguage))
+                                } else {
+                                    fmt(strings.tracker.careTimelineFormat, formatNativeInt(plantLogs.size.toLong(), activeLanguage))
+                                },
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                            Text(
+                                text = if (showOnlyToday) strings.tracker.todaySubtitle else strings.tracker.allHistorySubtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        FilterChip(
+                            selected = showOnlyToday,
+                            onClick = { viewModel.setTimelineShowOnlyToday(!showOnlyToday) },
+                            label = {
                                 Text(
-                                    text = bidiIsolateAuto(selectedPlant.name, activeLanguage),
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.Bold,
+                                    text = if (showOnlyToday) strings.tracker.todayOnlyChip else strings.tracker.allHistoryChip,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            },
+                            shape = CircleShape,
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            ),
+                            modifier = Modifier.testTag("filter_today_care_timeline")
+                        )
+                    }
+                }
+                if (displayedLogs.isEmpty()) {
+                    item(key = "care_timeline_empty", contentType = "empty_state") {
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(20.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = if (showOnlyToday) strings.tracker.noCareToday else strings.tracker.noCareYet,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
-                                Spacer(modifier = Modifier.height(2.dp))
+                                Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "${bidiIsolateAuto(selectedPlant.strain, activeLanguage)} • ${fmt(strings.common.dayTitleFormat, formatNativeInt(daysInGrow, activeLanguage))} • ${strings.stageLabel(selectedPlant.stage)}",
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    text = if (showOnlyToday) strings.tracker.noCareTodayHint else strings.tracker.noCareYetHint,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
-
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(2.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            // Emergency Plant Edit Button (opens two-step confirmation conversation menu)
-                            IconButton(
-                                onClick = { showEmergencyWarningDialog = true },
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .testTag("btn_edit_plant")
-                            ) {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    modifier = Modifier.size(38.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Edit,
-                                            contentDescription = strings.tracker.editPlantDesc,
-                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                }
-                            }
-
-                            // Delete Plant
-                            IconButton(
-                                onClick = { showDeleteConfirm = true },
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .testTag("btn_delete_plant")
-                            ) {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
-                                    modifier = Modifier.size(38.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Delete,
-                                            contentDescription = strings.tracker.deletePlantDesc,
-                                            tint = MaterialTheme.colorScheme.error,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
                     }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // Specs line using FlowRow with M3 Expressive pill shapes
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        SpecPill(
-                            label = strings.tracker.mediumLabel,
-                            value = bidiIsolateAuto(selectedPlant.medium, activeLanguage)
-                        )
-                        SpecPill(
-                            label = strings.tracker.potSizeLabel,
-                            value = bidiIsolateLtr(
-                                "${formatNativeDecimal(selectedPlant.potSizeLiters, 1, activeLanguage)} ${strings.common.litersUnit}",
-                                activeLanguage
-                            )
-                        )
-                        SpecPill(
-                            label = strings.tracker.photoperiodLabel,
-                            value = bidiIsolateLtr(
-                                fmt(
-                                    strings.home.hoursOnOffFormat,
-                                    formatNativeInt(selectedPlant.lightOnHours.toLong(), activeLanguage),
-                                    formatNativeInt(selectedPlant.lightOffHours.toLong(), activeLanguage)
-                                ),
-                                activeLanguage
-                            )
-                        )
-                    }
-
-                    if (selectedPlant.notes.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Text(
-                            text = fmt(strings.tracker.notesPrefix, selectedPlant.notes),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                } else {
+                    items(
+                        items = displayedLogs,
+                        key = { it.id },
+                        contentType = { "care_log_item" }
+                    ) { log ->
+                        ExpressiveCareTimelineItem(log = log)
                     }
                 }
             }
         }
+    } else {
+        Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            LazyColumn(
+                modifier = Modifier
+                    .then(if (!isDualPaneMode && adaptiveSpec.isWideScreen) Modifier.widthIn(max = 820.dp) else Modifier)
+                    .fillMaxSize()
+                    .testTag("plant_detail_screen"),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 100.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // Plant Selector Filter Chips (hidden in dual-pane mode because Fleet sits beside us)
+                if (!isDualPaneMode && plants.size > 1) {
+                    item(key = "plant_selector", contentType = "plant_selector") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            plants.forEach { p ->
+                                FilterChip(
+                                    selected = p.id == selectedPlant.id,
+                                    onClick = { viewModel.selectPlant(p.id) },
+                                    shape = RoundedCornerShape(14.dp),
+                                    label = { Text(p.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = PlantIconHelper.getPlantIcon(p.iconKey),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
 
+                // Header Card & Controls
+                item(key = "plant_header_${selectedPlant.id}", contentType = "plant_header") {
+                    PlantDetailHeaderCard(
+                        selectedPlant = selectedPlant,
+                        daysInGrow = daysInGrow,
+                        onEditClick = { showEmergencyWarningDialog = true },
+                        onDeleteClick = { showDeleteConfirm = true }
+                    )
+                }
         // Real-Time System Clock Photoperiod HUD (isolated into its own scope so 1s ticks never recompose the rest of PlantDetailScreen)
         item(key = "light_gauge_${selectedPlant.id}", contentType = "light_gauge") {
             LivePhotoperiodSection(
@@ -466,12 +525,14 @@ fun PlantDetailScreen(
                 }
             }
         } else {
-            items(
-                items = displayedLogs,
-                key = { it.id },
-                contentType = { "care_log_item" }
-            ) { log ->
-                ExpressiveCareTimelineItem(log = log)
+                    items(
+                        items = displayedLogs,
+                        key = { it.id },
+                        contentType = { "care_log_item" }
+                    ) { log ->
+                        ExpressiveCareTimelineItem(log = log)
+                    }
+                }
             }
         }
     }
@@ -557,6 +618,160 @@ fun PlantDetailScreen(
                 showEmergencyEditDialog = false
             }
         )
+    }
+}
+
+/**
+ * Reusable header card summarizing the active cultivar, grow day, edit/delete actions, and specs
+ * so both standard scrolling mode and Tabletop split mode render the exact same badge hierarchy.
+ */
+@Composable
+private fun PlantDetailHeaderCard(
+    selectedPlant: Plant,
+    daysInGrow: Long,
+    onEditClick: () -> Unit,
+    onDeleteClick: () -> Unit
+) {
+    val strings = LocalAppStrings.current
+    val activeLanguage = LocalAppLanguage.current
+    Surface(
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(20.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.size(46.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = PlantIconHelper.getPlantIcon(selectedPlant.iconKey),
+                                contentDescription = selectedPlant.name,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                    }
+
+                    Column {
+                        Text(
+                            text = bidiIsolateAuto(selectedPlant.name, activeLanguage),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "${bidiIsolateAuto(selectedPlant.strain, activeLanguage)} • ${fmt(strings.common.dayTitleFormat, formatNativeInt(daysInGrow, activeLanguage))} • ${strings.stageLabel(selectedPlant.stage)}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = onEditClick,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .testTag("btn_edit_plant")
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier.size(38.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Filled.Edit,
+                                    contentDescription = strings.tracker.editPlantDesc,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    IconButton(
+                        onClick = onDeleteClick,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .testTag("btn_delete_plant")
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
+                            modifier = Modifier.size(38.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Filled.Delete,
+                                    contentDescription = strings.tracker.deletePlantDesc,
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                SpecPill(
+                    label = strings.tracker.mediumLabel,
+                    value = bidiIsolateAuto(selectedPlant.medium, activeLanguage)
+                )
+                SpecPill(
+                    label = strings.tracker.potSizeLabel,
+                    value = bidiIsolateLtr(
+                        "${formatNativeDecimal(selectedPlant.potSizeLiters, 1, activeLanguage)} ${strings.common.litersUnit}",
+                        activeLanguage
+                    )
+                )
+                SpecPill(
+                    label = strings.tracker.photoperiodLabel,
+                    value = bidiIsolateLtr(
+                        fmt(
+                            strings.home.hoursOnOffFormat,
+                            formatNativeInt(selectedPlant.lightOnHours.toLong(), activeLanguage),
+                            formatNativeInt(selectedPlant.lightOffHours.toLong(), activeLanguage)
+                        ),
+                        activeLanguage
+                    )
+                )
+            }
+
+            if (selectedPlant.notes.isNotBlank()) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = fmt(strings.tracker.notesPrefix, selectedPlant.notes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }
 

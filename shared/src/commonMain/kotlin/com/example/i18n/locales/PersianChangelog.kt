@@ -29,8 +29,37 @@ val PersianChangelog: ChangelogStrings by lazy {
         statusFoundation = "پایه",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "حالت تطبیقی خودکار تبلت و تاشو، پنل‌های ایمن در برابر لولا و چیدمان چندستونی",
+                date = "دسامبر ۲۰۲۶",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "موتور تطبیقی ابعاد و وضعیت تاشو بدون نیاز به کلید",
+                        description = "افزودن موتور مشترک AdaptiveWindowSpec آگاه از کانتینر همراه با Jetpack WindowManager WindowInfoTracker تا چیدمان‌های Compact، Medium (>= 600dp)، Expanded (>= 840dp)، Book و Tabletop بدون تنظیم دستی به طور خودکار فعال شوند."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "ناوگان گیاهان و ردیاب زنده نور در کنار هم",
+                        description = "جفت‌سازی ناوگان گیاهان در کنار ردیاب زنده نور در تبلت‌های Expanded و گوشی‌های تاشوی Book، مخفی‌سازی تراشه‌های تکراری در نمای دوپنلی، افزودن ردیف‌های دوستونی Medium و تقسیم تمیز ردیاب در حالت Tabletop."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "خزانه تصاویر، تنظیمات و جدول زبان‌های چندستونی",
+                        description = "ارتقای خزانه تصاویر به شبکه‌های واکنش‌گرای ۲ و ۳ ستونی همراه با تحلیل جانبی Expanded، چیدمان تنظیمات در دو ستون متوازن و گسترش شبکه انتخاب زبان و مرزهای Lightbox."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "ناوبری ایمن لولا، وارونه‌سازی RTL و جریان کپسول‌ها",
+                        description = "گسترش نوار شناور پایین با تقسیم زبانه‌ها در دو سوی لولای عمودی، جابه‌جایی خودکار پنل‌های فیزیکی Book در حالت RTL، افزودن FlowRow برای گروه‌های کپسولی باریک و دوری راهنما و قفل بیومتریک از خط تا."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "رفع اشکال‌های تطبیقی و مجموعه آزمون‌ها",
+                        description = "رفع ناسازگاری ویژگی وضعیت AdaptiveWindowSpec، محدوده بلوک‌های لامبدا در تنظیمات و فاصله زبانه‌ها در لولای Book با پشتیبانی آزمون‌های جدید Robolectric و واحد در AdaptiveLayoutSpecTest."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book و Tabletop • ناوگان + ردیاب کنار هم • خزانه و تنظیمات چندستونی • وارونه‌سازی لولای RTL • نسخه 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "بومی‌سازی ۲۸ زبانه، پشتیبانی واقعی RTL، قفل بیومتریک و طراحی تمیزتر دکمه‌های کپسولی",
                 date = "دسامبر ۲۰۲۶",
                 highlights = listOf(

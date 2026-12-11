@@ -462,13 +462,13 @@ val JapaneseStrings: AppStrings by lazy {
             reloadStarterBtn = "サンプル品種と60日分のケア履歴を再読み込み",
             changelogSectionTitle = "リリースノート＆変更履歴",
             changelogSectionSubtitle = "バージョン更新情報、UI進化、エンジン改善",
-            changelogPreviewVersion = "v2.0.0 最新版",
-            changelogPreviewBadge = "緊急編集＆高速化",
+            changelogPreviewVersion = "v2.0.1 最新版",
+            changelogPreviewBadge = "タブレット＆折りたたみ適応",
             viewFullReleaseNotesBtn = "全リリースノートと設計履歴を見る",
             replayTourBtn = "機能＆使い方ツアーをもう一度見る",
             privacySectionTitle = "プライバシー＆設計思想",
             privacySectionSubtitle = "個人開発者の声明、完全ローカル方針、アーキテクチャ",
-            privacyBadgeActive = "v2.0.0 有効",
+            privacyBadgeActive = "v2.0.1 有効",
             privacyHighlightBadge = "ゼロクラウド保証",
             privacySummary = "100% 端末内 SQLite 保存。追跡やアカウント不要。",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val JapaneseStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "プライバシーと設計思想",
-            subtitle = "v2.0.0 個人開発者開示および利用方針",
+            subtitle = "v2.0.1 個人開発者開示および利用方針",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "個人開発",
@@ -713,7 +713,7 @@ val JapaneseStrings: AppStrings by lazy {
         ),
         changelog = JapaneseChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP エンジン • v2.0.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP エンジン • v2.0.1",
             tourAndPhilosophyTitle = "ツアー＆設計思想",
             focusButton = "選択",
             featureTourButton = "機能ツアー",

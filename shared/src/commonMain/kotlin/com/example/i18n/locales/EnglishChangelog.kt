@@ -29,8 +29,37 @@ val EnglishChangelog: ChangelogStrings by lazy {
         statusFoundation = "FOUNDATION",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Automatic Tablet & Foldable Adaptive Mode, Hinge-Safe Panes & Multi-Column Polish",
+                date = "December 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Zero-Toggle Adaptive Breakpoint & Posture Engine",
+                        description = "Added a shared container-aware AdaptiveWindowSpec engine paired with Jetpack WindowManager WindowInfoTracker so Compact, Medium (>= 600dp), Expanded (>= 840dp), Book, and Tabletop layouts activate automatically without manual toggles."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Side-by-Side Plants Fleet & Live Light Tracker",
+                        description = "Paired Plants Fleet alongside the live Light Tracker on Expanded tablets and Book-posture foldables, hid redundant selector chips in dual-pane mode, added 2-column Medium fleet rows, and split Tracker cleanly across Tabletop folds."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Multi-Column Photo Vault, Settings & Language Grid",
+                        description = "Upgraded Photo Vault into responsive 2- and 3-column grids with side-by-side Expanded analytics, arranged Settings into two balanced columns, and widened the Language Selector grid and Lightbox bounds."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Hinge-Safe Navigation, RTL Flip & Pill Reflow",
+                        description = "Widened the Floating Bottom Bar with tab splitting across vertical folds, flipped physical Book Start/End panes automatically in RTL, added FlowRow fallback for narrow pill groups, and kept Onboarding and Biometric Lock clear of creases."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Adaptive Bug Fixes & Verification Suite",
+                        description = "Fixed AdaptiveWindowSpec posture property mismatches, Settings block lambda scoping, and Book hinge tab spacing, backed by new Robolectric and unit tests in AdaptiveLayoutSpecTest."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Side-by-Side Fleet + Tracker • Multi-Column Vault & Settings • RTL Hinge Flip • App Version 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Global 28-Language i18n, True RTL, Biometric Vault Lock & Expressive Pill Polish",
                 date = "December 2026",
                 highlights = listOf(

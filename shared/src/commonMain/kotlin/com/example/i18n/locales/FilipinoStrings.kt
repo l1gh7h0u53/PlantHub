@@ -462,13 +462,13 @@ val FilipinoStrings: AppStrings by lazy {
             reloadStarterBtn = "I-reload ang Starter na Barayti at 60-Araw na Talaan",
             changelogSectionTitle = "Mga Tala ng Paglabas at Changelog",
             changelogSectionSubtitle = "Mga tala ng bersyon, pagbabago sa UI at pag-upgrade ng engine",
-            changelogPreviewVersion = "v2.0.0 Kasalukuyan",
-            changelogPreviewBadge = "Pang-emerhensiyang Edit at Bilis",
+            changelogPreviewVersion = "v2.0.1 Kasalukuyan",
+            changelogPreviewBadge = "Tablet at Foldable Adaptive",
             viewFullReleaseNotesBtn = "Tingnan ang Buong Tala ng Paglabas at Kasaysayan",
             replayTourBtn = "Ulitin ang Gabay sa mga Tampok at Gamit",
             privacySectionTitle = "Privacy at Pilosopiya",
             privacySectionSubtitle = "Vibecoded manifesto, patakaran sa device at arkitektura",
-            privacyBadgeActive = "v2.0.0 Aktibo",
+            privacyBadgeActive = "v2.0.1 Aktibo",
             privacyHighlightBadge = "Garantiyang Zero-Cloud",
             privacySummary = "100% SQLite sa device. Walang pagsubaybay o mga account.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val FilipinoStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Privacy at Pilosopiya",
-            subtitle = "v2.0.0 Pahayag at Mga Tuntunin ng Solo Vibecoder",
+            subtitle = "v2.0.1 Pahayag at Mga Tuntunin ng Solo Vibecoder",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -713,7 +713,7 @@ val FilipinoStrings: AppStrings by lazy {
         ),
         changelog = FilipinoChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.1",
             tourAndPhilosophyTitle = "Gabay at Pilosopiya",
             focusButton = "Pokus",
             featureTourButton = "Gabay sa Tampok",

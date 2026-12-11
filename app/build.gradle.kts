@@ -15,8 +15,8 @@ android {
     applicationId = "com.fohstudios.planthub"
     minSdk = 24
     targetSdk = 36
-    versionCode = 10
-    versionName = "2.0.0"
+    versionCode = 11
+    versionName = "2.0.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -97,6 +97,7 @@ dependencies {
   implementation(libs.androidx.room.ktx)
   implementation(libs.androidx.room.runtime)
   implementation(libs.androidx.biometric)
+  implementation(libs.androidx.window)
   implementation(libs.coil.compose)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)

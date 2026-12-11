@@ -29,8 +29,37 @@ val DanishChangelog: ChangelogStrings by lazy {
         statusFoundation = "GRUNDLAG",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Automatisk tablet- og foldbar adaptiv tilstand, hængselsikre paneler og flerkolonne-layout",
+                date = "December 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Nul-skift adaptiv skærm- og foldemotor",
+                        description = "Tilføjet en delt containerbevidst AdaptiveWindowSpec-motor kombineret med Jetpack WindowManager WindowInfoTracker, så Compact-, Medium- (>= 600dp), Expanded- (>= 840dp), Book- og Tabletop-layouts aktiveres automatisk uden manuelle indstillinger."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Side-om-side planteflåde og live lysmåler",
+                        description = "Placeret planteflåden ved siden af live lysmåleren på Expanded-tablets og Book-foldables, skjult dobbelte vælgerchips i topanelvisning, tilføjet 2-kolonne Medium-rækker og delt måleren rent hen over Tabletop-fold."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Flerkolonne fotoboks, indstillinger og sproggitter",
+                        description = "Opgraderet fotoboksen til responsive 2- og 3-kolonne gitter med side-om-side Expanded-analyse, arrangeret indstillinger i to balancerede kolonner og udvidet sprogvælgerens gitter samt Lightbox-grænser."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Hængselsikker navigation, RTL-spejling og pilleombrydning",
+                        description = "Udvidet den svævende bundbjælke med fanedeling over lodrette folder, spejlet fysiske Book Start/Slut-paneler automatisk i RTL, tilføjet FlowRow-fallback for smalle pillegrupper og holdt intro og biometrisk lås fri af folden."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Adaptive fejlrettelser og testpakke",
+                        description = "Rettet egenskabsfejl for AdaptiveWindowSpec-posture, lambda-afgrænsning i indstillinger og fanemellemrum ved Book-hængslet, understøttet af nye Robolectric- og enhedstests i AdaptiveLayoutSpecTest."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Side-om-side Flåde + Måler • Flerkolonne Boks & Indstillinger • RTL-hængselspejling • Appversion 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "28-sprogs lokalisering, ægte RTL, biometrisk boks-lås og rene pilleknapper",
                 date = "December 2026",
                 highlights = listOf(

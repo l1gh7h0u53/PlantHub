@@ -462,13 +462,13 @@ val UkrainianStrings: AppStrings by lazy {
             reloadStarterBtn = "Перезавантажити стартові сорти та 60-денний журнал",
             changelogSectionTitle = "Примітки до випуску та журнал змін",
             changelogSectionSubtitle = "Описи версій, еволюція інтерфейсу та оновлення рушія",
-            changelogPreviewVersion = "v2.0.0 Поточна",
-            changelogPreviewBadge = "Екстрена правка та швидкість",
+            changelogPreviewVersion = "v2.0.1 Поточна",
+            changelogPreviewBadge = "Планшети та складані екрани",
             viewFullReleaseNotesBtn = "Переглянути повну історію версій та архітектури",
             replayTourBtn = "Повторити огляд функцій і можливостей",
             privacySectionTitle = "Приватність і філософія",
             privacySectionSubtitle = "Маніфест соло-розробника, локальна політика та архітектура",
-            privacyBadgeActive = "v2.0.0 Активна",
+            privacyBadgeActive = "v2.0.1 Активна",
             privacyHighlightBadge = "Гарантія без хмари",
             privacySummary = "100% локальне сховище SQLite. Без стеження та акаунтів.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val UkrainianStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Приватність і філософія",
-            subtitle = "Умови та розкриття соло-розробника v2.0.0",
+            subtitle = "Умови та розкриття соло-розробника v2.0.1",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "СОЛО-РОЗРОБНИК",
@@ -713,7 +713,7 @@ val UkrainianStrings: AppStrings by lazy {
         ),
         changelog = UkrainianChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Рушій Compose Multiplatform і Room KMP • v2.0.0",
+            engineSubtitle = "Рушій Compose Multiplatform і Room KMP • v2.0.1",
             tourAndPhilosophyTitle = "Огляд і філософія",
             focusButton = "Фокус",
             featureTourButton = "Огляд функцій",

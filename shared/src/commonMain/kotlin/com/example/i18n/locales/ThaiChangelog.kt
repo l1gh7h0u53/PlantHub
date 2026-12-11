@@ -29,8 +29,37 @@ val ThaiChangelog: ChangelogStrings by lazy {
         statusFoundation = "รากฐาน",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "โหมดปรับอัตโนมัติสำหรับแท็บเล็ตและจอพับ พาเนลปลอดภัยจากบานพับ และจัดวางหลายคอลัมน์",
+                date = "ธันวาคม 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "เอนจินปรับขนาดและท่าพับอัตโนมัติแบบไม่ต้องสลับปุ่ม",
+                        description = "เพิ่มเอนจิน AdaptiveWindowSpec แบบใช้ร่วมกันที่รู้ขอบเขตคอนเทนเนอร์คู่กับ Jetpack WindowManager WindowInfoTracker เพื่อให้เลย์เอาต์ Compact, Medium (>= 600dp), Expanded (>= 840dp), Book และ Tabletop ทำงานอัตโนมัติโดยไม่ต้องตั้งค่าเอง"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "รายการต้นไม้และตัวติดตามแสงสดเคียงข้างกัน",
+                        description = "จับคู่รายการต้นไม้เคียงข้างตัวติดตามแสงสดบนแท็บเล็ต Expanded และจอพับแบบ Book ซ่อนชิปเลือกที่ซ้ำกันในโหมดสองพาเนล เพิ่มแถว Medium แบบ 2 คอลัมน์ และแบ่งตัวติดตามข้ามรอยพับ Tabletop อย่างสะอาด"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "คลังภาพ การตั้งค่า และตารางภาษาหลายคอลัมน์",
+                        description = "อัปเกรดคลังภาพเป็นกริดแบบตอบสนอง 2 และ 3 คอลัมน์พร้อมการวิเคราะห์ด้านข้างใน Expanded จัดวางการตั้งค่าเป็นสองคอลัมน์สมดุล และขยายกริดตัวเลือกภาษารวมถึงขอบเขต Lightbox"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "แถบนำทางหลบบานพับ การสลับ RTL และการจัดแถวแคปซูล",
+                        description = "ขยายแถบด้านล่างแบบลอยพร้อมแยกแท็บข้ามรอยพับแนวตั้ง สลับพาเนล Book Start/End จริงอัตโนมัติในโหมด RTL เพิ่ม FlowRow สำรองสำหรับกลุ่มแคปซูลแคบ และเว้นระยะหน้าจอแนะนำกับล็อกชีวมิติให้พ้นรอยพับ"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "การแก้บั๊กโหมดปรับขนาดและชุดทดสอบยืนยัน",
+                        description = "แก้ปัญหาคุณสมบัติท่าทางของ AdaptiveWindowSpec ขอบเขตบล็อกแลมบ์ดาในการตั้งค่า และระยะห่างแท็บบริเวณบานพับ Book พร้อมยืนยันด้วยชุดทดสอบ Robolectric และยูนิตเทสต์ใหม่ใน AdaptiveLayoutSpecTest"
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • รายการ + ตัวติดตามเคียงข้าง • คลังภาพและตั้งค่าหลายคอลัมน์ • สลับบานพับ RTL • เวอร์ชัน 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "รองรับ 28 ภาษาเต็มรูปแบบ, RTL แท้, ล็อกชีวมิติ และปุ่มแคปซูลไร้ขอบนอก",
                 date = "ธันวาคม 2026",
                 highlights = listOf(

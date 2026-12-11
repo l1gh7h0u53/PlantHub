@@ -29,8 +29,37 @@ val BengaliChangelog: ChangelogStrings by lazy {
         statusFoundation = "ভিত্তি",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "স্বয়ংক্রিয় ট্যাবলেট ও ফোল্ডেবল অ্যাডাপ্টিভ মোড, হিঞ্জ-নিরাপদ প্যান ও মাল্টি-কলাম পলিশ",
+                date = "ডিসেম্বর ২০২৬",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "টগল-মুক্ত অ্যাডাপ্টিভ ব্রেকপয়েন্ট ও পশ্চার ইঞ্জিন",
+                        description = "যৌথ কন্টেইনার-সচেতন AdaptiveWindowSpec ইঞ্জিন এবং Jetpack WindowManager WindowInfoTracker যুক্ত করা হয়েছে যাতে Compact, Medium (>= 600dp), Expanded (>= 840dp), Book ও Tabletop লেআউট কোনো ম্যানুয়াল সেটিং ছাড়াই স্বয়ংক্রিয়ভাবে সক্রিয় হয়।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "পাশাপাশি প্ল্যান্টস ফ্লিট ও লাইভ লাইট ট্র্যাকার",
+                        description = "Expanded ট্যাবলেট এবং Book ফোল্ডেবল ডিভাইসে প্ল্যান্টস ফ্লিটকে লাইভ লাইট ট্র্যাকারের পাশে যুক্ত করা হয়েছে, ডুয়াল-প্যান মোডে ডুপ্লিকেট চিপ লুকানো হয়েছে, ২-কলাম Medium সারি যোগ হয়েছে এবং Tabletop ভাঁজে ট্র্যাকার পরিচ্ছন্নভাবে ভাগ করা হয়েছে।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "মাল্টি-কলাম ফটো ভল্ট, সেটিংস ও ভাষা গ্রিড",
+                        description = "পাশাপাশি Expanded অ্যানালিটিক্সসহ ফটো ভল্টকে ২ ও ৩-কলাম রেসপনসিভ গ্রিডে উন্নীত করা হয়েছে, সেটিংসকে দুটি ভারসাম্যপূর্ণ কলামে সাজানো হয়েছে এবং ভাষা নির্বাচক গ্রিড ও Lightbox সীমা বাড়ানো হয়েছে।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "হিঞ্জ-নিরাপদ নেভিগেশন, RTL ফ্লিপ ও পিল রিফ্লো",
+                        description = "উল্লম্ব ভাঁজ জুড়ে ট্যাব বিভাজনসহ ফ্লোটিং বটম বার প্রশস্ত করা হয়েছে, RTL-এ ফিজিক্যাল Book Start/End প্যান স্বয়ংক্রিয়ভাবে উল্টে দেওয়া হয়েছে, সরু পিল গ্রুপের জন্য FlowRow ফলব্যাক যোগ হয়েছে এবং অনবোর্ডিং ও বায়োমেট্রিক লক ভাঁজ থেকে দূরে রাখা হয়েছে।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "অ্যাডাপ্টিভ বাগ ফিক্স ও যাচাইকরণ স্যুইট",
+                        description = "AdaptiveWindowSpec পশ্চার প্রপার্টি অমিল, সেটিংস ব্লক ল্যাম্বডা স্কোপিং ও Book হিঞ্জ ট্যাব স্পেসিং ঠিক করা হয়েছে, যা AdaptiveLayoutSpecTest-এর নতুন Robolectric ও ইউনিট টেস্ট দ্বারা নিশ্চিত।"
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book ও Tabletop • পাশাপাশি ফ্লিট + ট্র্যাকার • মাল্টি-কলাম ভল্ট ও সেটিংস • RTL হিঞ্জ ফ্লিপ • সংস্করণ ২.০.১"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "২৮-ভাষা লোকালাইজেশন, সম্পূর্ণ RTL, বায়োমেট্রিক ভল্ট লক ও পিল UI পলিশ",
                 date = "ডিসেম্বর ২০২৬",
                 highlights = listOf(

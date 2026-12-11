@@ -29,8 +29,37 @@ val GermanChangelog: ChangelogStrings by lazy {
         statusFoundation = "BASIS",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Automatischer Tablet- & Foldable-Modus, Scharnierschutz & Mehrspalten-Layout",
+                date = "Dezember 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Automatische Adaptiv-Engine ohne Schalter",
+                        description = "Gemeinsame AdaptiveWindowSpec-Engine mit Jetpack WindowManager WindowInfoTracker integriert, damit Compact-, Medium- (>= 600dp), Expanded- (>= 840dp), Book- und Tabletop-Layouts ganz ohne manuelle Einstellung umschalten."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Pflanzenflotte & Licht-Tracker nebeneinander",
+                        description = "Pflanzenliste und Live-Licht-Tracker laufen auf großen Tablets und im Book-Modus parallel, doppelte Auswahlchips entfallen, mittlere Bildschirme zeigen 2 Spalten und der Tabletop-Modus teilt Tracker-Steuerung sauber über das Scharnier."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Mehrspaltiger Fototresor, Einstellungen & Sprachraster",
+                        description = "Fototresor auf 2- und 3-Spalten-Raster inklusive paralleler Analyse erweitert, Einstellungen zweispaltig ausbalanciert sowie Sprachauswahl und Lightbox für breite Displays optimiert."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Scharniersichere Leiste, RTL-Spiegelung & Pillen-Umbruch",
+                        description = "Schwebende Navigationsleiste verbreitert und um vertikale Faltachsen geteilt, Book-Bereiche für RTL mathematisch gespiegelt, FlowRow-Umbruch für Pillen in schmalen Spalten ergänzt und Onboarding sowie Biometrie vom Knick ferngehalten."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Fehlerbehebungen & Adaptive Test-Suite",
+                        description = "Posture-Eigenschaftsfehler, verschachtelte Einstellungsblöcke und Book-Tab-Abstände behoben sowie durch Robolectric- und Unit-Tests in AdaptiveLayoutSpecTest abgesichert."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Parallele Flotte + Tracker • Mehrspaltiger Tresor & Settings • RTL-Scharnier • App-Version 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "28-Sprachen-Lokalisierung, echtes RTL, Biometrie-Tresor & rahmenlose Pillen-UI",
                 date = "Dezember 2026",
                 highlights = listOf(

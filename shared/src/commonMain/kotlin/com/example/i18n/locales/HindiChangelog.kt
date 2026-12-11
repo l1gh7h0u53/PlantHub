@@ -29,8 +29,37 @@ val HindiChangelog: ChangelogStrings by lazy {
         statusFoundation = "आधारशिला",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "स्वचालित टैबलेट और फोल्डेबल एडैप्टिव मोड, हिंज-सुरक्षित पैन और मल्टी-कॉलम पॉलिश",
+                date = "दिसंबर 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "बिना टॉगल वाला एडैप्टिव ब्रेकपॉइंट और पोस्चर इंजन",
+                        description = "साझा कंटेनर-सचेत AdaptiveWindowSpec इंजन को Jetpack WindowManager WindowInfoTracker के साथ जोड़ा गया है ताकि Compact, Medium (>= 600dp), Expanded (>= 840dp), Book और Tabletop लेआउट बिना किसी मैनुअल सेटिंग के स्वतः सक्रिय हों।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "साथ-साथ पौधों का बेड़ा और लाइव लाइट ट्रैकर",
+                        description = "Expanded टैबलेट और Book फोल्डेबल पर पौधों के बेड़े को लाइव लाइट ट्रैकर के साथ जोड़ा गया, डुअल-पैन मोड में दोहराए गए चयन चिप्स छिपाए गए, 2-कॉलम Medium पंक्तियां जोड़ी गईं और Tabletop मोड़ पर ट्रैकर को साफ विभाजित किया गया।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "मल्टी-कॉलम फोटो वॉल्ट, सेटिंग्स और भाषा ग्रिड",
+                        description = "फोटो वॉल्ट को साथ-साथ Expanded विश्लेषण वाले उत्तरदायी 2- और 3-कॉलम ग्रिड में अपग्रेड किया गया, सेटिंग्स को दो संतुलित कॉलम में व्यवस्थित किया गया और भाषा चयनकर्ता ग्रिड व Lightbox सीमाएं बढ़ाई गईं।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "हिंज-सुरक्षित नेविगेशन, RTL फ़्लिप और पिल रीफ़्लो",
+                        description = "ऊर्ध्वाधर मोड़ों पर टैब विभाजन के साथ फ़्लोटिंग बॉटम बार को चौड़ा किया गया, RTL में भौतिक Book Start/End पैन स्वतः पलटे गए, संकीर्ण पिल समूहों के लिए FlowRow फ़ॉलबैक जोड़ा गया और ऑनबोर्डिंग व बायोमेट्रिक लॉक को क्रीज़ से दूर रखा गया।"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "एडैप्टिव बग फ़िक्स और सत्यापन सूट",
+                        description = "AdaptiveWindowSpec पोस्चर गुण असंगति, सेटिंग्स ब्लॉक लैम्ब्डा स्कोपिंग और Book हिंज टैब रिक्ति को ठीक किया गया, जो AdaptiveLayoutSpecTest में नए Robolectric और यूनिट परीक्षणों द्वारा सत्यापित है।"
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book व Tabletop • साथ-साथ बेड़ा + ट्रैकर • मल्टी-कॉलम वॉल्ट व सेटिंग्स • RTL हिंज फ़्लिप • संस्करण 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "28-भाषा स्थानीयकरण, पूर्ण RTL, बायोमेट्रिक वॉल्ट लॉक और स्वच्छ पिल UI",
                 date = "दिसंबर 2026",
                 highlights = listOf(

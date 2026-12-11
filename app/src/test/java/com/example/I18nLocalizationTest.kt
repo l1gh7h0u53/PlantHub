@@ -124,7 +124,7 @@ class I18nLocalizationTest {
         assertEquals(28, allPacks.size)
 
         val expectedVersions = listOf(
-            "v2.0.0", "v1.9.0", "v1.8.0", "v1.7", "v1.6.1", "v1.6", "v1.5",
+            "v2.0.1", "v2.0.0", "v1.9.0", "v1.8.0", "v1.7", "v1.6.1", "v1.6", "v1.5",
             "v1.4", "v1.3", "v1.2", "v1.0", "v0.9", "v0.8"
         )
 
@@ -141,7 +141,7 @@ class I18nLocalizationTest {
             assertEquals("$langTag tour steps count", 4, pack.tour.steps.size)
             assertEquals("$langTag privacy cards count", 5, pack.privacy.cards.size)
             assertEquals("$langTag substrates count", 7, pack.domain.substrates.size)
-            assertEquals("$langTag release count", 13, pack.changelog.releases.size)
+            assertEquals("$langTag release count", 14, pack.changelog.releases.size)
             assertEquals(
                 "$langTag release versions mismatch",
                 expectedVersions,

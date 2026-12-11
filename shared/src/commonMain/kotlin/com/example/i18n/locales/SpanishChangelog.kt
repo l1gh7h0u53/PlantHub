@@ -29,8 +29,37 @@ val SpanishChangelog: ChangelogStrings by lazy {
         statusFoundation = "BASE",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Modo Adaptativo Automático para Tableta y Plegable, Bisagra Segura y Multicolumna",
+                date = "Diciembre de 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Motor Adaptativo Automático sin Interruptores",
+                        description = "Se añadió AdaptiveWindowSpec junto con Jetpack WindowManager WindowInfoTracker para activar automáticamente diseños Compact, Medium (>= 600dp), Expanded (>= 840dp), Book y Tabletop sin ajustes manuales."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Flota de Plantas y Rastreador de Luz en Paralelo",
+                        description = "Muestra la lista de plantas junto al rastreador en tabletas y plegables Book, oculta selectores duplicados, activa 2 columnas en Medium y divide controles limpios sobre la bisagra Tabletop."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Bóveda Fotográfica, Ajustes e Idiomas Multicolumna",
+                        description = "Cuadrículas responsivas de 2 y 3 columnas en la Bóveda con analítica paralela, Ajustes en dos columnas equilibradas y selector de idiomas ampliado para pantallas grandes."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Barra Flotante, Giro RTL y Reflujo de Píldoras",
+                        description = "Amplía y separa la barra inferior flotante alrededor de bisagras verticales, invierte paneles Book en RTL, añade FlowRow en píldoras estrechas y protege el tour y bloqueo biométrico del pliegue."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Correcciones de Diseño y Pruebas Robolectric",
+                        description = "Corregida la referencia de postura en Ajustes, cierres de bloques y márgenes de pestañas Book, verificados mediante la nueva suite AdaptiveLayoutSpecTest."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Flota + Rastreador Paralelos • Bóveda y Ajustes Multicolumna • RTL Plegable • Versión 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Localización en 28 idiomas, RTL real, bloqueo biométrico y píldoras sin borde externo",
                 date = "Diciembre de 2026",
                 highlights = listOf(

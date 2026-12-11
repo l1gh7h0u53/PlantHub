@@ -462,13 +462,13 @@ val FrenchStrings: AppStrings by lazy {
             reloadStarterBtn = "Recharger les Cultivars Exemples (60 Jours)",
             changelogSectionTitle = "Notes de Version & Journal",
             changelogSectionSubtitle = "Nouveautés, évolutions UI & mises à jour moteur",
-            changelogPreviewVersion = "v2.0.0 Actuelle",
-            changelogPreviewBadge = "Édition d'Urgence & Performance",
+            changelogPreviewVersion = "v2.0.1 Actuelle",
+            changelogPreviewBadge = "Mode Adaptatif Tablette & Pliable",
             viewFullReleaseNotesBtn = "Voir Tout l'Historique des Versions",
             replayTourBtn = "Rejouer la Visite Guidée",
             privacySectionTitle = "Confidentialité & Philosophie",
             privacySectionSubtitle = "Manifeste vibecodé, politique locale & architecture",
-            privacyBadgeActive = "v2.0.0 Active",
+            privacyBadgeActive = "v2.0.1 Active",
             privacyHighlightBadge = "Garantie Zéro Cloud",
             privacySummary = "Stockage SQLite 100% local. Aucun suivi ni compte.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val FrenchStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Confidentialité & Philosophie",
-            subtitle = "Déclaration Solo Vibecoder v2.0.0",
+            subtitle = "Déclaration Solo Vibecoder v2.0.1",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "DEV SOLO VIBECODER",
@@ -713,7 +713,7 @@ val FrenchStrings: AppStrings by lazy {
         ),
         changelog = FrenchChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Moteur Compose Multiplatform & Room KMP • v2.0.0",
+            engineSubtitle = "Moteur Compose Multiplatform & Room KMP • v2.0.1",
             tourAndPhilosophyTitle = "Visite & Philosophie",
             focusButton = "Focus",
             featureTourButton = "Visite Guidée",

@@ -29,8 +29,37 @@ val FinnishChangelog: ChangelogStrings by lazy {
         statusFoundation = "PERUSTA",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Automaattinen tabletti- ja taittuvan näytön tila, saranaturvalliset ruudut ja monisarakkeisuus",
+                date = "Joulukuu 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Kytkimetön mukautuva näyttö- ja taittumoottori",
+                        description = "Lisättiin jaettu säilötietoinen AdaptiveWindowSpec-moottori yhdessä Jetpack WindowManager WindowInfoTrackerin kanssa, jotta Compact-, Medium- (>= 600dp), Expanded- (>= 840dp), Book- ja Tabletop-asettelut aktivoituvat automaattisesti."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Rinnakkainen kasvilaivasto ja reaaliaikainen valomittari",
+                        description = "Yhdistettiin kasvilaivasto ja live-valomittari rinnakkain Expanded-tableteilla ja Book-taittolaitteilla, piilotettiin ylimääräiset valintamerkit kaksoisruudussa, lisättiin 2-sarakkeiset Medium-rivit ja jaettiin mittari siististi Tabletop-taitoksen yli."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Monisarakkeinen kuvaholvi, asetukset ja kieliruudukko",
+                        description = "Päivitettiin kuvaholvi mukautuviin 2- ja 3-sarakkeisiin ruudukoihin rinnakkaisella Expanded-analytiikalla, jaettiin asetukset kahteen tasapainoiseen sarakkeeseen ja laajennettiin kielivalitsinta sekä Lightbox-rajoja."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Saranaturvallinen navigointi, RTL-kääntö ja pilleririvitys",
+                        description = "Levennettiin kelluvaa alapalkkia välilehtijaolla pystytaitoksen yli, käännettiin fyysiset Book-alku/loppu-ruudut automaattisesti RTL-tilassa, lisättiin FlowRow-vararivitys kapeille pilleriryhmille ja pidettiin perehdytys sekä biometrinen lukko pois taitteelta."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Mukautuvat virheenkorjaukset ja testikokonaisuus",
+                        description = "Korjattiin AdaptiveWindowSpec-asento-ominaisuuksien yhteensopimattomuudet, asetusten lambda-sulkeet ja Book-saranan välilehtivälit uusien AdaptiveLayoutSpecTest- ja Robolectric-testien tukemana."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Rinnakkainen Laivasto + Mittari • Monisarakkeinen Holvi & Asetukset • RTL-saranakääntö • Versio 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "28 kielen lokalisointi, aito RTL, biometrinen holvilukko ja selkeät pillerivalitsimet",
                 date = "Joulukuu 2026",
                 highlights = listOf(

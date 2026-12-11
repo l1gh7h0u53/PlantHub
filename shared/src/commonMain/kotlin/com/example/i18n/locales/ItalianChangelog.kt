@@ -29,8 +29,37 @@ val ItalianChangelog: ChangelogStrings by lazy {
         statusFoundation = "BASE",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Modalità Adattiva Automatica Tablet & Pieghevoli, Cerniera Sicura & Multicolonna",
+                date = "Dicembre 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Motore Adattivo Automatico senza Selettori",
+                        description = "Aggiunto il motore KMP AdaptiveWindowSpec integrato con Jetpack WindowManager WindowInfoTracker per attivare automaticamente layout Compact, Medium (>= 600dp), Expanded (>= 840dp), Book e Tabletop."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Flotta Piante e Tracker Luce Affiancati",
+                        description = "Affianca l'elenco piante e il tracker su tablet ed estesi Book, nasconde i chip ridondanti in doppia vista, porta la Home Medium a 2 colonne e divide il tracker sulla piega Tabletop."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Vault Foto, Impostazioni e Lingue Multicolonna",
+                        description = "Griglie reattive a 2 e 3 colonne nel Vault con statistiche affiancate, Impostazioni a due colonne bilanciate, selettore lingue esteso e Lightbox limitato per schermi ampi."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Barra Flottante Sicura, Specchio RTL e Pillole Adattive",
+                        description = "Allargata e divisa la barra inferiore attorno alle cerniere verticali, invertiti i pannelli Book in RTL, aggiunto il supporto FlowRow alle pillole strette e isolati tour e blocco biometrico."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Correzioni Bug & Test AdaptiveLayoutSpecTest",
+                        description = "Risolti errori di proprietà postura, blocchi di Impostazioni e margini Book con nuova suite unitaria e Robolectric dedicata."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Flotta + Tracker Affiancati • Vault & Impostazioni Multicolonna • RTL Pieghevole • Versione 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Localizzazione in 28 lingue, vero RTL, blocco biometrico e pillole senza bordi",
                 date = "Dicembre 2026",
                 highlights = listOf(

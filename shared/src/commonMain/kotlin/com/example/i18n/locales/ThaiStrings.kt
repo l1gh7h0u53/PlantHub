@@ -462,13 +462,13 @@ val ThaiStrings: AppStrings by lazy {
             reloadStarterBtn = "โหลดสายพันธุ์เริ่มต้นและประวัติการดูแล 60 วันใหม่",
             changelogSectionTitle = "บันทึกประจำรุ่นและประวัติการแก้ไข",
             changelogSectionSubtitle = "หมายเหตุเวอร์ชัน วิวัฒนาการ UI และการอัปเกรดเครื่องยนต์",
-            changelogPreviewVersion = "v2.0.0 ปัจจุบัน",
-            changelogPreviewBadge = "แก้ไขฉุกเฉินและประสิทธิภาพ",
+            changelogPreviewVersion = "v2.0.1 ปัจจุบัน",
+            changelogPreviewBadge = "โหมดแท็บเล็ตและจอพับ",
             viewFullReleaseNotesBtn = "ดูบันทึกประจำรุ่นทั้งหมดและประวัติสถาปัตยกรรม",
             replayTourBtn = "เล่นทัวร์แนะนำฟีเจอร์และฟังก์ชันอีกครั้ง",
             privacySectionTitle = "ความเป็นส่วนตัวและปรัชญา",
             privacySectionSubtitle = "แถลงการณ์ Vibecoded นโยบายบนอุปกรณ์ และสถาปัตยกรรม",
-            privacyBadgeActive = "v2.0.0 ใช้งานอยู่",
+            privacyBadgeActive = "v2.0.1 ใช้งานอยู่",
             privacyHighlightBadge = "รับประกันไร้คลาวด์",
             privacySummary = "เก็บข้อมูลบน SQLite ในเครื่อง 100% ไม่มีการติดตามหรือบัญชีผู้ใช้",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val ThaiStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "ความเป็นส่วนตัวและปรัชญา",
-            subtitle = "คำชี้แจงและข้อกำหนด Solo Vibecoder รุ่น v2.0.0",
+            subtitle = "คำชี้แจงและข้อกำหนด Solo Vibecoder รุ่น v2.0.1",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -713,7 +713,7 @@ val ThaiStrings: AppStrings by lazy {
         ),
         changelog = ThaiChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "เครื่องยนต์ Compose Multiplatform และ Room KMP • v2.0.0",
+            engineSubtitle = "เครื่องยนต์ Compose Multiplatform และ Room KMP • v2.0.1",
             tourAndPhilosophyTitle = "ทัวร์และปรัชญา",
             focusButton = "โฟกัส",
             featureTourButton = "ทัวร์ฟีเจอร์",

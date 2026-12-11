@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,9 +46,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -122,6 +125,9 @@ import com.example.i18n.fmt
 import com.example.i18n.formatNativeDate
 import com.example.i18n.formatNativeDecimal
 import com.example.i18n.formatNativeInt
+import com.example.ui.adaptive.AdaptiveWidthTier
+import com.example.ui.adaptive.FoldPosture
+import com.example.ui.adaptive.LocalAdaptiveWindowSpec
 import com.example.ui.theme.LocalAccessibilitySuite
 import com.example.ui.viewmodel.PlantViewModel
 import com.example.util.BiometricAuthManager
@@ -136,7 +142,8 @@ import java.io.FileOutputStream
 /**
  * The private Progression Vault: locks away intermediate daily vanity shots behind a 7-day
  * milestone gate so you actually look at weekly growth trends instead of obsessively zooming
- * into the same leaf every four hours.
+ * into the same leaf every four hours. Automatically reflows into a 2- or 3-column grid on
+ * tablets and splits analytics vs. gallery cleanly around Book and Tabletop foldable hinges.
  */
 @Composable
 fun PhotoVaultScreen(
@@ -150,6 +157,7 @@ fun PhotoVaultScreen(
     val a11y = LocalAccessibilitySuite.current
     val strings = LocalAppStrings.current
     val activeLanguage = LocalAppLanguage.current
+    val adaptiveSpec = LocalAdaptiveWindowSpec.current
     val photos by viewModel.selectedPlantPhotos.collectAsStateWithLifecycle()
     val isAnalyticsExpanded by viewModel.vaultAnalyticsExpanded.collectAsStateWithLifecycle()
     val vaultLockEnabled by viewModel.biometricVaultLockEnabled.collectAsStateWithLifecycle()
@@ -290,418 +298,645 @@ fun PhotoVaultScreen(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
-        LazyColumn(
+    val plantSelectorBlock: @Composable () -> Unit = {
+        Row(
             modifier = Modifier
-                .fillMaxSize()
-                .testTag("photo_vault_screen"),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 220.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-        // Plant Selector Filter Chips (M3 Expressive)
-        if (plants.size > 1) {
-            item(key = "vault_plant_selector", contentType = "plant_selector") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    plants.forEach { p ->
-                        FilterChip(
-                            selected = p.id == selectedPlant.id,
-                            onClick = { viewModel.selectPlant(p.id) },
-                            shape = RoundedCornerShape(14.dp),
-                            label = { Text(p.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = PlantIconHelper.getPlantIcon(p.iconKey),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
+            plants.forEach { p ->
+                FilterChip(
+                    selected = p.id == selectedPlant.id,
+                    onClick = { viewModel.selectPlant(p.id) },
+                    shape = RoundedCornerShape(14.dp),
+                    label = { Text(p.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = PlantIconHelper.getPlantIcon(p.iconKey),
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp)
                         )
-                    }
-                }
-            }
-        }
-
-        // Vault Header Card (M3 Expressive Hero Card)
-        item(key = "vault_header_${selectedPlant.id}", contentType = "vault_header") {
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(46.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Filled.PhotoLibrary,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
-                        }
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = strings.vault.progressionVaultTitle,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            val countText = formatNativeInt(milestonePhotos.size.toLong(), activeLanguage)
-                            val safePlantName = bidiIsolateAuto(selectedPlant.name, activeLanguage)
-                            Text(
-                                text = if (isInitialWeek) {
-                                    fmt(strings.vault.headerSubtitleWeek1Format, safePlantName, countText)
-                                } else {
-                                    fmt(strings.vault.headerSubtitleMilestonesFormat, safePlantName, countText)
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
-                            )
-                        }
-
-                        Surface(
-                            shape = CircleShape,
-                            color = if (vaultLockEnabled) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
-                            }
-                        ) {
-                            IconButton(
-                                onClick = {
-                                    if (vaultLockEnabled) {
-                                        viewModel.lockVaultNow()
-                                    } else {
-                                        when (BiometricAuthManager.checkAvailability(context)) {
-                                            BiometricAvailability.READY -> {
-                                                BiometricAuthManager.authenticate(
-                                                    context = context,
-                                                    title = strings.security.promptVerifyTitle,
-                                                    subtitle = strings.security.promptVerifySubtitle,
-                                                    negativeButtonText = strings.security.promptNegativeCancel,
-                                                    onBeforePrompt = { viewModel.suppressNextBackgroundLock() }
-                                                ) { result ->
-                                                    if (result is BiometricAuthResult.Success) {
-                                                        viewModel.setBiometricVaultLockEnabled(true)
-                                                    } else if (result is BiometricAuthResult.Error) {
-                                                        Toast.makeText(
-                                                            context,
-                                                            fmt(strings.security.authFailedFormat, result.message),
-                                                            Toast.LENGTH_SHORT
-                                                        ).show()
-                                                    }
-                                                }
-                                            }
-                                            BiometricAvailability.NONE_ENROLLED -> {
-                                                Toast.makeText(
-                                                    context,
-                                                    strings.security.enrollRequiredBody,
-                                                    Toast.LENGTH_LONG
-                                                ).show()
-                                                viewModel.suppressNextBackgroundLock()
-                                                try {
-                                                    context.startActivity(BiometricAuthManager.createEnrollIntent())
-                                                } catch (_: Exception) {
-                                                }
-                                            }
-                                            BiometricAvailability.NO_HARDWARE,
-                                            BiometricAvailability.HARDWARE_UNAVAILABLE -> {
-                                                Toast.makeText(
-                                                    context,
-                                                    strings.security.hardwareUnavailableMessage,
-                                                    Toast.LENGTH_SHORT
-                                                ).show()
-                                            }
-                                        }
-                                    }
-                                },
-                                modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .testTag("btn_vault_lock_action")
-                            ) {
-                                Icon(
-                                    imageVector = if (vaultLockEnabled) Icons.Filled.Lock else Icons.Filled.LockOpen,
-                                    contentDescription = if (vaultLockEnabled) strings.security.lockVaultDesc else strings.security.vaultLockTitle,
-                                    tint = if (vaultLockEnabled) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // Mandatory constraint explanation banner
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                        border = androidx.compose.foundation.BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.CameraAlt,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(
-                                text = strings.vault.mandatoryBannerText,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontSize = 11.sp,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    // Private Sandbox Hardware Isolation Badge
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                        border = androidx.compose.foundation.BorderStroke(0.6.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Lock,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = strings.vault.privateSandboxText,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // Expandable Growth Timeline Analytics Card (Interactive Elapsed Days Curve & Node Tooltips)
-        item(key = "vault_analytics_${selectedPlant.id}", contentType = "vault_analytics") {
-            VaultElapsedDaysAnalyticsCard(
-                photos = allPhotosSorted,
-                onPhotoClick = { lightboxPhoto = it },
-                isExpanded = isAnalyticsExpanded,
-                onExpandedChange = { viewModel.setVaultAnalyticsExpanded(it) }
-            )
-        }
-
-        // 7-Day Weekly Progression Unlock & Interactive Compare Hub
-        item(key = "vault_weekly_review_${selectedPlant.id}", contentType = "vault_weekly_review") {
-            InteractiveWeeklyReviewModule(
-                photos = milestonePhotos,
-                onPhotoClick = { lightboxPhoto = it }
-            )
-        }
-
-        // Section Title: Chronological Milestone Timeline
-        item(key = "vault_timeline_header", contentType = "vault_timeline_header") {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val milestoneCountText = formatNativeInt(milestonePhotos.size.toLong(), activeLanguage)
-                    Text(
-                        text = if (isInitialWeek) {
-                            fmt(strings.vault.earlyTimelineHeaderFormat, milestoneCountText)
-                        } else {
-                            fmt(strings.vault.weeklyTimelineHeaderFormat, milestoneCountText)
-                        },
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 8.dp)
-                            .semantics { heading() }
-                    )
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = if (isInitialWeek) MaterialTheme.colorScheme.secondaryContainer else a11y.milestoneBadgeBg,
-                        border = if (a11y.isColorCorrectionActive || a11y.state.highContrastText) {
-                            androidx.compose.foundation.BorderStroke(
-                                a11y.borderStrokeWidthDp,
-                                if (isInitialWeek) MaterialTheme.colorScheme.outline else a11y.milestoneBorderColor
-                            )
-                        } else null
-                    ) {
-                        Text(
-                            text = if (isInitialWeek) strings.vault.week1OpenBadge else strings.vault.sevenDayLockBadge,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isInitialWeek) MaterialTheme.colorScheme.onSecondaryContainer else a11y.milestoneBadgeContent,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                        )
-                    }
-                }
-
-                // Status Banner explaining the 7-day milestone lock
-                val bannerTitle = if (isInitialWeek) strings.vault.week1BannerTitle else strings.vault.lockBannerTitle
-                val bannerBody = if (isInitialWeek) {
-                    strings.vault.week1BannerBody
-                } else {
-                    fmt(
-                        strings.vault.lockBannerBodyFormat,
-                        formatNativeInt(lockedIntermediateCount.toLong(), activeLanguage)
-                    )
-                }
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = if (isInitialWeek) {
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                    } else {
-                        a11y.milestoneBadgeBg
                     },
-                    border = androidx.compose.foundation.BorderStroke(
-                        a11y.borderStrokeWidthDp,
-                        if (isInitialWeek) MaterialTheme.colorScheme.outlineVariant else a11y.milestoneBorderColor
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .semantics(mergeDescendants = true) {
-                            contentDescription = "$bannerTitle. $bannerBody"
-                        }
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = if (isInitialWeek) MaterialTheme.colorScheme.primaryContainer else a11y.milestoneBadgeContent,
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = if (isInitialWeek) Icons.Filled.LockOpen else Icons.Filled.Lock,
-                                    contentDescription = null,
-                                    tint = if (isInitialWeek) MaterialTheme.colorScheme.onPrimaryContainer else a11y.milestoneBadgeBg,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = bannerTitle,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = if (isInitialWeek) MaterialTheme.colorScheme.onSurface else a11y.milestoneBadgeContent
-                            )
-                            Text(
-                                text = bannerBody,
-                                style = MaterialTheme.typography.bodySmall,
-                                fontSize = 11.sp,
-                                color = if (isInitialWeek) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f) else a11y.milestoneBadgeContent.copy(alpha = 0.92f)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        if (milestonePhotos.isEmpty()) {
-            item(key = "vault_empty", contentType = "vault_empty") {
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(28.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                            modifier = Modifier.size(56.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Filled.CameraAlt,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(28.dp)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(14.dp))
-                        Text(
-                            text = strings.vault.emptyTitle,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = strings.vault.emptyBody,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
-                            modifier = Modifier.padding(horizontal = 8.dp)
-                        )
-                    }
-                }
-            }
-        } else {
-            items(
-                items = milestonePhotos,
-                key = { it.id },
-                contentType = { "milestone_photo_card" }
-            ) { photo ->
-                ExpressiveMilestoneCard(
-                    entry = photo,
-                    onPhotoClick = { lightboxPhoto = photo },
-                    onEdit = { photoToEdit = photo },
-                    onDelete = { photoToDelete = photo }
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
                 )
             }
         }
     }
+
+    val vaultHeaderBlock: @Composable () -> Unit = {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.size(46.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Filled.PhotoLibrary,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                    }
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = strings.vault.progressionVaultTitle,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        val countText = formatNativeInt(milestonePhotos.size.toLong(), activeLanguage)
+                        val safePlantName = bidiIsolateAuto(selectedPlant.name, activeLanguage)
+                        Text(
+                            text = if (isInitialWeek) {
+                                fmt(strings.vault.headerSubtitleWeek1Format, safePlantName, countText)
+                            } else {
+                                fmt(strings.vault.headerSubtitleMilestonesFormat, safePlantName, countText)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
+                        )
+                    }
+
+                    Surface(
+                        shape = CircleShape,
+                        color = if (vaultLockEnabled) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+                        }
+                    ) {
+                        IconButton(
+                            onClick = {
+                                if (vaultLockEnabled) {
+                                    viewModel.lockVaultNow()
+                                } else {
+                                    when (BiometricAuthManager.checkAvailability(context)) {
+                                        BiometricAvailability.READY -> {
+                                            BiometricAuthManager.authenticate(
+                                                context = context,
+                                                title = strings.security.promptVerifyTitle,
+                                                subtitle = strings.security.promptVerifySubtitle,
+                                                negativeButtonText = strings.security.promptNegativeCancel,
+                                                onBeforePrompt = { viewModel.suppressNextBackgroundLock() }
+                                            ) { result ->
+                                                if (result is BiometricAuthResult.Success) {
+                                                    viewModel.setBiometricVaultLockEnabled(true)
+                                                } else if (result is BiometricAuthResult.Error) {
+                                                    Toast.makeText(
+                                                        context,
+                                                        fmt(strings.security.authFailedFormat, result.message),
+                                                        Toast.LENGTH_SHORT
+                                                    ).show()
+                                                }
+                                            }
+                                        }
+                                        BiometricAvailability.NONE_ENROLLED -> {
+                                            Toast.makeText(
+                                                context,
+                                                strings.security.enrollRequiredBody,
+                                                Toast.LENGTH_LONG
+                                            ).show()
+                                            viewModel.suppressNextBackgroundLock()
+                                            try {
+                                                context.startActivity(BiometricAuthManager.createEnrollIntent())
+                                            } catch (_: Exception) {
+                                            }
+                                        }
+                                        BiometricAvailability.NO_HARDWARE,
+                                        BiometricAvailability.HARDWARE_UNAVAILABLE -> {
+                                            Toast.makeText(
+                                                context,
+                                                strings.security.hardwareUnavailableMessage,
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    }
+                                }
+                            },
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("btn_vault_lock_action")
+                        ) {
+                            Icon(
+                                imageVector = if (vaultLockEnabled) Icons.Filled.Lock else Icons.Filled.LockOpen,
+                                contentDescription = if (vaultLockEnabled) strings.security.lockVaultDesc else strings.security.vaultLockTitle,
+                                tint = if (vaultLockEnabled) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                    border = androidx.compose.foundation.BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.CameraAlt,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = strings.vault.mandatoryBannerText,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                    border = androidx.compose.foundation.BorderStroke(0.6.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Lock,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = strings.vault.privateSandboxText,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    val timelineHeaderBlock: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val milestoneCountText = formatNativeInt(milestonePhotos.size.toLong(), activeLanguage)
+                Text(
+                    text = if (isInitialWeek) {
+                        fmt(strings.vault.earlyTimelineHeaderFormat, milestoneCountText)
+                    } else {
+                        fmt(strings.vault.weeklyTimelineHeaderFormat, milestoneCountText)
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp)
+                        .semantics { heading() }
+                )
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (isInitialWeek) MaterialTheme.colorScheme.secondaryContainer else a11y.milestoneBadgeBg,
+                    border = if (a11y.isColorCorrectionActive || a11y.state.highContrastText) {
+                        androidx.compose.foundation.BorderStroke(
+                            a11y.borderStrokeWidthDp,
+                            if (isInitialWeek) MaterialTheme.colorScheme.outline else a11y.milestoneBorderColor
+                        )
+                    } else null
+                ) {
+                    Text(
+                        text = if (isInitialWeek) strings.vault.week1OpenBadge else strings.vault.sevenDayLockBadge,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isInitialWeek) MaterialTheme.colorScheme.onSecondaryContainer else a11y.milestoneBadgeContent,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                    )
+                }
+            }
+
+            val bannerTitle = if (isInitialWeek) strings.vault.week1BannerTitle else strings.vault.lockBannerTitle
+            val bannerBody = if (isInitialWeek) {
+                strings.vault.week1BannerBody
+            } else {
+                fmt(
+                    strings.vault.lockBannerBodyFormat,
+                    formatNativeInt(lockedIntermediateCount.toLong(), activeLanguage)
+                )
+            }
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = if (isInitialWeek) {
+                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                } else {
+                    a11y.milestoneBadgeBg
+                },
+                border = androidx.compose.foundation.BorderStroke(
+                    a11y.borderStrokeWidthDp,
+                    if (isInitialWeek) MaterialTheme.colorScheme.outlineVariant else a11y.milestoneBorderColor
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = "$bannerTitle. $bannerBody"
+                    }
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = if (isInitialWeek) MaterialTheme.colorScheme.primaryContainer else a11y.milestoneBadgeContent,
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = if (isInitialWeek) Icons.Filled.LockOpen else Icons.Filled.Lock,
+                                contentDescription = null,
+                                tint = if (isInitialWeek) MaterialTheme.colorScheme.onPrimaryContainer else a11y.milestoneBadgeBg,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = bannerTitle,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isInitialWeek) MaterialTheme.colorScheme.onSurface else a11y.milestoneBadgeContent
+                        )
+                        Text(
+                            text = bannerBody,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontSize = 11.sp,
+                            color = if (isInitialWeek) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f) else a11y.milestoneBadgeContent.copy(alpha = 0.92f)
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    val emptyVaultBlock: @Composable () -> Unit = {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(28.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                    modifier = Modifier.size(56.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Filled.CameraAlt,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(
+                    text = strings.vault.emptyTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = strings.vault.emptyBody,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                    modifier = Modifier.padding(horizontal = 8.dp)
+                )
+            }
+        }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        when (adaptiveSpec.posture) {
+            FoldPosture.TABLETOP_HORIZONTAL -> {
+                val tabletopCols = if (adaptiveSpec.isWideScreen) 2 else 1
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag("photo_vault_screen")
+                ) {
+                    // Upper upright display: Header, Analytics & Weekly Compare preview
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(adaptiveSpec.hingeTopPaneDp)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        if (plants.size > 1) plantSelectorBlock()
+                        vaultHeaderBlock()
+                        InteractiveWeeklyReviewModule(
+                            photos = milestonePhotos,
+                            onPhotoClick = { lightboxPhoto = it }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(adaptiveSpec.hingeGapDp))
+
+                    // Lower horizontal display: Analytics + Milestone photo grid + FAB
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 220.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        item(key = "vault_analytics_${selectedPlant.id}", contentType = "vault_analytics") {
+                            VaultElapsedDaysAnalyticsCard(
+                                photos = allPhotosSorted,
+                                onPhotoClick = { lightboxPhoto = it },
+                                isExpanded = isAnalyticsExpanded,
+                                onExpandedChange = { viewModel.setVaultAnalyticsExpanded(it) }
+                            )
+                        }
+                        item(key = "vault_timeline_header", contentType = "vault_timeline_header") {
+                            timelineHeaderBlock()
+                        }
+                        if (milestonePhotos.isEmpty()) {
+                            item(key = "vault_empty", contentType = "vault_empty") { emptyVaultBlock() }
+                        } else if (tabletopCols <= 1) {
+                            items(
+                                items = milestonePhotos,
+                                key = { it.id },
+                                contentType = { "milestone_photo_card" }
+                            ) { photo ->
+                                ExpressiveMilestoneCard(
+                                    entry = photo,
+                                    onPhotoClick = { lightboxPhoto = photo },
+                                    onEdit = { photoToEdit = photo },
+                                    onDelete = { photoToDelete = photo }
+                                )
+                            }
+                        } else {
+                            val chunked = milestonePhotos.chunked(tabletopCols)
+                            items(
+                                items = chunked,
+                                key = { row -> row.joinToString("_") { it.id.toString() } },
+                                contentType = { "milestone_photo_row" }
+                            ) { rowPhotos ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    rowPhotos.forEach { photo ->
+                                        Box(modifier = Modifier.weight(1f)) {
+                                            ExpressiveMilestoneCard(
+                                                entry = photo,
+                                                onPhotoClick = { lightboxPhoto = photo },
+                                                onEdit = { photoToEdit = photo },
+                                                onDelete = { photoToDelete = photo }
+                                            )
+                                        }
+                                    }
+                                    if (rowPhotos.size == 1) Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            FoldPosture.BOOK_VERTICAL -> {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag("photo_vault_screen")
+                ) {
+                    // Start Pane: Plant Switcher, Vault Summary, Analytics, and Weekly Compare
+                    LazyColumn(
+                        modifier = Modifier
+                            .width(adaptiveSpec.hingeStartPaneDp)
+                            .fillMaxHeight(),
+                        contentPadding = PaddingValues(start = 16.dp, end = 12.dp, top = 16.dp, bottom = 120.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        if (plants.size > 1) {
+                            item(key = "vault_plant_selector", contentType = "plant_selector") { plantSelectorBlock() }
+                        }
+                        item(key = "vault_header_${selectedPlant.id}", contentType = "vault_header") { vaultHeaderBlock() }
+                        item(key = "vault_analytics_${selectedPlant.id}", contentType = "vault_analytics") {
+                            VaultElapsedDaysAnalyticsCard(
+                                photos = allPhotosSorted,
+                                onPhotoClick = { lightboxPhoto = it },
+                                isExpanded = isAnalyticsExpanded,
+                                onExpandedChange = { viewModel.setVaultAnalyticsExpanded(it) }
+                            )
+                        }
+                        item(key = "vault_weekly_review_${selectedPlant.id}", contentType = "vault_weekly_review") {
+                            InteractiveWeeklyReviewModule(
+                                photos = milestonePhotos,
+                                onPhotoClick = { lightboxPhoto = it }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(adaptiveSpec.hingeGapDp))
+
+                    // End Pane: Milestone Timeline Banner + Milestone Cards cleanly clear of the vertical fold
+                    LazyColumn(
+                        modifier = Modifier
+                            .width(adaptiveSpec.hingeEndPaneDp)
+                            .fillMaxHeight(),
+                        contentPadding = PaddingValues(start = 12.dp, end = 16.dp, top = 16.dp, bottom = 220.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        item(key = "vault_timeline_header", contentType = "vault_timeline_header") { timelineHeaderBlock() }
+                        if (milestonePhotos.isEmpty()) {
+                            item(key = "vault_empty", contentType = "vault_empty") { emptyVaultBlock() }
+                        } else {
+                            items(
+                                items = milestonePhotos,
+                                key = { it.id },
+                                contentType = { "milestone_photo_card" }
+                            ) { photo ->
+                                ExpressiveMilestoneCard(
+                                    entry = photo,
+                                    onPhotoClick = { lightboxPhoto = photo },
+                                    onEdit = { photoToEdit = photo },
+                                    onDelete = { photoToDelete = photo }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            FoldPosture.FLAT -> {
+                val gridCols = adaptiveSpec.vaultGridColumns
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .then(if (adaptiveSpec.isWideScreen) Modifier.widthIn(max = 1220.dp) else Modifier)
+                            .fillMaxSize()
+                            .testTag("photo_vault_screen"),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 220.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        if (plants.size > 1) {
+                            item(key = "vault_plant_selector", contentType = "plant_selector") {
+                                plantSelectorBlock()
+                            }
+                        }
+
+                        item(key = "vault_header_${selectedPlant.id}", contentType = "vault_header") {
+                            vaultHeaderBlock()
+                        }
+
+                        if (adaptiveSpec.widthTier == AdaptiveWidthTier.EXPANDED) {
+                            // Expanded tablets pair Analytics and Weekly Comparison side-by-side cleanly
+                            item(key = "vault_wide_overview_${selectedPlant.id}", contentType = "vault_wide_overview") {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        VaultElapsedDaysAnalyticsCard(
+                                            photos = allPhotosSorted,
+                                            onPhotoClick = { lightboxPhoto = it },
+                                            isExpanded = isAnalyticsExpanded,
+                                            onExpandedChange = { viewModel.setVaultAnalyticsExpanded(it) }
+                                        )
+                                    }
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        InteractiveWeeklyReviewModule(
+                                            photos = milestonePhotos,
+                                            onPhotoClick = { lightboxPhoto = it }
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            item(key = "vault_analytics_${selectedPlant.id}", contentType = "vault_analytics") {
+                                VaultElapsedDaysAnalyticsCard(
+                                    photos = allPhotosSorted,
+                                    onPhotoClick = { lightboxPhoto = it },
+                                    isExpanded = isAnalyticsExpanded,
+                                    onExpandedChange = { viewModel.setVaultAnalyticsExpanded(it) }
+                                )
+                            }
+
+                            item(key = "vault_weekly_review_${selectedPlant.id}", contentType = "vault_weekly_review") {
+                                InteractiveWeeklyReviewModule(
+                                    photos = milestonePhotos,
+                                    onPhotoClick = { lightboxPhoto = it }
+                                )
+                            }
+                        }
+
+                        item(key = "vault_timeline_header", contentType = "vault_timeline_header") {
+                            timelineHeaderBlock()
+                        }
+
+                        if (milestonePhotos.isEmpty()) {
+                            item(key = "vault_empty", contentType = "vault_empty") {
+                                emptyVaultBlock()
+                            }
+                        } else if (gridCols <= 1) {
+                            items(
+                                items = milestonePhotos,
+                                key = { it.id },
+                                contentType = { "milestone_photo_card" }
+                            ) { photo ->
+                                ExpressiveMilestoneCard(
+                                    entry = photo,
+                                    onPhotoClick = { lightboxPhoto = photo },
+                                    onEdit = { photoToEdit = photo },
+                                    onDelete = { photoToDelete = photo }
+                                )
+                            }
+                        } else {
+                            val chunked = milestonePhotos.chunked(gridCols)
+                            items(
+                                items = chunked,
+                                key = { row -> row.joinToString("_") { it.id.toString() } },
+                                contentType = { "milestone_photo_row" }
+                            ) { rowPhotos ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    rowPhotos.forEach { photo ->
+                                        Box(modifier = Modifier.weight(1f)) {
+                                            ExpressiveMilestoneCard(
+                                                entry = photo,
+                                                onPhotoClick = { lightboxPhoto = photo },
+                                                onEdit = { photoToEdit = photo },
+                                                onDelete = { photoToDelete = photo }
+                                            )
+                                        }
+                                    }
+                                    repeat(gridCols - rowPhotos.size) {
+                                        Spacer(modifier = Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         // Scrim overlay to dismiss speed dial when tapping anywhere in the Vault
         if (isSpeedDialOpen) {
@@ -908,7 +1143,9 @@ fun PhotoVaultScreen(
             Surface(
                 shape = RoundedCornerShape(24.dp),
                 color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .widthIn(max = 640.dp)
+                    .fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Row(

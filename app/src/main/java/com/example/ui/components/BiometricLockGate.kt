@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -41,11 +42,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ui.adaptive.FoldPosture
+import com.example.ui.adaptive.LocalAdaptiveWindowSpec
 
 /**
  * Material 3 Expressive biometric velvet rope rendered whenever App Lock or Photo Vault Lock
  * is active, blocking nosy bystanders from inspecting your watering schedule until a fingerprint,
- * face scan, or PIN clears them.
+ * face scan, or PIN clears them. Automatically avoids straddling foldable vertical hinges.
  */
 @Composable
 fun BiometricLockGate(
@@ -59,6 +62,9 @@ fun BiometricLockGate(
     onUnlockClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val adaptiveSpec = LocalAdaptiveWindowSpec.current
+    val isBookPosture = adaptiveSpec.posture == FoldPosture.BOOK_VERTICAL
+
     Surface(
         color = MaterialTheme.colorScheme.background,
         modifier = modifier
@@ -70,8 +76,18 @@ fun BiometricLockGate(
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(24.dp),
-            contentAlignment = Alignment.Center
+            contentAlignment = if (isBookPosture) Alignment.CenterStart else Alignment.Center
         ) {
+            Box(
+                modifier = if (isBookPosture) {
+                    Modifier
+                        .width((adaptiveSpec.hingeStartPaneDp - 24.dp).coerceAtLeast(240.dp))
+                        .fillMaxHeight()
+                } else {
+                    Modifier.fillMaxWidth()
+                },
+                contentAlignment = Alignment.Center
+            ) {
             Surface(
                 shape = RoundedCornerShape(32.dp),
                 color = MaterialTheme.colorScheme.surface,
@@ -185,6 +201,7 @@ fun BiometricLockGate(
                         )
                     }
                 }
+            }
             }
         }
     }

@@ -29,8 +29,37 @@ val NorwegianChangelog: ChangelogStrings by lazy {
         statusFoundation = "GRUNNLAG",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Automatisk nettbrett- og brettemodus, hengselsikre paneler og flerkolonne-polering",
+                date = "Desember 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Adaptiv brytningspunkt- og brettemotor uten bryter",
+                        description = "La til en delt beholderbevisst AdaptiveWindowSpec-motor kombinert med Jetpack WindowManager WindowInfoTracker slik at Compact-, Medium- (>= 600dp), Expanded- (>= 840dp), Book- og Tabletop-oppsett aktiveres automatisk uten manuelle valg."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Side-ved-side planteflåte og live lysmåler",
+                        description = "Koblet planteflåten side ved side med live lysmåler på Expanded-nettbrett og Book-brettetelefoner, skjulte dupliserte velgerbrikker i topanelmodus, la til 2-kolonners Medium-rader og delte måleren rent over Tabletop-brett."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Flerkolonne bildehvelv, innstillinger og språkrutenett",
+                        description = "Oppgraderte bildehvelvet til responsive 2- og 3-kolonners rutenett med side-ved-side Expanded-analyse, ordnet innstillinger i to balanserte kolonner og utvidet språkvelgerrutenettet og Lightbox-rammene."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Hengselsikker navigasjon, RTL-vending og pilleflyt",
+                        description = "Utvidet den svevende bunnlinjen med fanedeling over vertikale bretter, speilvendte fysiske Book Start/Slutt-paneler automatisk i RTL, la til FlowRow-reserve for smale pillegrupper og holdt oppstart og biometrisk lås klar av bretten."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Adaptive feilrettinger og testpakke",
+                        description = "Rettet egenskapsavvik for AdaptiveWindowSpec-posture, lambda-blokker i innstillinger og faneavstand over Book-hengslet, verifisert med nye Robolectric- og enhetstester i AdaptiveLayoutSpecTest."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Side-ved-side Flåte + Måler • Flerkolonne Hvelv & Innstillinger • RTL-hengselvending • Appversjon 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "28-språklig lokalisering, ekte RTL, biometrisk hvelvlås og renere pilleknapper",
                 date = "Desember 2026",
                 highlights = listOf(

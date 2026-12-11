@@ -462,13 +462,13 @@ val DutchStrings: AppStrings by lazy {
             reloadStarterBtn = "Voorbeeldplanten Herladen (60 Dagen)",
             changelogSectionTitle = "Releaseopmerkingen & Changelog",
             changelogSectionSubtitle = "Versienotities, UI-updates & engine-verbeteringen",
-            changelogPreviewVersion = "v2.0.0 Huidig",
-            changelogPreviewBadge = "Noodbewerking & Prestaties",
+            changelogPreviewVersion = "v2.0.1 Huidig",
+            changelogPreviewBadge = "Tablet & Opvouwbaar Adaptief",
             viewFullReleaseNotesBtn = "Volledige Versiegeschiedenis Bekijken",
             replayTourBtn = "Rondleiding Opnieuw Afspelen",
             privacySectionTitle = "Privacy & Filosofie",
             privacySectionSubtitle = "Vibecoded manifest, lokaal beleid & architectuur",
-            privacyBadgeActive = "v2.0.0 Actief",
+            privacyBadgeActive = "v2.0.1 Actief",
             privacyHighlightBadge = "Geen-Cloud Garantie",
             privacySummary = "100% lokale SQLite-opslag. Geen tracking of accounts.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val DutchStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Privacy & Filosofie",
-            subtitle = "Solo Vibecoder Verklaring v2.0.0",
+            subtitle = "Solo Vibecoder Verklaring v2.0.1",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -713,7 +713,7 @@ val DutchStrings: AppStrings by lazy {
         ),
         changelog = DutchChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.1",
             tourAndPhilosophyTitle = "Tour & Filosofie",
             focusButton = "Focus",
             featureTourButton = "Rondleiding",

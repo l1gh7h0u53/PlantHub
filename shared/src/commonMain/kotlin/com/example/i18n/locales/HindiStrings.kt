@@ -462,13 +462,13 @@ val HindiStrings: AppStrings by lazy {
             reloadStarterBtn = "स्टार्टर किस्में और 60-दिन का देखभाल लेजर पुनः लोड करें",
             changelogSectionTitle = "रिलीज़ नोट्स और चेंजलॉग",
             changelogSectionSubtitle = "संस्करण नोट्स, UI विकास और इंजन अपग्रेड",
-            changelogPreviewVersion = "v2.0.0 वर्तमान",
-            changelogPreviewBadge = "आपातकालीन संपादन और प्रदर्शन",
+            changelogPreviewVersion = "v2.0.1 वर्तमान",
+            changelogPreviewBadge = "टैबलेट और फोल्डेबल एडैप्टिव",
             viewFullReleaseNotesBtn = "पूर्ण रिलीज़ नोट्स और आर्किटेक्चर इतिहास देखें",
             replayTourBtn = "फ़ीचर और फ़ंक्शन टूर फिर चलाएं",
             privacySectionTitle = "गोपनीयता और दर्शन",
             privacySectionSubtitle = "वाइबकोडेड घोषणापत्र, ऑन-डिवाइस नीति और आर्किटेक्चर",
-            privacyBadgeActive = "v2.0.0 सक्रिय",
+            privacyBadgeActive = "v2.0.1 सक्रिय",
             privacyHighlightBadge = "जीरो-क्लाउड गारंटी",
             privacySummary = "100% ऑन-डिवाइस SQLite भंडारण। शून्य ट्रैकिंग या खाते।",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val HindiStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "गोपनीयता और दर्शन",
-            subtitle = "v2.0.0 सोलो वाइबकोडर प्रकटीकरण और शर्तें",
+            subtitle = "v2.0.1 सोलो वाइबकोडर प्रकटीकरण और शर्तें",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "सोलो वाइबकोडर DEV",
@@ -713,7 +713,7 @@ val HindiStrings: AppStrings by lazy {
         ),
         changelog = HindiChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform और Room KMP इंजन • v2.0.0",
+            engineSubtitle = "Compose Multiplatform और Room KMP इंजन • v2.0.1",
             tourAndPhilosophyTitle = "टूर और दर्शन",
             focusButton = "फ़ोकस",
             featureTourButton = "फ़ीचर टूर",

@@ -462,13 +462,13 @@ val SwedishStrings: AppStrings by lazy {
             reloadStarterBtn = "Ladda Om Startväxter (60 Dagar)",
             changelogSectionTitle = "Versionsnoter & Ändringslogg",
             changelogSectionSubtitle = "Versionsnoter, UI-förbättringar & motoruppdateringar",
-            changelogPreviewVersion = "v2.0.0 Nuvarande",
-            changelogPreviewBadge = "Nödredigering & Prestanda",
+            changelogPreviewVersion = "v2.0.1 Nuvarande",
+            changelogPreviewBadge = "Surfplatta & Vikbart Adaptiv",
             viewFullReleaseNotesBtn = "Visa Fullständig Versionshistorik",
             replayTourBtn = "Spela Upp Funktionstur Igen",
             privacySectionTitle = "Integritet & Filosofi",
             privacySectionSubtitle = "Vibecoded manifest, lokal policy & arkitektur",
-            privacyBadgeActive = "v2.0.0 Aktiv",
+            privacyBadgeActive = "v2.0.1 Aktiv",
             privacyHighlightBadge = "Noll-Moln Garanti",
             privacySummary = "100% lokal SQLite-lagring. Ingen spårning eller konton.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val SwedishStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Integritet & Filosofi",
-            subtitle = "Solo Vibecoder Deklaration v2.0.0",
+            subtitle = "Solo Vibecoder Deklaration v2.0.1",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -713,7 +713,7 @@ val SwedishStrings: AppStrings by lazy {
         ),
         changelog = SwedishChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.1",
             tourAndPhilosophyTitle = "Tur & Filosofi",
             focusButton = "Fokus",
             featureTourButton = "Funktionstur",

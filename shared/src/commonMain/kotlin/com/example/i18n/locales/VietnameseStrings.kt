@@ -462,13 +462,13 @@ val VietnameseStrings: AppStrings by lazy {
             reloadStarterBtn = "Tải lại giống cây mẫu & sổ chăm sóc 60 ngày",
             changelogSectionTitle = "Ghi chú phát hành & Nhật ký thay đổi",
             changelogSectionSubtitle = "Ghi chú phiên bản, tiến hóa giao diện & nâng cấp động cơ",
-            changelogPreviewVersion = "v2.0.0 Hiện tại",
-            changelogPreviewBadge = "Sửa khẩn cấp & Hiệu năng",
+            changelogPreviewVersion = "v2.0.1 Hiện tại",
+            changelogPreviewBadge = "Thích ứng Máy bảng & Màn gập",
             viewFullReleaseNotesBtn = "Xem toàn bộ ghi chú phát hành & lịch sử kiến trúc",
             replayTourBtn = "Phát lại hướng dẫn tính năng & chức năng",
             privacySectionTitle = "Quyền riêng tư & Triết lý",
             privacySectionSubtitle = "Tuyên ngôn Vibecoded, chính sách trên thiết bị & kiến trúc",
-            privacyBadgeActive = "v2.0.0 Đang dùng",
+            privacyBadgeActive = "v2.0.1 Đang dùng",
             privacyHighlightBadge = "Cam kết Không-Đám-Mây",
             privacySummary = "Lưu trữ SQLite 100% trên thiết bị. Không theo dõi hay tài khoản.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val VietnameseStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Quyền riêng tư & Triết lý",
-            subtitle = "Tuyên bố & Điều khoản Solo Vibecoder v2.0.0",
+            subtitle = "Tuyên bố & Điều khoản Solo Vibecoder v2.0.1",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -713,7 +713,7 @@ val VietnameseStrings: AppStrings by lazy {
         ),
         changelog = VietnameseChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Động cơ Compose Multiplatform & Room KMP • v2.0.0",
+            engineSubtitle = "Động cơ Compose Multiplatform & Room KMP • v2.0.1",
             tourAndPhilosophyTitle = "Hướng dẫn & Triết lý",
             focusButton = "Tập trung",
             featureTourButton = "Hướng dẫn",

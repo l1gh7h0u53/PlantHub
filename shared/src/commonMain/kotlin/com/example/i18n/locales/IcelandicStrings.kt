@@ -462,13 +462,13 @@ val IcelandicStrings: AppStrings by lazy {
             reloadStarterBtn = "Endurhlaða Byrjunarplöntum (60 Dagar)",
             changelogSectionTitle = "Útgáfupunktar & Breytingaskrá",
             changelogSectionSubtitle = "Útgáfupunktar, viðmótsbætur & vélaruppfærslur",
-            changelogPreviewVersion = "v2.0.0 Núverandi",
-            changelogPreviewBadge = "Neyðarbreyting & Afköst",
+            changelogPreviewVersion = "v2.0.1 Núverandi",
+            changelogPreviewBadge = "Spjaldtölvu- & Brot-Aðlögun",
             viewFullReleaseNotesBtn = "Skoða Alla Útgáfusögu",
             replayTourBtn = "Endurtaka Kynningu",
             privacySectionTitle = "Persónuvernd & Heimspeki",
             privacySectionSubtitle = "Vibecoded stefnuyfirlýsing, staðbundin stefna & högun",
-            privacyBadgeActive = "v2.0.0 Virk",
+            privacyBadgeActive = "v2.0.1 Virk",
             privacyHighlightBadge = "Engin-Ský Trygging",
             privacySummary = "100% staðbundin SQLite-geymsla. Engin rakning eða aðgangar.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val IcelandicStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Persónuvernd & Heimspeki",
-            subtitle = "Solo Vibecoder Yfirlýsing v2.0.0",
+            subtitle = "Solo Vibecoder Yfirlýsing v2.0.1",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -713,7 +713,7 @@ val IcelandicStrings: AppStrings by lazy {
         ),
         changelog = IcelandicChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.1",
             tourAndPhilosophyTitle = "Kynning & Heimspeki",
             focusButton = "Fókus",
             featureTourButton = "Kynning",

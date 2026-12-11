@@ -462,13 +462,13 @@ val GermanStrings: AppStrings by lazy {
             reloadStarterBtn = "Beispielsorten & 60-Tage-Verlauf neu laden",
             changelogSectionTitle = "Versionshinweise & Änderungsprotokoll",
             changelogSectionSubtitle = "Versionsnotizen, UI-Updates & Engine-Verbesserungen",
-            changelogPreviewVersion = "v2.0.0 Aktuell",
-            changelogPreviewBadge = "Notfall-Edit & Performance",
+            changelogPreviewVersion = "v2.0.1 Aktuell",
+            changelogPreviewBadge = "Tablet- & Falt-Adaptivmodus",
             viewFullReleaseNotesBtn = "Vollständige Versionshistorie anzeigen",
             replayTourBtn = "Funktionstour erneut abspielen",
             privacySectionTitle = "Datenschutz & Philosophie",
             privacySectionSubtitle = "Vibecoded-Manifest, Offline-Richtlinie & Architektur",
-            privacyBadgeActive = "v2.0.0 Aktiv",
+            privacyBadgeActive = "v2.0.1 Aktiv",
             privacyHighlightBadge = "Null-Cloud-Garantie",
             privacySummary = "100% lokale SQLite-Speicherung. Kein Tracking, keine Konten.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val GermanStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Datenschutz & Philosophie",
-            subtitle = "Solo-Vibecoder-Hinweis v2.0.0",
+            subtitle = "Solo-Vibecoder-Hinweis v2.0.1",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -713,7 +713,7 @@ val GermanStrings: AppStrings by lazy {
         ),
         changelog = GermanChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.1",
             tourAndPhilosophyTitle = "Tour & Philosophie",
             focusButton = "Fokus",
             featureTourButton = "Funktionstour",

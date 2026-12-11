@@ -462,13 +462,13 @@ val PersianStrings: AppStrings by lazy {
             reloadStarterBtn = "بارگذاری مجدد ارقام اولیه و تاریخچه 60 روزه",
             changelogSectionTitle = "یادداشت‌های انتشار و تاریخچه تغییرات",
             changelogSectionSubtitle = "توضیحات نسخه‌ها، تحولات رابط و ارتقای موتور",
-            changelogPreviewVersion = "v2.0.0 فعلی",
-            changelogPreviewBadge = "ویرایش اضطراری و کارایی",
+            changelogPreviewVersion = "v2.0.1 فعلی",
+            changelogPreviewBadge = "تطبیقی تبلت و تاشو",
             viewFullReleaseNotesBtn = "مشاهده کامل یادداشت‌های انتشار و تاریخچه معماری",
             replayTourBtn = "پخش مجدد تور ویژگی‌ها و قابلیت‌ها",
             privacySectionTitle = "حریم خصوصی و فلسفه",
             privacySectionSubtitle = "بیانیه توسعه‌دهنده مستقل، سیاست آفلاین و معماری",
-            privacyBadgeActive = "v2.0.0 فعال",
+            privacyBadgeActive = "v2.0.1 فعال",
             privacyHighlightBadge = "تضمین بدون ابر",
             privacySummary = "ذخیره‌سازی 100% محلی SQLite. بدون ردیابی یا حساب کاربری.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val PersianStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "حریم خصوصی و فلسفه",
-            subtitle = "افشاگری و شرایط نسخه v2.0.0",
+            subtitle = "افشاگری و شرایط نسخه v2.0.1",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "توسعه‌دهنده مستقل",
@@ -713,7 +713,7 @@ val PersianStrings: AppStrings by lazy {
         ),
         changelog = PersianChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "موتور Compose Multiplatform و Room KMP • v2.0.0",
+            engineSubtitle = "موتور Compose Multiplatform و Room KMP • v2.0.1",
             tourAndPhilosophyTitle = "تور و فلسفه",
             focusButton = "تمرکز",
             featureTourButton = "تور ویژگی‌ها",

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -61,11 +63,14 @@ import com.example.i18n.LocalAppStrings
 import com.example.i18n.fmt
 import com.example.i18n.formatNativeInt
 import com.example.i18n.sortLanguagesAlphabetically
+import com.example.ui.adaptive.FoldPosture
+import com.example.ui.adaptive.LocalAdaptiveWindowSpec
 
 /**
  * Full-screen Material 3 Expressive language selector with live search and active-locale
  * alphabetical sorting across all 28 supported languages. Keeps rows strictly flag-emoji-free
- * because geopolitics and botanical timers mix about as well as bleach and nutrients.
+ * because geopolitics and botanical timers mix about as well as bleach and nutrients, and
+ * automatically flows into multi-column grids on tablets and foldables.
  */
 @Composable
 fun LanguageSelectorScreen(
@@ -75,6 +80,7 @@ fun LanguageSelectorScreen(
 ) {
     val activeLanguage = LocalAppLanguage.current
     val strings = LocalAppStrings.current
+    val adaptiveSpec = LocalAdaptiveWindowSpec.current
     var searchQuery by rememberSaveable { mutableStateOf("") }
 
     BackHandler {
@@ -107,12 +113,17 @@ fun LanguageSelectorScreen(
             .fillMaxSize()
             .testTag("language_selector_screen")
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
         ) {
+            Column(
+                modifier = Modifier
+                    .then(if (adaptiveSpec.isWideScreen) Modifier.widthIn(max = 1040.dp) else Modifier)
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
             // Top bar
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -262,7 +273,61 @@ fun LanguageSelectorScreen(
                         )
                     }
                 }
+            } else if (adaptiveSpec.posture == FoldPosture.BOOK_VERTICAL) {
+                val midpoint = (filteredLanguages.size + 1) / 2
+                val startLanguages = filteredLanguages.take(midpoint)
+                val endLanguages = filteredLanguages.drop(midpoint)
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag("language_selector_list")
+                ) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        contentPadding = PaddingValues(bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(items = startLanguages, key = { it.bcp47Tag }) { language ->
+                            LanguageOptionPill(
+                                language = language,
+                                isSelected = language == activeLanguage,
+                                localizedName = strings.languageName(language),
+                                activeBadgeText = strings.languageSelector.activeBadge,
+                                selectedContentDesc = strings.common.selected,
+                                onClick = {
+                                    onSelectLanguage(language)
+                                    onClose()
+                                }
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(adaptiveSpec.hingeGapDp))
+                    LazyColumn(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        contentPadding = PaddingValues(bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(items = endLanguages, key = { it.bcp47Tag }) { language ->
+                            LanguageOptionPill(
+                                language = language,
+                                isSelected = language == activeLanguage,
+                                localizedName = strings.languageName(language),
+                                activeBadgeText = strings.languageSelector.activeBadge,
+                                selectedContentDesc = strings.common.selected,
+                                onClick = {
+                                    onSelectLanguage(language)
+                                    onClose()
+                                }
+                            )
+                        }
+                    }
+                }
             } else {
+                val cols = adaptiveSpec.languageGridColumns
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
@@ -270,129 +335,181 @@ fun LanguageSelectorScreen(
                     contentPadding = PaddingValues(bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(
-                        items = filteredLanguages,
-                        key = { it.bcp47Tag }
-                    ) { language ->
-                        val isSelected = language == activeLanguage
-                        val localizedName = strings.languageName(language)
-
-                        Surface(
-                            onClick = {
-                                onSelectLanguage(language)
-                                onClose()
-                            },
-                            shape = CircleShape,
-                            color = if (isSelected) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surface
-                            },
-                            border = BorderStroke(
-                                width = if (isSelected) 1.5.dp else 1.dp,
-                                color = if (isSelected) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.outlineVariant
+                    if (cols <= 1) {
+                        items(
+                            items = filteredLanguages,
+                            key = { it.bcp47Tag }
+                        ) { language ->
+                            LanguageOptionPill(
+                                language = language,
+                                isSelected = language == activeLanguage,
+                                localizedName = strings.languageName(language),
+                                activeBadgeText = strings.languageSelector.activeBadge,
+                                selectedContentDesc = strings.common.selected,
+                                onClick = {
+                                    onSelectLanguage(language)
+                                    onClose()
                                 }
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .defaultMinSize(minHeight = 56.dp)
-                                .semantics { selected = isSelected }
-                                .testTag("lang_item_${language.bcp47Tag}")
-                        ) {
+                            )
+                        }
+                    } else {
+                        val rows = filteredLanguages.chunked(cols)
+                        items(
+                            items = rows,
+                            key = { row -> row.joinToString("_") { it.bcp47Tag } }
+                        ) { rowLanguages ->
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 18.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Row(
-                                    modifier = Modifier.weight(1f),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = if (isSelected) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.surfaceVariant
-                                        },
-                                        modifier = Modifier.size(34.dp)
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                imageVector = Icons.Filled.Language,
-                                                contentDescription = null,
-                                                tint = if (isSelected) {
-                                                    MaterialTheme.colorScheme.onPrimary
-                                                } else {
-                                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                                },
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                        }
-                                    }
-
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = language.nativeName,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                            color = if (isSelected) {
-                                                MaterialTheme.colorScheme.onPrimaryContainer
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurface
-                                            },
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = localizedName,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = if (isSelected) {
-                                                MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                            },
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                                rowLanguages.forEach { language ->
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        LanguageOptionPill(
+                                            language = language,
+                                            isSelected = language == activeLanguage,
+                                            localizedName = strings.languageName(language),
+                                            activeBadgeText = strings.languageSelector.activeBadge,
+                                            selectedContentDesc = strings.common.selected,
+                                            onClick = {
+                                                onSelectLanguage(language)
+                                                onClose()
+                                            }
                                         )
                                     }
                                 }
-
-                                if (isSelected) {
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Surface(
-                                            shape = CircleShape,
-                                            color = MaterialTheme.colorScheme.primary
-                                        ) {
-                                            Text(
-                                                text = strings.languageSelector.activeBadge,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onPrimary,
-                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                            )
-                                        }
-                                        Icon(
-                                            imageVector = Icons.Filled.CheckCircle,
-                                            contentDescription = strings.common.selected,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                    }
+                                repeat(cols - rowLanguages.size) {
+                                    Spacer(modifier = Modifier.weight(1f))
                                 }
                             }
                         }
                     }
+                }
+            }
+        }
+        }
+    }
+}
+
+/**
+ * Single capsule row representing a selectable language in [LanguageSelectorScreen].
+ */
+@Composable
+private fun LanguageOptionPill(
+    language: AppLanguage,
+    isSelected: Boolean,
+    localizedName: String,
+    activeBadgeText: String,
+    selectedContentDesc: String,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = if (isSelected) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
+        border = BorderStroke(
+            width = if (isSelected) 1.5.dp else 1.dp,
+            color = if (isSelected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            }
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 56.dp)
+            .semantics { selected = isSelected }
+            .testTag("lang_item_${language.bcp47Tag}")
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = if (isSelected) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    },
+                    modifier = Modifier.size(34.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Filled.Language,
+                            contentDescription = null,
+                            tint = if (isSelected) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = language.nativeName,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                        color = if (isSelected) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = localizedName,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isSelected) {
+                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            if (isSelected) {
+                Spacer(modifier = Modifier.width(8.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary
+                    ) {
+                        Text(
+                            text = activeBadgeText,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.Filled.CheckCircle,
+                        contentDescription = selectedContentDesc,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp)
+                    )
                 }
             }
         }

@@ -85,6 +85,7 @@ import com.example.i18n.bidiIsolateAuto
 import com.example.i18n.bidiIsolateLtr
 import com.example.i18n.fmt
 import com.example.i18n.formatNativeInt
+import com.example.ui.adaptive.LocalAdaptiveWindowSpec
 import com.example.ui.components.AddCareLogDialog
 import com.example.ui.components.AddPlantDialog
 import com.example.ui.components.GithubHeatmapGrid
@@ -100,19 +101,23 @@ import com.example.util.LightCycleEngine
  *
  * Shows a deliberately calm collapsible fleet activity heatmap, either an honest empty-garden
  * onboarding prompt (because clean installs no longer conjure fake plants) or spacious cultivar
- * cards with live photoperiod HUD pills and quick-care sheets.
+ * cards with live photoperiod HUD pills and quick-care sheets. Automatically expands to 2 columns
+ * on Medium tablets and highlights the active cultivar in Expanded/Book dual-pane mode.
  */
 @Composable
 fun HomeScreen(
     viewModel: PlantViewModel,
     plants: List<Plant>,
     onSelectPlant: (Plant) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    selectedPlantId: Long? = null,
+    isDualPaneMode: Boolean = false
 ) {
     val fleetHeatmap by viewModel.fleetHeatmapData.collectAsStateWithLifecycle()
     val viewMode by viewModel.heatmapViewMode.collectAsStateWithLifecycle()
     val strings = LocalAppStrings.current
     val activeLanguage = LocalAppLanguage.current
+    val adaptiveSpec = LocalAdaptiveWindowSpec.current
 
     var showAddDialog by remember { mutableStateOf(false) }
     var bottomSheetPlant by remember { mutableStateOf<Plant?>(null) }
@@ -279,6 +284,36 @@ fun HomeScreen(
                     }
                 }
             }
+        } else if (!isDualPaneMode && adaptiveSpec.fleetGridColumns >= 2) {
+            val pairedPlants = plants.chunked(2)
+            items(
+                items = pairedPlants,
+                key = { row -> row.joinToString("_") { it.id.toString() } },
+                contentType = { "plant_card_row" }
+            ) { rowPlants ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    rowPlants.forEach { plant ->
+                        Box(modifier = Modifier.weight(1f)) {
+                            SpaciousPlantCard(
+                                plant = plant,
+                                isSelectedInDualPane = false,
+                                onOpenTracker = { onSelectPlant(plant) },
+                                onOpenCareSheet = { bottomSheetPlant = plant },
+                                onStartTimer = { viewModel.startLightTimer(plant.id) },
+                                onStageChange = { stage -> viewModel.updatePlantStage(plant.id, stage) },
+                                onResumeMaintenance = { viewModel.resumeFromMaintenance(plant.id) }
+                            )
+                        }
+                    }
+                    if (rowPlants.size == 1) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
+            }
         } else {
             items(
                 items = plants,
@@ -287,6 +322,10 @@ fun HomeScreen(
             ) { plant ->
                 SpaciousPlantCard(
                     plant = plant,
+                    isSelectedInDualPane = isDualPaneMode && plant.id == selectedPlantId,
+                    onCardSelect = if (isDualPaneMode) {
+                        { onSelectPlant(plant) }
+                    } else null,
                     onOpenTracker = { onSelectPlant(plant) },
                     onOpenCareSheet = { bottomSheetPlant = plant },
                     onStartTimer = { viewModel.startLightTimer(plant.id) },
@@ -390,6 +429,8 @@ fun HomeScreen(
 @Composable
 private fun SpaciousPlantCard(
     plant: Plant,
+    isSelectedInDualPane: Boolean = false,
+    onCardSelect: (() -> Unit)? = null,
     onOpenTracker: () -> Unit,
     onOpenCareSheet: () -> Unit,
     onStartTimer: () -> Unit,
@@ -413,12 +454,24 @@ private fun SpaciousPlantCard(
     var showStageDialog by remember { mutableStateOf(false) }
     var showResumeConfirm by remember { mutableStateOf(false) }
 
+    val cardColor = if (isSelectedInDualPane) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f)
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
+    val cardBorder = if (isSelectedInDualPane) {
+        androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+    } else {
+        androidx.compose.foundation.BorderStroke(a11y.borderStrokeWidthDp, MaterialTheme.colorScheme.outlineVariant)
+    }
+
     Surface(
         shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(a11y.borderStrokeWidthDp, MaterialTheme.colorScheme.outlineVariant),
+        color = cardColor,
+        border = cardBorder,
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (onCardSelect != null) Modifier.clickable(onClick = onCardSelect) else Modifier)
             .testTag("plant_card_${plant.id}")
     ) {
         Column(

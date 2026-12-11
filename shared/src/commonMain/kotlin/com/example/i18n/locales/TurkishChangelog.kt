@@ -29,8 +29,37 @@ val TurkishChangelog: ChangelogStrings by lazy {
         statusFoundation = "TEMEL",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Otomatik Tablet ve Katlanabilir Uyarlanabilir Mod, Menteşe Güvenli Paneller ve Çok Sütunlu Düzen",
+                date = "Aralık 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Anahtarsız Uyarlanabilir Kırılım ve Duruş Motoru",
+                        description = "Paylaşılan kapsayıcı duyarlı AdaptiveWindowSpec motoru Jetpack WindowManager WindowInfoTracker ile eşleştirildi; Compact, Medium (>= 600dp), Expanded (>= 840dp), Book ve Tabletop düzenleri manuel ayar olmadan otomatik etkinleşir."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Yan Yana Bitki Filosu ve Canlı Işık İzleyici",
+                        description = "Expanded tabletlerde ve Book katlanabilir cihazlarda bitki filosunu canlı ışık izleyicisiyle yan yana yerleştirdi, çift panelde yinelenen seçim çiplerini gizledi, 2 sütunlu Medium satırları ekledi ve izleyiciyi Tabletop katında temizce böldü."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Çok Sütunlu Fotoğraf Kasası, Ayarlar ve Dil Izgarası",
+                        description = "Fotoğraf kasasını yan yana Expanded analizli duyarlı 2 ve 3 sütunlu ızgaralara yükseltti, ayarları iki dengeli sütuna yerleştirdi ve dil seçici ızgarası ile Lightbox sınırlarını genişletti."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Menteşe Güvenli Gezinme, RTL Çevirme ve Hap Akışı",
+                        description = "Yüzen alt çubuğu dikey katlamalar boyunca sekme bölme ile genişletti, RTL modunda fiziksel Book Başlangıç/Bitiş panellerini otomatik ters çevirdi, dar hap grupları için FlowRow desteği ekledi ve karşılama ile biyometrik kilidi kat yerinden uzak tuttu."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Uyarlanabilir Hata Düzeltmeleri ve Doğrulama Paketi",
+                        description = "AdaptiveWindowSpec duruş özelliği uyumsuzlukları, ayarlar lambda blok kapsamları ve Book menteşe sekme boşlukları düzeltildi; AdaptiveLayoutSpecTest içindeki yeni Robolectric ve birim testleriyle doğrulandı."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Yan Yana Filo + İzleyici • Çok Sütunlu Kasa & Ayarlar • RTL Menteşe Çevirme • Sürüm 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "28 Dilde Yerelleştirme, Gerçek RTL, Biyometrik Kasa Kilidi ve Çerçevesiz Hap Seçiciler",
                 date = "Aralık 2026",
                 highlights = listOf(

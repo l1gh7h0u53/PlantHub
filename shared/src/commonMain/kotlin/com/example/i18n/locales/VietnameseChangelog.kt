@@ -29,8 +29,37 @@ val VietnameseChangelog: ChangelogStrings by lazy {
         statusFoundation = "NỀN TẢNG",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Chế độ thích ứng tự động cho máy tính bảng & màn hình gập, khung tránh bản lề & bố cục đa cột",
+                date = "Tháng 12, 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Bộ máy điểm ngắt & tư thế gập tự động không cần công tắc",
+                        description = "Bổ sung bộ máy AdaptiveWindowSpec dùng chung nhận biết khung chứa kết hợp với Jetpack WindowManager WindowInfoTracker để tự động kích hoạt bố cục Compact, Medium (>= 600dp), Expanded (>= 840dp), Book và Tabletop mà không cần chỉnh tay."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Danh sách cây & bộ theo dõi ánh sáng trực tiếp song song",
+                        description = "Ghép đôi danh sách cây bên cạnh bộ theo dõi ánh sáng trên máy tính bảng Expanded và thiết bị gập Book, ẩn chip chọn trùng lặp ở chế độ hai khung, thêm hàng Medium 2 cột và chia gọn qua nếp gập Tabletop."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Kho ảnh, Cài đặt & Lưới ngôn ngữ nhiều cột",
+                        description = "Nâng cấp Kho ảnh lên lưới thích ứng 2 và 3 cột kèm phân tích song song ở Expanded, sắp xếp Cài đặt thành hai cột cân đối, đồng thời mở rộng lưới chọn ngôn ngữ và giới hạn Lightbox."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Điều hướng tránh bản lề, đảo chiều RTL & tự xuống dòng viên thuốc",
+                        description = "Mở rộng thanh dưới nổi với chia tab qua nếp gập dọc, tự động đảo hai khung Book Start/End vật lý trong RTL, thêm FlowRow dự phòng cho nhóm viên thuốc hẹp và giữ màn hình mở đầu cùng khóa sinh trắc học khỏi nếp gấp."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Sửa lỗi thích ứng & bộ kiểm thử xác minh",
+                        description = "Khắc phục sai lệch thuộc tính tư thế AdaptiveWindowSpec, phạm vi khối lambda trong Cài đặt và khoảng cách tab tại bản lề Book, được kiểm chứng bằng các bài test Robolectric và unit test mới trong AdaptiveLayoutSpecTest."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Danh sách + Theo dõi song song • Kho ảnh & Cài đặt đa cột • Đảo bản lề RTL • Phiên bản 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Đa ngôn ngữ 28 thứ tiếng, RTL thật, Khóa sinh trắc học & Nút viên thuốc không viền ngoài",
                 date = "Tháng 12, 2026",
                 highlights = listOf(

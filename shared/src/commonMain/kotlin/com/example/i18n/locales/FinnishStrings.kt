@@ -462,13 +462,13 @@ val FinnishStrings: AppStrings by lazy {
             reloadStarterBtn = "Lataa Aloituskasvit Uudelleen (60 Päivää)",
             changelogSectionTitle = "Julkaisutiedot & Muutosloki",
             changelogSectionSubtitle = "Versiotiedot, UI-uudistukset & moottoripäivitykset",
-            changelogPreviewVersion = "v2.0.0 Nykyinen",
-            changelogPreviewBadge = "Hätämuokkaus & Suorituskyky",
+            changelogPreviewVersion = "v2.0.1 Nykyinen",
+            changelogPreviewBadge = "Tabletti & Taittuva Tila",
             viewFullReleaseNotesBtn = "Näytä Koko Versiohistoria",
             replayTourBtn = "Toista Ominaisuuskierros Uudelleen",
             privacySectionTitle = "Yksityisyys & Filosofia",
             privacySectionSubtitle = "Vibecoded manifesti, paikallinen linjaus & arkkitehtuuri",
-            privacyBadgeActive = "v2.0.0 Aktiivinen",
+            privacyBadgeActive = "v2.0.1 Aktiivinen",
             privacyHighlightBadge = "Nolla-Pilvi Takuu",
             privacySummary = "100% paikallinen SQLite-tallennus. Ei seurantaa tai tilejä.",
             privacyHighlights = listOf(
@@ -607,7 +607,7 @@ val FinnishStrings: AppStrings by lazy {
         ),
         privacy = PrivacyStrings(
             title = "Yksityisyys & Filosofia",
-            subtitle = "Solo Vibecoder Ilmoitus v2.0.0",
+            subtitle = "Solo Vibecoder Ilmoitus v2.0.1",
             cards = listOf(
                 LocalizedDisclosureCard(
                     badge = "SOLO VIBECODER DEV",
@@ -713,7 +713,7 @@ val FinnishStrings: AppStrings by lazy {
         ),
         changelog = FinnishChangelog,
         sharedHost = SharedHostStrings(
-            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.0",
+            engineSubtitle = "Compose Multiplatform & Room KMP Engine • v2.0.1",
             tourAndPhilosophyTitle = "Kierros & Filosofia",
             focusButton = "Tarkenna",
             featureTourButton = "Kierros",

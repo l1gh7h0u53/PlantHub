@@ -29,8 +29,37 @@ val PolishChangelog: ChangelogStrings by lazy {
         statusFoundation = "BAZA",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "Automatyczny tryb tabletowy i składany, panele omijające zawias oraz układ wielokolumnowy",
+                date = "Grudzień 2026",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "Adaptacyjny silnik progów i pozycji bez przełącznika",
+                        description = "Dodano współdzielony silnik AdaptiveWindowSpec świadomy kontenera wraz z Jetpack WindowManager WindowInfoTracker, dzięki czemu układy Compact, Medium (>= 600dp), Expanded (>= 840dp), Book i Tabletop włączają się automatycznie bez ręcznych opcji."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Flota roślin i licznik światła obok siebie",
+                        description = "Zestawiono flotę roślin obok licznika światła na tabletach Expanded i składakach Book, ukryto zdublowane chipy wyboru w trybie dwupanelowym, dodano 2-kolumnowe wiersze Medium i czysty podział nad zgięciem Tabletop."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Wielokolumnowy skarbiec zdjęć, ustawienia i siatka języków",
+                        description = "Rozbudowano skarbiec zdjęć do responsywnych siatek 2- i 3-kolumnowych z boczną analityką Expanded, ułożono ustawienia w dwóch równych kolumnach oraz poszerzono siatkę wyboru języka i granice Lightboxa."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Nawigacja omijająca zawias, odwrócenie RTL i zawijanie pigułek",
+                        description = "Poszerzono pływający dolny pasek z podziałem kart nad pionowym zgięciem, fizyczne panele Book Start/End odwracają się automatycznie w RTL, dodano układ FlowRow dla wąskich grup pigułek, a ekran powitalny i blokada biometryczna omijają zagięcie."
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "Poprawki adaptacyjne i zestaw testów weryfikacyjnych",
+                        description = "Naprawiono niezgodności właściwości pozycji AdaptiveWindowSpec, domknięcia bloków lambda w ustawieniach i odstępy kart przy zawiasie Book, poparte nowymi testami Robolectric oraz jednostkowymi w AdaptiveLayoutSpecTest."
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • Flota + Licznik obok siebie • Wielokolumnowy Skarbiec & Ustawienia • Odwrócenie zawiasu RTL • Wersja 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "Lokalizacja w 28 językach, prawdziwe RTL, blokada biometryczna i pigułki bez ramki",
                 date = "Grudzień 2026",
                 highlights = listOf(

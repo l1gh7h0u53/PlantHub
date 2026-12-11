@@ -29,8 +29,37 @@ val ChineseTraditionalChangelog: ChangelogStrings by lazy {
         statusFoundation = "基礎架構",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "自動平板與摺疊螢幕自適應模式、鉸鏈安全雙欄與多欄介面打磨",
+                date = "2026 年 12 月",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "零開關自適應斷點與摺疊姿態引擎",
+                        description = "新增結合 Jetpack WindowManager WindowInfoTracker 的共用容器感知 AdaptiveWindowSpec 引擎，無需任何手動切換即可自動啟用 Compact、Medium (>= 600dp)、Expanded (>= 840dp)、Book 與 Tabletop 版面。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "植栽艦隊與即時光照追蹤器並排雙欄",
+                        description = "在 Expanded 平板與 Book 摺疊螢幕上將植栽艦隊與即時光照追蹤器並排呈現，於雙欄模式隱藏重複的選擇膠囊，為 Medium 加入雙欄列並在 Tabletop 摺疊處俐落上下分隔。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "多欄相片保險庫、雙欄設定與語言網格",
+                        description = "將相片保險庫升級為附帶 Expanded 側邊分析的響應式 2 欄與 3 欄網格，將設定頁面整理為均衡雙欄，並加寬語言選擇網格與 Lightbox 顯示範圍。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "鉸鏈安全導覽、RTL 鏡像翻轉與膠囊換行",
+                        description = "加寬懸浮底欄並支援跨直向摺痕分拆標籤頁，於 RTL 模式自動翻轉實體 Book 起始與結束窗格，為窄寬膠囊群組加入 FlowRow 後備排版，並讓導覽與生物辨識鎖避開摺痕。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "自適應錯誤修復與驗證測試套件",
+                        description = "修復 AdaptiveWindowSpec 姿態屬性不相符、設定頁面區塊 Lambda 作用域及 Book 鉸鏈標籤間距問題，並在 AdaptiveLayoutSpecTest 補齊 Robolectric 與單元測試。"
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book 與 Tabletop • 艦隊與追蹤並排 • 多欄保險庫與設定 • RTL 鉸鏈翻轉 • 版本 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "28 種語言在地化、真 RTL 排版、生物辨識保險庫鎖與靈動膠囊升級",
                 date = "2026 年 12 月",
                 highlights = listOf(

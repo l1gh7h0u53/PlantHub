@@ -29,8 +29,37 @@ val JapaneseChangelog: ChangelogStrings by lazy {
         statusFoundation = "基盤",
         releases = listOf(
             LocalizedReleaseStrings(
-                version = "v2.0.0",
+                version = "v2.0.1",
                 badgeKind = ReleaseBadgeKind.CURRENT,
+                releaseTitle = "タブレット＆折りたたみ自動適応モード・ヒンジ回避ペイン・マルチカラム刷新",
+                date = "2026年12月",
+                highlights = listOf(
+                    LocalizedReleaseHighlight(
+                        title = "切替スイッチ不要の適応ブレークポイント＆姿勢エンジン",
+                        description = "コンテナ対応の共有AdaptiveWindowSpecエンジンとJetpack WindowManager WindowInfoTrackerを統合し、手動設定なしでCompact、Medium (>= 600dp)、Expanded (>= 840dp)、Book、Tabletopレイアウトを自動適用します。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "植物フリートとライブ光量トラッカーの2ペイン並列表示",
+                        description = "ExpandedタブレットやBook折りたたみ端末で植物一覧とライブ光量トラッカーを並列配置し、2ペイン時の重複選択チップを非表示化、Mediumでは2列表示、Tabletopでは折り目に沿って上下分割しました。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "写真保管庫・設定・言語グリッドのマルチカラム化",
+                        description = "写真保管庫を2列・3列のレスポンシブグリッドと並列Expanded分析へ強化し、設定画面を均衡の取れた2列構成に整理、言語選択グリッドとLightboxの上限幅も拡張しました。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "ヒンジ回避ナビゲーション・RTL反転・ピル折り返し",
+                        description = "フローティング下部バーを拡幅して縦折りヒンジを跨ぐタブ分割に対応し、RTL環境での物理Bookペイン自動反転、狭幅ピル群のFlowRowフォールバック、オンボーディングと生体認証ロックの折り目回避を実装しました。"
+                    ),
+                    LocalizedReleaseHighlight(
+                        title = "適応レイアウト修正＆検証テストスイート",
+                        description = "AdaptiveWindowSpecの姿勢プロパティ不整合、設定のラムダブロックスコープ、Bookヒンジ時のタブ間隔を修正し、AdaptiveLayoutSpecTestに新しいRobolectricと単体テストを追加しました。"
+                    )
+                ),
+                architecturalSummary = "KMP AdaptiveWindowSpec • WindowInfoTracker Book & Tabletop • 並列フリート＋トラッカー • 多列保管庫＆設定 • RTLヒンジ反転 • バージョン 2.0.1"
+            ),
+            LocalizedReleaseStrings(
+                version = "v2.0.0",
+                badgeKind = ReleaseBadgeKind.STABLE,
                 releaseTitle = "28言語ローカライズ・完全RTL対応・生体認証ロック・枠なしピルUI刷新",
                 date = "2026年12月",
                 highlights = listOf(
